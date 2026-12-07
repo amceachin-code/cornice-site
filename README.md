@@ -62,7 +62,7 @@ How it is built:
 
 ## Before launch
 
-1. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
+Nothing left on the list. `assets/img/trailmap.jpg` and `assets/img/winter.jpg` are no longer used on the page.
 
 ## Deploy
 

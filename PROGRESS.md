@@ -84,3 +84,7 @@ The four feature screenshots are retaken from the live app at app.getcornice.com
 - **Trail map:** the painted look, with the map key closed.
 
 The old shots showed "Ignoring lift and run status" and "location is off" banners; neither appears now. The routes start from named places or mid-mountain blue terrain, because a start beside the Avalanche Chutes made every route lead with a double black. `index.html` has the new sizes and alt text. `assets/img/winter.jpg` is unused.
+
+## 2026-12-06: the "Ski together" screenshot
+
+The fourth feature row now shows notes from friends on the Solitude run card (`assets/img/together.jpg`, 1200 x 900), in place of the Trail map stand-in. The two notes were posted to a local copy of the app built from main (4845695), with its file store; nothing was posted to the live site. The TODO comment in `index.html` is gone, and "Before launch" in `README.md` is empty. `trailmap.jpg` and `winter.jpg` are now unused.
