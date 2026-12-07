@@ -64,7 +64,7 @@ How it is built:
 
 1. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
 2. **Screenshots say "Mammoth 3D".** They were taken from the local app on 2026-12-06, at 800×600. Retake them at a higher resolution once the website is renamed Cornice.
-3. **app.getcornice.com.** Add the domain to the `web` service on Railway (the DNS records are below).
+3. **app.getcornice.com.** Added to the `web` service on Railway (port 8080). Add its two DNS records at Squarespace (below); Railway then issues the certificate.
 
 ## Deploy
 
@@ -79,6 +79,7 @@ DNS is at Squarespace, with the owner's other domains:
 | `@` | A | `185.199.110.153` |
 | `@` | A | `185.199.111.153` |
 | `www` | CNAME | `amceachin-code.github.io` |
-| `app` | CNAME | the target Railway gives for the app's `web` service, plus Railway's `_railway-verify.app` TXT record |
+| `app` | CNAME | `2g2lvrli.up.railway.app` (the app's `web` service on Railway) |
+| `_railway-verify.app` | TXT | `railway-verify=236fc8cbf5db4305b483efc815117d1b1f980cb82aa8a4445807c62d11e69039` |
 
 Squarespace's own default records for the domain (its parking page) are removed. GitHub redirects `www` to the bare domain, and HTTPS is enforced (the certificate covers both names). If a certificate ever stalls, removing and re-adding the custom domain in the Pages settings starts a new request.
