@@ -27,7 +27,7 @@ Needs Node 20 or newer, no dependencies. `tests/site.test.mjs` checks every page
 - the hero art (`assets/img/hero/`) has no scripts, no event handlers and no outside loads;
 - no em dashes, and no wording about lessons or instructors (the owner does not want the site to look tied to a resort or its staff).
 
-It also checks that the stylesheet's fonts exist and come from this site. One test is marked todo until the TestFlight link is filled in (see below). CI runs the same tests on every push (`.github/workflows/test.yml`).
+It also checks that the stylesheet's fonts exist and come from this site. CI runs the same tests on every push (`.github/workflows/test.yml`).
 
 ## Files
 
@@ -62,11 +62,10 @@ How it is built:
 
 ## Before launch
 
-1. **TestFlight link.** Replace `REPLACE_ME` in `index.html` (two places) with the public link's code. The todo test passes once it is gone.
-2. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
-3. **Screenshots say "Mammoth 3D".** They were taken from the local app on 2026-12-06, at 800×600. Retake them at a higher resolution once the website is renamed Cornice.
-4. **Email.** Set up support@getcornice.com; the footer and the privacy page already use it.
-5. **app.getcornice.com.** Add the domain to the `web` service on Railway (the DNS records are below).
+1. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
+2. **Screenshots say "Mammoth 3D".** They were taken from the local app on 2026-12-06, at 800×600. Retake them at a higher resolution once the website is renamed Cornice.
+3. **Email.** Set up support@getcornice.com; the footer and the privacy page already use it.
+4. **app.getcornice.com.** Add the domain to the `web` service on Railway (the DNS records are below).
 
 ## Deploy
 

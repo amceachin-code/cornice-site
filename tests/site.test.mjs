@@ -151,8 +151,12 @@ test('the hero art runs no scripts and loads nothing, so the no-scripts promise 
   }
 });
 
-// Not a failure: the TestFlight link is not known yet. This test is marked
-// todo so the run reports it until the placeholder is replaced.
-test('the TestFlight link is filled in', { todo: true }, () => {
-  assert.doesNotMatch(readFileSync(join(ROOT, 'index.html'), 'utf8'), /REPLACE_ME/);
+// Both iPhone buttons go to the same TestFlight public link, and no
+// placeholder is left behind.
+test('the TestFlight link is filled in, the same in both places', () => {
+  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /REPLACE_ME/);
+  const links = [...html.matchAll(/href="(https:\/\/testflight\.apple\.com\/join\/[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(links.length, 2, 'expected the hero and the #versions buttons');
+  assert.deepEqual(new Set(links), new Set(['https://testflight.apple.com/join/MHu7Kes2']));
 });

@@ -59,3 +59,7 @@
 ## 2026-12-06: HTTPS on getcornice.com
 
 GitHub Pages had not issued a certificate. Removing and re-adding the custom domain (which GitHub records as two commits, "Delete CNAME" and "Create CNAME") started a new request. The certificate was approved for getcornice.com and www.getcornice.com, and Enforce HTTPS is on, so http now redirects to https. `README.md` "Before launch" drops the DNS and HTTPS items, both done.
+
+## 2026-12-06: TestFlight link
+
+Both iPhone buttons (the hero and "Web or iPhone") now go to the TestFlight public link, https://testflight.apple.com/join/MHu7Kes2. The todo test became a real one: no placeholder left, and both buttons use the same link. `npm test`: 18 pass. `README.md` "Before launch" drops the item.
