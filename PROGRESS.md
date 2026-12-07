@@ -30,3 +30,28 @@
 **Decision (the owner's).** getcornice.com was bought at Squarespace, where the owner's other domains are, so the site is on GitHub Pages like andrew-mceachin.com, with DNS at Squarespace. The repository is public because Pages needs that on a free plan. That is fine for a landing page, whose files any visitor can already see, while the app's code stays private in `mammoth-3d`. `.claude/launch.json` (a path on the owner's Mac) is no longer tracked and `.claude/` is ignored; it is still in the first commit's history.
 
 **Files.** `CNAME` (new), `.gitignore`, `README.md` ("Deploy" has the DNS records), `PROGRESS.md`.
+
+## 2026-12-06: the "B2" hero scene (f0b1d09)
+
+**What changed.** The hero's thin ink ridgeline is replaced by the "B2" scene. Mammoth Mountain is painted in the app's Trail map look, with Mount Ritter, Banner Peak and the Minarets behind it in lidar lines. The easiest route the app finds from the top of Chair 22 to Eagle Lodge (12 min, nothing harder than blue) draws itself on a 9 s loop, and is shown still under `prefers-reduced-motion`. A phone mock beside it shows the app's Directions panel for that trip. Pushed to main, which GitHub Pages serves at getcornice.com.
+
+**How it is built.** Three stacked images in `assets/img/hero` (`lines.svg`, `paint.webp`, `runs.svg`) in a 1440x620 box sized with container queries. The phone is hidden at 860 px and below, and the art is shifted at 760 px and below. `tools/hero` holds the generator (`fetch_dem.py`, `ways.mjs`, `trip.mjs`, `render.py`, `painted.py`, `test_painted.py`, a README). It reads the app's data and routing code from a `mammoth-3d` checkout (`MAMMOTH_3D`, default `../mammoth-3d`) and rebuilds the layers byte for byte. `wide.tif` and `ways.json` are gitignored.
+
+**Decisions.**
+- No red route, because red means closed in the app.
+- Chair 22 to Eagle Lodge, not Cornice Bowl to Main Lodge, because Lincoln Mountain hides Main Lodge from this view.
+- The view is turned 20 degrees clockwise to show Mammoth's face.
+- The painting runs just past the nearest lidar line, so the lodge sits on painted ground.
+- Three separate images instead of one, because an SVG shown as an `img` may not load a raster embedded inside it.
+
+**Checked.** `npm test`: 18 tests, 17 pass, 1 todo (the TestFlight link). The new test checks that the hero art has no scripts, no event handlers and no outside loads.
+
+**Files.** `index.html`, `style.css`, `assets/img/hero/`, `tools/hero/`, `tests/site.test.mjs`, `README.md`, `PROGRESS.md`.
+
+**Next.**
+1. Fill in the TestFlight public link (`REPLACE_ME`).
+2. A "Ski together" screenshot.
+3. Retake the screenshots once the app is renamed Cornice.
+4. Add app.getcornice.com on Railway.
+5. Set up support@getcornice.com.
+6. HTTPS on getcornice.com: GitHub Pages had not issued a certificate. The likely fix, removing and re-adding the custom domain, has not been approved yet.
