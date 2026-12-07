@@ -49,12 +49,22 @@ The hero's ridgeline is an original inline SVG ink drawing, made in the spirit o
 1. **TestFlight link.** Replace `REPLACE_ME` in `index.html` (two places) with the public link's code. The todo test passes once it is gone.
 2. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
 3. **Screenshots say "Mammoth 3D".** They were taken from the local app on 2026-12-06, at 800×600. Retake them at a higher resolution once the website is renamed Cornice.
-4. **Domain and hosting.** Buy getcornice.com, connect this repository to the host, and add the DNS records (see "Deploy").
+4. **DNS.** Add the records in "Deploy" at Squarespace.
 5. **Email.** Set up support@getcornice.com; the footer and the privacy page already use it.
 
 ## Deploy
 
-Planned: Cloudflare Pages, deploying from GitHub on every push to `main`, with no build command and the repository root as the output folder. DNS records:
+GitHub Pages serves the `main` branch from the repository root; every push to `main` goes live in a minute or two. There is no build step. The `CNAME` file holds the custom domain, `getcornice.com`. The repository is public because Pages on a free GitHub plan needs that; the app's own code stays in the private `mammoth-3d` repository.
 
-- `getcornice.com` and `www` to Cloudflare Pages (`www` redirects to the apex);
-- `app` as a CNAME to the target Railway gives for the app's `web` service, plus Railway's `_railway-verify.app` TXT record. Add the domain in the Railway dashboard.
+DNS is at Squarespace, with the owner's other domains:
+
+| Host | Type | Value |
+|---|---|---|
+| `@` | A | `185.199.108.153` |
+| `@` | A | `185.199.109.153` |
+| `@` | A | `185.199.110.153` |
+| `@` | A | `185.199.111.153` |
+| `www` | CNAME | `amceachin-code.github.io` |
+| `app` | CNAME | the target Railway gives for the app's `web` service, plus Railway's `_railway-verify.app` TXT record |
+
+Squarespace's own default records for the domain (its parking page) are removed. GitHub redirects `www` to the bare domain, and HTTPS is enforced once GitHub has issued the certificate.

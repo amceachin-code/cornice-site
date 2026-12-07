@@ -24,3 +24,9 @@
 3. A "Ski together" screenshot; retake the screenshots once the website is renamed Cornice.
 4. Buy getcornice.com, set up Cloudflare Pages and DNS, and add app.getcornice.com in Railway.
 5. Set up support@getcornice.com.
+
+## 2026-12-06: hosting on GitHub Pages
+
+**Decision (the owner's).** getcornice.com was bought at Squarespace, where the owner's other domains are, so the site is on GitHub Pages like andrew-mceachin.com, with DNS at Squarespace. The repository is public because Pages needs that on a free plan. That is fine for a landing page, whose files any visitor can already see, while the app's code stays private in `mammoth-3d`. `.claude/launch.json` (a path on the owner's Mac) is no longer tracked and `.claude/` is ignored; it is still in the first commit's history.
+
+**Files.** `CNAME` (new), `.gitignore`, `README.md` ("Deploy" has the DNS records), `PROGRESS.md`.
