@@ -1,0 +1,138 @@
+/*
+ * Styles for getcornice.com.
+ *
+ * The palette and type match the Cornice app (mammoth-3d/web/src/style.css),
+ * so the landing page and the app read as one product. Fonts are self-hosted
+ * (assets/fonts, SIL Open Font License) because the page promises to load
+ * nothing from any other site; tests/check.mjs holds it to that.
+ */
+
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url("assets/fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("assets/fonts/figtree-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 500; font-display: swap; src: url("assets/fonts/figtree-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("assets/fonts/figtree-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --ink: #1e2733;
+  --ink-soft: #55606e;   /* 6.2:1 on --paper, passes AA for body text */
+  --coral: #c2481f;      /* 4.9:1 on white, passes AA; buttons use white text on it */
+  --coral-dark: #9a3713;
+  --green: #2f6f4f;
+  --paper: #fbfaf7;
+  --white: #ffffff;
+  --line: #e6e2da;
+  --line-strong: #c9c3b8;
+  --font-head: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: hidden; /* the ridgeline is wider than a phone on purpose */
+}
+
+h1, h2, h3 { font-family: var(--font-head); margin: 0; }
+p { margin: 0; }
+a { color: var(--coral); }
+a:hover { color: var(--coral-dark); }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; background: var(--white); padding: 8px 14px; z-index: 10; }
+
+.wrap { max-width: 1120px; margin: 0 auto; }
+.section { padding: 96px 24px; }
+.section--white { background: var(--white); border-top: 1px solid var(--line); }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral); }
+.h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; max-width: 700px; }
+.muted { color: var(--ink-soft); }
+
+/* Header */
+.site-header { max-width: 1120px; margin: 0 auto; padding: 24px 24px 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); font-family: var(--font-head); font-weight: 800; font-size: 22px; }
+.brand img { width: 40px; height: 40px; border-radius: 10px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; font-weight: 500; }
+.site-nav a { color: var(--ink); text-decoration: none; padding: 10px 0; }
+.site-nav a:hover { color: var(--coral); }
+
+/* Buttons: 52px tall so they are easy to hit with a gloved thumb */
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 28px; border-radius: 999px; font-weight: 600; font-size: 17px; text-decoration: none; }
+.btn--coral { background: var(--coral); color: var(--white); }
+.btn--coral:hover { background: var(--coral-dark); color: var(--white); }
+.btn--outline { border: 1.5px solid var(--ink); color: var(--ink); }
+.btn--outline:hover { background: var(--ink); color: var(--paper); }
+.btn--light { background: var(--paper); color: var(--ink); }
+.btn--light:hover { background: var(--white); color: var(--ink); }
+.btn svg { width: 18px; height: 18px; }
+
+/* Hero */
+/* overflow: hidden clips the 900px-minimum ridgeline. Without it a phone's
+   page grows wider than the screen and the browser zooms everything out
+   (body's overflow-x does not stop that on mobile). */
+.hero { padding: 72px 24px 0; text-align: center; overflow: hidden; }
+.hero h1 { margin: 16px auto 0; max-width: 860px; font-size: clamp(40px, 6vw, 78px); line-height: 1.02; font-weight: 800; letter-spacing: -0.025em; }
+.hero .lede { margin: 24px auto 0; max-width: 640px; font-size: 19px; color: var(--ink-soft); }
+.hero .ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.hero .fine { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
+.ridge { display: block; width: 100%; min-width: 900px; height: auto; margin-top: 48px; position: relative; left: 50%; transform: translateX(-50%); }
+
+/* Who it's for */
+.cards { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 20px; }
+.card { flex: 1 1 240px; border: 1px solid var(--line); border-radius: 18px; padding: 26px; background: var(--paper); display: flex; flex-direction: column; gap: 10px; }
+.card .tag { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--coral); }
+.card h3 { font-size: 22px; line-height: 1.2; }
+.card p:last-child { color: var(--ink-soft); }
+
+/* Feature rows: text beside a screenshot, alternating sides */
+.pillars { display: flex; flex-direction: column; gap: 88px; }
+.pillar { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+.pillar--flip { flex-direction: row-reverse; }
+.pillar__text { flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px; }
+.pillar__text h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
+.pillar__text p:last-child { font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+.pillar__shot { flex: 1.4 1 460px; min-width: 0; margin: 0; }
+.pillar__shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; border: 1px solid #d9d4ca; box-shadow: 0 18px 40px -24px rgba(30, 39, 51, 0.45); }
+
+/* Web or iPhone */
+.versions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px; }
+.version { flex: 1 1 400px; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+.version--web { border: 1.5px solid var(--ink); background: var(--white); }
+.version--app { background: var(--ink); color: var(--paper); }
+.version h3 { font-size: 26px; }
+.version ul { margin: 0; padding-left: 20px; line-height: 1.8; }
+.version .btn { align-self: flex-start; margin-top: auto; min-height: 48px; padding: 0 24px; font-size: 16px; }
+
+/* Resorts */
+.resorts { margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
+.resorts li { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--white); font-size: 17px; font-weight: 500; }
+.resorts .app { font-size: 12px; font-weight: 600; color: var(--coral); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Footer */
+.site-footer { padding: 56px 24px 64px; border-top: 1px solid var(--line); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-start; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.site-footer p { max-width: 560px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.site-footer nav a { display: inline-block; padding: 12px 0; } /* 44px tap target */
+
+/* Plain text pages (privacy) */
+.prose { max-width: 680px; margin: 0 auto; padding: 56px 24px 96px; }
+.prose h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.02em; }
+.prose h2 { font-size: 22px; margin-top: 36px; }
+.prose p, .prose ul { margin-top: 12px; font-size: 17px; }
+
+@media (max-width: 600px) {
+  .section { padding: 72px 20px; }
+  .pillars { gap: 64px; }
+  .pillar { gap: 28px; }
+  .site-nav { gap: 4px 18px; }
+}

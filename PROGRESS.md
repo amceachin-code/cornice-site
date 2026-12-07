@@ -1,0 +1,26 @@
+# Progress
+
+## 2026-12-06: first version of the site
+
+**What changed.** The repository was created with the landing page, a privacy page, self-hosted fonts, app screenshots, tests and CI. Nothing is committed or deployed yet.
+
+**Decisions (the owner's).**
+- The domain is getcornice.com. It was unregistered on 2026-12-06 (checked against the .com registry). getcornice.io and getcornice.co had no DNS records that day, so they are probably free too.
+- The site stands alone: not under andrew-mceachin.com or hearthandwit.com, and in its own repository, not in `mammoth-3d`.
+- The web app moves to app.getcornice.com. Its old addresses stay, since installed TestFlight builds call the Railway address directly.
+- The iPhone button goes to the TestFlight public link until the App Store release.
+- The contact address is support@getcornice.com.
+- The message is "get the most out of your day on the mountain", for every level: learning yourself, a friend's first day, kids, the hardest terrain. Logistics (food, restrooms, a water break) and community also get their own sections. Slope facing is one feature, not the headline.
+- Nothing may suggest a tie to a resort or its staff, so no lessons or instructors. A test enforces this.
+- The art is an original ink ridgeline in the spirit of the owner's academic-site mountains, not a copy.
+
+**Checked.** `npm test`: 16 pass, 1 todo (the TestFlight link). In the browser at 1280 px and at phone size (375 px): fonts load from the site, no broken images, no console errors, nothing wider than the screen, and tap targets at least 44 px. The phone check found the hero ridgeline making the page wider than the screen; that is fixed (`overflow: hidden` on the hero).
+
+**Files.** `index.html`, `privacy/index.html`, `style.css`, `assets/`, `favicon.png`, `apple-touch-icon.png`, `tests/site.test.mjs`, `package.json`, `.github/workflows/test.yml`, `.gitignore`, `README.md`, `PROGRESS.md`.
+
+**Next.**
+1. git init, first commit, and a GitHub repository (owner's go-ahead).
+2. Fill in the TestFlight link.
+3. A "Ski together" screenshot; retake the screenshots once the website is renamed Cornice.
+4. Buy getcornice.com, set up Cloudflare Pages and DNS, and add app.getcornice.com in Railway.
+5. Set up support@getcornice.com.
