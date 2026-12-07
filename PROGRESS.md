@@ -63,3 +63,7 @@ GitHub Pages had not issued a certificate. Removing and re-adding the custom dom
 ## 2026-12-06: TestFlight link
 
 Both iPhone buttons (the hero and "Web or iPhone") now go to the TestFlight public link, https://testflight.apple.com/join/MHu7Kes2. The todo test became a real one: no placeholder left, and both buttons use the same link. `npm test`: 18 pass. `README.md` "Before launch" drops the item.
+
+## 2026-12-06: support email
+
+support@getcornice.com is on Google Workspace: the domain's MX records point to Google and its site verification record is in place. There is no SPF record yet, so mail sent from that address may land in spam; adding `v=spf1 include:_spf.google.com ~all` as a TXT record at Squarespace, and turning on DKIM in the Google Admin console, fixes that. `README.md` "Before launch" drops the email item.
