@@ -65,10 +65,8 @@ How it is built:
 1. **TestFlight link.** Replace `REPLACE_ME` in `index.html` (two places) with the public link's code. The todo test passes once it is gone.
 2. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
 3. **Screenshots say "Mammoth 3D".** They were taken from the local app on 2026-12-06, at 800×600. Retake them at a higher resolution once the website is renamed Cornice.
-4. **DNS.** Add the records in "Deploy" at Squarespace.
-5. **Email.** Set up support@getcornice.com; the footer and the privacy page already use it.
-6. **app.getcornice.com.** Add the domain to the `web` service on Railway (the DNS records are below).
-7. **HTTPS.** GitHub Pages had not issued a certificate for getcornice.com. The likely fix is removing and re-adding the custom domain; that has not been approved yet.
+4. **Email.** Set up support@getcornice.com; the footer and the privacy page already use it.
+5. **app.getcornice.com.** Add the domain to the `web` service on Railway (the DNS records are below).
 
 ## Deploy
 
@@ -85,4 +83,4 @@ DNS is at Squarespace, with the owner's other domains:
 | `www` | CNAME | `amceachin-code.github.io` |
 | `app` | CNAME | the target Railway gives for the app's `web` service, plus Railway's `_railway-verify.app` TXT record |
 
-Squarespace's own default records for the domain (its parking page) are removed. GitHub redirects `www` to the bare domain, and HTTPS is enforced once GitHub has issued the certificate.
+Squarespace's own default records for the domain (its parking page) are removed. GitHub redirects `www` to the bare domain, and HTTPS is enforced (the certificate covers both names). If a certificate ever stalls, removing and re-adding the custom domain in the Pages settings starts a new request.

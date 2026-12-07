@@ -54,4 +54,8 @@
 3. Retake the screenshots once the app is renamed Cornice.
 4. Add app.getcornice.com on Railway.
 5. Set up support@getcornice.com.
-6. HTTPS on getcornice.com: GitHub Pages had not issued a certificate. The likely fix, removing and re-adding the custom domain, has not been approved yet.
+6. ~~HTTPS on getcornice.com.~~ Done the same day, see below.
+
+## 2026-12-06: HTTPS on getcornice.com
+
+GitHub Pages had not issued a certificate. Removing and re-adding the custom domain (which GitHub records as two commits, "Delete CNAME" and "Create CNAME") started a new request. The certificate was approved for getcornice.com and www.getcornice.com, and Enforce HTTPS is on, so http now redirects to https. `README.md` "Before launch" drops the DNS and HTTPS items, both done.
