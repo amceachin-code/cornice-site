@@ -32,7 +32,6 @@
 
 <main id="main">
 <section id="top" class="hero">
-  <p class="eyebrow">The whole mountain, in your hand</p>
   <h1>Get the most out of your day on the mountain.</h1>
   <p class="lede">Your first chair, a friend's first day, a day with the kids, or a hunt for the steepest line. Cornice shows the mountain in 3D, finds the way there, answers the practical questions, and keeps your crew in the loop.</p>
   <div class="ctas">
@@ -44,43 +43,53 @@
   </div>
   <p class="fine">Free. Runs in any browser. iPhone and iPad beta on TestFlight.</p>
 
-  <!-- An original ink ridgeline (not a copy of any photo or drawing). Coral and
-       green lines are runs; the tags show the kinds of things the app answers. -->
-  <svg class="ridge" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <g fill="none" stroke="#1e2733" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0 430 L80 392 L120 352 L160 366 L190 374 L250 318 L300 272 L330 288 L360 300 L420 252 L470 214 L505 236 L540 252 L600 196 L640 162 L672 150 L700 138 L728 146 L760 150 L800 184 L830 210 L862 198 L900 190 L940 226 L980 258 L1020 240 L1060 228 L1100 262 L1150 298 L1190 284 L1230 270 L1280 302 L1320 328 L1380 312 L1440 300" stroke-width="1.6"/>
-      <path d="M700 138 L676 210 L654 268 L612 352 L566 440" stroke-width="1.2"/>
-      <path d="M700 138 L742 226 L786 300 L842 380 L900 470" stroke-width="1.2"/>
-      <path d="M470 214 L446 286 L418 352 L372 450" stroke-width="1.1"/>
-      <path d="M1060 228 L1040 300 L1008 372 L962 470" stroke-width="1.1"/>
-      <path d="M300 272 L284 340 L250 420" stroke-width="1"/>
-      <path d="M1230 270 L1214 330 L1180 410" stroke-width="1"/>
-      <g stroke-width="1" opacity="0.55">
-        <path d="M712 172 l-10 26 M724 182 l-12 30 M736 198 l-12 30 M748 214 l-12 32 M760 232 l-12 32 M772 250 l-12 32 M784 270 l-12 30 M796 288 l-12 32 M808 306 l-12 32 M820 324 l-12 32 M832 344 l-12 30"/>
-        <path d="M482 240 l-8 22 M492 254 l-10 28 M502 270 l-10 30 M512 288 l-10 30 M522 306 l-10 28"/>
-        <path d="M1072 254 l-8 24 M1084 266 l-10 28 M1096 280 l-10 30 M1108 296 l-10 30 M1120 312 l-10 28"/>
-        <path d="M312 296 l-8 22 M322 308 l-8 26 M332 322 l-10 28 M342 336 l-8 24"/>
-        <path d="M1240 294 l-8 22 M1250 306 l-8 26 M1260 320 l-8 24"/>
-        <path d="M120 380 l-8 18 M134 380 l-10 24 M148 384 l-10 26"/>
-      </g>
-      <g stroke-width="0.9" opacity="0.35">
-        <path d="M560 230 l40 -10 M572 246 l52 -14 M590 262 l50 -12 M610 282 l34 -8 M880 214 l36 6 M890 232 l40 8 M908 250 l30 6 M380 300 l30 -8 M396 318 l28 -6"/>
-      </g>
-    </g>
-    <g fill="none" stroke-linecap="round">
-      <path d="M702 144 C694 196 716 232 700 286 S662 372 690 452" stroke="#c2481f" stroke-width="2.6"/>
-      <path d="M752 152 C784 214 774 262 816 318 S860 392 852 468" stroke="#c2481f" stroke-dasharray="1 7" stroke-width="3"/>
-      <path d="M470 218 C500 270 470 320 520 380 S560 430 540 470" stroke="#2f6f4f" stroke-width="2.6"/>
-    </g>
-    <g font-family="Figtree, sans-serif" font-size="13" font-weight="600" fill="#1e2733">
-      <rect x="716" y="214" width="150" height="28" rx="14" fill="#ffffff" stroke="#1e2733"/>
-      <text x="791" y="233" text-anchor="middle">Cornice Bowl · NNE 33°</text>
-      <rect x="524" y="318" width="166" height="28" rx="14" fill="#ffffff" stroke="#1e2733"/>
-      <text x="607" y="337" text-anchor="middle">Nothing harder than blue</text>
-      <rect x="880" y="420" width="132" height="28" rx="14" fill="#ffffff" stroke="#1e2733"/>
-      <text x="946" y="439" text-anchor="middle">Restroom · 1 min</text>
-    </g>
-  </svg>
+  <!-- The scene: Mammoth in the app's painted Trail map look, the range
+       behind in lidar lines, and the route the app finds from the top of
+       Chair 22 to the nearest lodge, drawing itself on repeat (CSS inside
+       runs.svg; still for reduced motion). Three stacked layers in one
+       1440 x 620 box; positions are percentages of that box. Made by
+       tools/hero (see its README). -->
+  <figure class="scene">
+    <div class="scene__art">
+      <img class="scene__layer" src="assets/img/hero/lines.svg" alt="" width="1440" height="620">
+      <img class="scene__paint" src="assets/img/hero/paint.webp" alt="" width="1293" height="378">
+      <img class="scene__layer" src="assets/img/hero/runs.svg" alt="" width="1440" height="620">
+      <span class="scene__tag scene__tag--here" aria-hidden="true">You are here</span>
+      <span class="scene__tag scene__tag--lodge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span><span class="scene__more">Lunch at </span>Eagle Lodge, 12 min</span></span>
+
+      <!-- A drawing of the app's Directions panel for the same trip, with
+           the app's own figures and words for it. Hidden from screen
+           readers; the caption says what it shows. -->
+      <div class="phone" aria-hidden="true">
+        <div class="phone__screen">
+          <div class="phone__island"></div>
+          <div class="phone__status"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div>
+          <div class="dir">
+            <div class="dir__head"><b>Directions</b><span class="dir__close">&#215;</span></div>
+            <p class="dir__label">Nearest to you</p>
+            <div class="dir__near"><span>Restroom</span><span>Lift</span><span class="is-on">Lodge</span></div>
+            <p class="dir__label">From</p>
+            <div class="dir__field"><span class="dir__you"></span>Where you are</div>
+            <p class="dir__label">To</p>
+            <div class="dir__field">Eagle Lodge</div>
+            <div class="dir__mode"><span class="is-on">Easiest<small>12 min</small></span><span>Fastest<small>10 min</small></span></div>
+            <p class="dir__summary">1.8 mi of skiing, 1,997 ft down, no lifts. Nothing harder than blue.</p>
+            <div class="dir__step">
+              <span class="dir__n">1</span>
+              <div class="dir__runs">
+                <b>Ski</b>
+                <span><i class="sign sign--blue"></i>Havent The Foggiest</span>
+                <span><i class="sign sign--green"></i>Sleepy Hollow</span>
+                <span><i class="sign sign--green"></i>Lupin</span>
+                <span class="dir__detail">1.8 mi of skiing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="scene__caption">Mammoth Mountain in Cornice's Trail map look, with Mount Ritter, Banner Peak and the Minarets behind in lidar lines. The route is the easiest way Cornice finds from the top of Chair 22 to the nearest lodge: 12 minutes, nothing harder than blue. Terrain from USGS 3DEP lidar elevation; runs and lifts &copy; OpenStreetMap contributors.</figcaption>
+  </figure>
 </section>
 
 <section id="who" class="section section--white">

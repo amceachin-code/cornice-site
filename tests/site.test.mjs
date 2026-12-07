@@ -132,6 +132,25 @@ test('the stylesheet loads nothing from another site, and its files exist', () =
   assert.doesNotMatch(css, /@import/);
 });
 
+test('the hero art runs no scripts and loads nothing, so the no-scripts promise holds', () => {
+  // The hero is three stacked images (tools/hero makes them). An SVG can
+  // carry scripts or pull in other files; these must not. The only URL
+  // allowed in them is the SVG namespace, which is a name, not a fetch.
+  const dir = join(ROOT, 'assets', 'img', 'hero');
+  const svgs = readdirSync(dir).filter((n) => n.endsWith('.svg'));
+  assert.deepEqual(svgs.sort(), ['lines.svg', 'runs.svg']);
+  assert.ok(existsSync(join(dir, 'paint.webp')));
+  for (const name of svgs) {
+    const svg = readFileSync(join(dir, name), 'utf8');
+    assert.doesNotMatch(svg, /<script\b/i, `${name} has a script`);
+    assert.doesNotMatch(svg, /\son\w+="/i, `${name} has an event handler`);
+    const urls = [...svg.matchAll(/(?:href|src)="([^"]*)"/gi)].map((m) => m[1]);
+    for (const url of urls) assert.match(url, /^#/, `${name} loads ${url}`);
+    assert.doesNotMatch(svg, /url\((?!#)/i, `${name} loads a file from CSS`);
+    assert.doesNotMatch(svg, /—/, `${name} has an em dash`);
+  }
+});
+
 // Not a failure: the TestFlight link is not known yet. This test is marked
 // todo so the run reports it until the placeholder is replaced.
 test('the TestFlight link is filled in', { todo: true }, () => {

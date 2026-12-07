@@ -1,0 +1,5 @@
+# Inputs fetched or computed on the way to the art: rebuild with the
+# steps in README.md. Only the three layers in assets/img/hero ship.
+wide.tif
+ways.json
+__pycache__/

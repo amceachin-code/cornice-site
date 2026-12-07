@@ -33,12 +33,13 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* A pale sky behind the header and hero, fading to the page's paper. */
+  background: linear-gradient(180deg, #e3edf6 0, #eef3f7 260px, var(--paper) 520px) no-repeat, var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.55;
-  overflow-x: hidden; /* the ridgeline is wider than a phone on purpose */
+  overflow-x: hidden; /* the hero scene is wider than a phone on purpose */
 }
 
 h1, h2, h3 { font-family: var(--font-head); margin: 0; }
@@ -76,15 +77,87 @@ a:hover { color: var(--coral-dark); }
 .btn svg { width: 18px; height: 18px; }
 
 /* Hero */
-/* overflow: hidden clips the 900px-minimum ridgeline. Without it a phone's
-   page grows wider than the screen and the browser zooms everything out
-   (body's overflow-x does not stop that on mobile). */
-.hero { padding: 72px 24px 0; text-align: center; overflow: hidden; }
-.hero h1 { margin: 16px auto 0; max-width: 860px; font-size: clamp(40px, 6vw, 78px); line-height: 1.02; font-weight: 800; letter-spacing: -0.025em; }
+/* overflow: hidden clips the hero scene, which is wider than a phone on
+   purpose. Without it a phone's page grows wider than the screen and the
+   browser zooms everything out (body's overflow-x does not stop that on
+   mobile). The text sits above the scene, whose far ridges rise behind it. */
+.hero { padding: 48px 24px 0; text-align: center; overflow: hidden; }
+.hero > :not(.scene) { position: relative; z-index: 1; }
+.hero h1 { margin: 0 auto; max-width: 860px; font-size: clamp(40px, 5.6vw, 66px); line-height: 1.02; font-weight: 800; letter-spacing: -0.025em; }
 .hero .lede { margin: 24px auto 0; max-width: 640px; font-size: 19px; color: var(--ink-soft); }
 .hero .ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
 .hero .fine { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
-.ridge { display: block; width: 100%; min-width: 900px; height: auto; margin-top: 48px; position: relative; left: 50%; transform: translateX(-50%); }
+
+/*
+ * The hero scene (index.html, made by tools/hero). Three stacked images in
+ * one box with the art's 1440 x 620 shape; every position is a percentage
+ * of that box, from the art's own coordinates (x / 1440, y / 620), so the
+ * labels stay on the dot and the pin at any size. The box is a size
+ * container: lengths in cqw (1% of its width, 14.4 px at full size) make
+ * the phone drawing and labels scale with the art.
+ *
+ * --shift centers the art: on wide screens the whole box shows; on narrow
+ * ones the box keeps a 760 px minimum and is cropped around the route.
+ */
+/* The negative top margin tucks the far ridges up behind the buttons, as
+   in the design: about a fifth of the art's height on wide screens. */
+.scene { position: relative; margin: calc(40px - 9vw) -24px 0; text-align: left; --shift: -50%; }
+/* overflow: hidden cuts the phone off at the art's bottom edge, as in the design. */
+.scene__art { position: relative; left: 50%; transform: translateX(var(--shift)); width: max(100%, 760px); aspect-ratio: 1440 / 620; container-type: inline-size; overflow: hidden; }
+.scene__layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* paint.webp covers only the painted map: x 147.5, y 210.5, 1292.5 x 378 */
+.scene__paint { position: absolute; left: 10.243%; top: 33.952%; width: 89.757%; height: 60.968%; }
+
+/* Labels beside the "you are here" dot (860, 298) and the lodge pin (1081, 539) */
+.scene__tag { position: absolute; display: inline-flex; align-items: center; gap: 0.5cqw; padding: 0.42cqw 0.85cqw 0.42cqw 0.7cqw; border-radius: 999px; background: var(--white); color: var(--ink); font-size: max(11px, 0.97cqw); font-weight: 600; line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 2px rgba(30, 39, 51, 0.18), 0 4px 14px rgba(30, 39, 51, 0.12); }
+.scene__tag svg { width: max(12px, 1.1cqw); height: max(12px, 1.1cqw); }
+.scene__tag--here { left: 60.83%; top: 45.81%; }
+.scene__tag--lodge { left: 76.32%; top: 81.45%; }
+
+/* Credits, under the art: inside it they would cover the lodge pin. */
+.scene__caption { max-width: 760px; margin: 12px auto 0; padding: 0 24px 24px; font-size: 12px; line-height: 1.45; color: var(--ink-soft); text-align: center; }
+
+/* The phone: a drawing of the app's Directions panel. Sizes are the B2
+   design's pixels at 1440 wide, divided by 14.4. */
+.phone { position: absolute; left: 6.39%; top: 20%; width: 20.56%; aspect-ratio: 296 / 620; padding: 0.69cqw; border-radius: 3.33cqw; background: var(--ink); box-shadow: 0 24px 60px rgba(30, 39, 51, 0.28), 0 4px 12px rgba(30, 39, 51, 0.18); }
+.phone__screen { position: relative; height: 100%; overflow: hidden; border-radius: 2.71cqw; background: #fff9f3; font-size: 0.83cqw; line-height: 1.35; color: var(--ink); }
+.phone__island { position: absolute; left: 50%; top: 0.63cqw; width: 5.97cqw; height: 1.67cqw; transform: translateX(-50%); border-radius: 999px; background: var(--ink); }
+.phone__status { display: flex; justify-content: space-between; padding: 0.9cqw 1.8cqw 0; font-weight: 700; }
+.dir { margin: 1.25cqw 0.69cqw 0; padding: 0.9cqw 0.9cqw 0.97cqw; border-radius: 1.25cqw; background: var(--white); box-shadow: 0 1px 3px rgba(30, 39, 51, 0.12); }
+.dir__head { display: flex; align-items: center; justify-content: space-between; }
+.dir__head b { font-family: var(--font-head); font-size: 1.25cqw; }
+.dir__close { display: grid; place-items: center; width: 1.67cqw; height: 1.67cqw; border: 1px solid #8c8173; border-radius: 50%; font-size: 0.9cqw; }
+.dir__label { margin: 0.56cqw 0 0.35cqw; font-size: 0.76cqw; font-weight: 700; }
+.dir__near { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35cqw; }
+.dir__near span { padding: 0.42cqw 0; border: 1px solid #8c8173; border-radius: 0.63cqw; text-align: center; font-size: 0.76cqw; font-weight: 600; }
+.dir__near .is-on { border: 2px solid var(--coral); background: #fff1e8; font-weight: 700; }
+.dir__field { display: flex; align-items: center; gap: 0.49cqw; padding: 0.49cqw 0.63cqw; border: 1px solid #8c8173; border-radius: 0.63cqw; }
+.dir__you { width: 0.63cqw; height: 0.63cqw; border-radius: 50%; background: #2b7de9; box-shadow: 0 0 0 0.14cqw #cfe2fb; }
+.dir__mode { margin-top: 0.76cqw; display: grid; grid-template-columns: 1fr 1fr; padding: 0.21cqw; border: 1px solid #8c8173; border-radius: 999px; text-align: center; }
+.dir__mode span { padding: 0.28cqw 0; border-radius: 999px; font-weight: 700; line-height: 1.2; }
+.dir__mode small { display: block; font-size: 0.73cqw; font-weight: 500; }
+.dir__mode .is-on { background: var(--coral); color: var(--white); }
+.dir__summary { margin-top: 0.76cqw; font-family: var(--font-head); font-size: 0.97cqw; font-weight: 700; line-height: 1.25; }
+.dir__step { margin-top: 0.63cqw; display: flex; align-items: flex-start; gap: 0.63cqw; padding: 0.56cqw; border-radius: 0.7cqw; background: #fff9f3; }
+.dir__n { flex: none; display: grid; place-items: center; width: 1.39cqw; height: 1.39cqw; border-radius: 50%; background: var(--ink); color: var(--white); font-size: 0.76cqw; font-weight: 700; }
+.dir__runs { display: flex; flex-direction: column; gap: 0.21cqw; }
+.dir__runs span { display: flex; align-items: center; gap: 0.42cqw; font-weight: 600; }
+.dir__runs .dir__detail { color: var(--ink-soft); font-size: 0.76cqw; font-weight: 400; }
+.sign { width: 0.69cqw; height: 0.69cqw; }
+.sign--blue { background: #2f62c8; }
+.sign--green { background: #2f8f5b; border-radius: 50%; }
+
+/* Below 860 px the phone drawing would be too small to read; the real
+   screenshots follow just below. The art is cropped around the route and
+   the lodge label moves under its pin, shortened, so it stays on screen. */
+@media (max-width: 860px) {
+  .phone { display: none; }
+  .scene__tag--lodge { left: 75.07%; top: 88.5%; transform: translateX(-50%); }
+  .scene__more { display: none; }
+}
+@media (max-width: 760px) {
+  .scene { --shift: -60%; }
+}
 
 /* Who it's for */
 .cards { margin-top: 44px; display: flex; flex-wrap: wrap; gap: 20px; }
