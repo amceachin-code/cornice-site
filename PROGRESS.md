@@ -71,3 +71,5 @@ support@getcornice.com is on Google Workspace: the domain's MX records point to 
 ## 2026-12-06: app.getcornice.com on Railway
 
 Added app.getcornice.com to the `web` service in Railway's dashboard (port 8080, like cornice.hearthandwit.com); the CLI could list domains but was refused when adding one. Railway is waiting for two DNS records at Squarespace: CNAME `app` to `2g2lvrli.up.railway.app`, and TXT `_railway-verify.app`. Both are in the README's DNS table.
+
+Later the same evening: the owner added both records, and app.getcornice.com now serves the app over HTTPS (Railway's certificate for app.getcornice.com). cornice.hearthandwit.com and the Railway URL still work, which installed TestFlight builds need; the next iOS build can point `ApiRelay` at app.getcornice.com. `README.md` "Before launch" drops the item.

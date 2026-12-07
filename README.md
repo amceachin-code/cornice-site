@@ -64,7 +64,6 @@ How it is built:
 
 1. **"Ski together" screenshot.** The fourth feature row shows the Trail map as a stand-in. Swap in a screenshot of a friend's note pinned on the mountain (there is a TODO comment in `index.html`).
 2. **Screenshots say "Mammoth 3D".** They were taken from the local app on 2026-12-06, at 800×600. Retake them at a higher resolution once the website is renamed Cornice.
-3. **app.getcornice.com.** Added to the `web` service on Railway (port 8080). Add its two DNS records at Squarespace (below); Railway then issues the certificate.
 
 ## Deploy
 
