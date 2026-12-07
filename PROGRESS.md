@@ -73,3 +73,14 @@ support@getcornice.com is on Google Workspace: the domain's MX records point to 
 Added app.getcornice.com to the `web` service in Railway's dashboard (port 8080, like cornice.hearthandwit.com); the CLI could list domains but was refused when adding one. Railway is waiting for two DNS records at Squarespace: CNAME `app` to `2g2lvrli.up.railway.app`, and TXT `_railway-verify.app`. Both are in the README's DNS table.
 
 Later the same evening: the owner added both records, and app.getcornice.com now serves the app over HTTPS (Railway's certificate for app.getcornice.com). cornice.hearthandwit.com and the Railway URL still work, which installed TestFlight builds need; the next iOS build can point `ApiRelay` at app.getcornice.com. `README.md` "Before launch" drops the item.
+
+## 2026-12-06: screenshots retaken from the renamed app
+
+The four feature screenshots are retaken from the live app at app.getcornice.com, now called Cornice. They were captured in headless Chrome at 800 x 600 CSS pixels and 2x, then saved at 1200 x 900 (about 1.4 MB together, lazy-loaded). The page lays them out at about 526 px wide, so they stay sharp on retina screens.
+
+- **Run card:** Climax, expert, open at last report.
+- **Directions:** Main Lodge to The Mill, 10 min, one lift, nothing harder than blue. It shows the live "Unbound Express is not open yet" note.
+- **Restrooms:** listed from a spot near McCoy Station. A stand-in location was used because headless Chrome kept denying the location permission.
+- **Trail map:** the painted look, with the map key closed.
+
+The old shots showed "Ignoring lift and run status" and "location is off" banners; neither appears now. The routes start from named places or mid-mountain blue terrain, because a start beside the Avalanche Chutes made every route lead with a double black. `index.html` has the new sizes and alt text. `assets/img/winter.jpg` is unused.
