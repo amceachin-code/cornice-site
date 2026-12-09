@@ -97,4 +97,8 @@ The fourth feature row now shows notes from friends on the Solitude run card (`a
 
 **Files.** `index.html`, `style.css` (`.pillar--solo`), `PROGRESS.md`.
 
-**Next.** Take a Plan my day screenshot and swap it in for `pillar--solo`. Confirm the "Mammoth and June Mountain for now" bullet is still true.
+**Next.** Confirm the "Mammoth and June Mountain for now" bullet is still true.
+
+## 2026-12-09: Plan my day screenshot
+
+The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 900): the sentence "Blue day with friends, staying by Canyon. Groomers please, no flats, lunch at noon, done by 2." filled in, with the planned route drawn on the map. It was captured in headless Chrome at 800 x 600 CSS px and 2x from a local build of mammoth-3d main, then scaled to 1200 x 900. The `pillar--solo` style is gone, and the pillars' flip order was swapped so images still alternate sides (Plan flipped, Find, Logistics flipped, Ski together).

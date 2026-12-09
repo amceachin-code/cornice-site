@@ -169,10 +169,7 @@ a:hover { color: var(--coral-dark); }
 /* Feature rows: text beside a screenshot, alternating sides */
 .pillars { display: flex; flex-direction: column; gap: 88px; }
 .pillar { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
-.pillar--flip { flex-direction: row-reverse; }
-/* A pillar with no screenshot yet: keep the text a readable width. */
-.pillar--solo .pillar__text { flex: 0 1 680px; }
-.pillar__text { flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px; }
+.pillar--flip { flex-direction: row-reverse; }.pillar__text { flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px; }
 .pillar__text h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; }
 .pillar__text p:last-child { font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
 .pillar__shot { flex: 1.4 1 460px; min-width: 0; margin: 0; }
