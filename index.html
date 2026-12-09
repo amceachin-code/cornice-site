@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cornice: get the most out of your day on the mountain</title>
-<meta name="description" content="A 3D ski map for every kind of day: first chairs, a friend's first day, days with the kids, and the steepest lines. Directions, open lifts and runs, the nearest restroom, and notes from your crew.">
+<meta name="description" content="A 3D ski map for every kind of day: first chairs, a friend's first day, days with the kids, and the steepest lines. Plan your whole day, find the way, check conditions, and see your crew and their notes.">
 <link rel="canonical" href="https://getcornice.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cornice: get the most out of your day on the mountain">
-<meta property="og:description" content="A 3D ski map for every kind of day, on the web and on iPhone.">
+<meta property="og:description" content="A 3D ski map and day planner for every kind of day, on the web, iPhone and Mac.">
 <meta property="og:url" content="https://getcornice.com/">
 <meta property="og:image" content="https://getcornice.com/assets/img/icon-512.png">
 <meta name="theme-color" content="#fbfaf7">
@@ -33,7 +33,7 @@
 <main id="main">
 <section id="top" class="hero">
   <h1>Get the most out of your day on the mountain.</h1>
-  <p class="lede">Your first chair, a friend's first day, a day with the kids, or a hunt for the steepest line. Cornice shows the mountain in 3D, finds the way there, answers the practical questions, and keeps your crew in the loop.</p>
+  <p class="lede">Your first chair, a friend's first day, a day with the kids, or a hunt for the steepest line. Cornice shows the mountain in 3D, plans the day, finds the way there, answers the practical questions, and keeps your crew in the loop.</p>
   <div class="ctas">
     <a class="btn btn--coral" href="https://app.getcornice.com">Open the map in any browser</a>
     <!-- The TestFlight public link (also in #versions). -->
@@ -126,9 +126,18 @@
       <div class="pillar__text">
         <p class="eyebrow">Read the mountain</p>
         <h2>Real terrain, every run, every face.</h2>
-        <p>Lidar terrain in Winter, Summer or a painted Trail map, with every run and lift. Each run tells you its difficulty, which way it faces, how steep it gets, how flat it runs and how wooded it is.</p>
+        <p>Lidar terrain in Winter, Summer or a painted Trail map, with every run and lift. Each run tells you its difficulty, which way it faces, how steep it gets, how flat it runs and how wooded it is. Conditions sit beside it: the weather, the snow, what has been groomed, and the wind at the summit.</p>
       </div>
       <figure class="pillar__shot"><img src="assets/img/runcard.jpg" alt="The run card for Climax: expert, open at last report, with its facing, pitch, trees and vertical drop beside the 3D map" width="1200" height="900" loading="lazy"></figure>
+    </div>
+    <!-- No screenshot yet: a text-only pillar (pillar--solo). When one is
+         taken, add a figure.pillar__shot and drop pillar--solo. -->
+    <div class="pillar pillar--solo">
+      <div class="pillar__text">
+        <p class="eyebrow">Plan the day</p>
+        <h2>Tell it how you want to ski.</h2>
+        <p>Say it in plain words, like "done by noon, staying by Canyon, no blacks", and Cornice plans your whole day. It can start from a lodge, favor groomers or ungroomed runs, avoid flat going, count on lifts expected to open, and skip the lifts you would rather not ride. Save the plan, or send it to a friend as a link that opens it. Partway through, "Suggest my next run" picks the best laps from where you are.</p>
+      </div>
     </div>
     <div class="pillar pillar--flip">
       <div class="pillar__text">
@@ -150,7 +159,7 @@
       <div class="pillar__text">
         <p class="eyebrow">Ski together</p>
         <h2>What your crew knows, on the map.</h2>
-        <p>Leave a note on a run, pin a stand of trees that skis well, rate a restroom, add photos. Your group builds its own guide to the mountain, one day at a time.</p>
+        <p>Leave a note on a run, pin a stand of trees that skis well, rate a restroom, add photos. Anyone can post, and a note shows up once it has been reviewed. See your crew on the map, and find a friend with one tap. Your group builds its own guide to the mountain, one day at a time.</p>
       </div>
       <figure class="pillar__shot"><img src="assets/img/together.jpg" alt="Notes from friends on the Solitude run card: soft groomers on skier's left until about 11, and the quickest restroom from there" width="1200" height="900" loading="lazy"></figure>
     </div>
@@ -164,22 +173,23 @@
       <div class="version version--web">
         <h3>In the browser</h3>
         <ul>
-          <li>All seven resorts</li>
+          <li>All eight resorts</li>
           <li>Nothing to install, on a laptop, tablet or phone</li>
           <li>Plan the day the night before on a big screen</li>
         </ul>
         <a class="btn btn--coral" href="https://app.getcornice.com">Open the map</a>
       </div>
       <div class="version version--app">
-        <h3>iPhone and iPad*</h3>
+        <h3>iPhone, iPad and Mac*</h3>
         <ul>
           <li>Works with no signal on the lift</li>
           <li>Your blue dot on the 3D mountain</li>
           <li>Record my day: see every run you skied, kept on your phone</li>
+          <li>Open a recorded day on your Mac or the website</li>
           <li>Mammoth and June Mountain for now</li>
         </ul>
         <a class="btn btn--light" href="https://testflight.apple.com/join/MHu7Kes2">Try the beta</a>
-        <p style="margin-top: 12px; font-size: 14px">* Also runs on Apple silicon Macs.</p>
+        <p style="margin-top: 12px; font-size: 14px">* The Mac version runs on Apple silicon Macs.</p>
       </div>
     </div>
   </div>
@@ -187,7 +197,7 @@
 
 <section id="resorts" class="section">
   <div class="wrap">
-    <h2 class="h2">Seven mountains so far.</h2>
+    <h2 class="h2">Eight mountains so far.</h2>
     <p class="muted" style="margin-top: 12px; font-size: 17px">Marked ones are in the iPhone app too.</p>
     <ul class="resorts">
       <li>Mammoth <span class="app">App</span></li>
@@ -197,6 +207,7 @@
       <li>Sun Valley</li>
       <li>Big Sky</li>
       <li>Big Bear</li>
+      <li>Brian Head</li>
     </ul>
   </div>
 </section>

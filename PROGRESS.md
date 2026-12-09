@@ -88,3 +88,13 @@ The old shots showed "Ignoring lift and run status" and "location is off" banner
 ## 2026-12-06: the "Ski together" screenshot
 
 The fourth feature row now shows notes from friends on the Solitude run card (`assets/img/together.jpg`, 1200 x 900), in place of the Trail map stand-in. The two notes were posted to a local copy of the app built from main (4845695), with its file store; nothing was posted to the live site. The TODO comment in `index.html` is gone, and "Before launch" in `README.md` is empty. `trailmap.jpg` and `winter.jpg` are now unused.
+
+## 2026-12-09: copy brought up to date with the app (not committed)
+
+**What changed.** Eight resorts (Brian Head added, web only). A text-only "Plan the day" pillar for Plan my day, Suggest my next run, saved and shared plans. Conditions added to "Read the mountain". "Ski together" now says anyone can post, notes appear after review, and crews show on the map with Find My. The iPhone card is "iPhone, iPad and Mac" and mentions opening a recorded day on the Mac and the website. Meta and og descriptions mention planning.
+
+**Checked.** `npm test`: 18 pass. In the browser the new pillar is 680 px wide, no horizontal overflow, 8 resorts listed.
+
+**Files.** `index.html`, `style.css` (`.pillar--solo`), `PROGRESS.md`.
+
+**Next.** Take a Plan my day screenshot and swap it in for `pillar--solo`. Confirm the "Mammoth and June Mountain for now" bullet is still true.
