@@ -120,6 +120,35 @@
   </div>
 </section>
 
+<!-- Three of the app's 360 photos. The still shows first, and is all that
+     shows without scripts; assets/js/look.js (the site's only script) puts
+     the drag-to-look view over it and reveals the signs. Pictures: see
+     "The 360 photos" in README.md. Run facts are from the app's runs.json. -->
+<section id="look" class="section look">
+  <div class="wrap">
+    <h2 class="h2">Look around before you drop in.</h2>
+    <p class="look__text">Some spots on the Mammoth map open as 360 photos. Drag to see how steep it is, what is below you, and which way the signs point.</p>
+  </div>
+  <div class="look__stage">
+    <div class="look__view"><img src="assets/img/look/summit.jpg" alt="The wooden trail sign at the Summit of Mammoth, pointing to Cornice Bowl, Dave's Run and Road Runner" width="1680" height="800" loading="lazy" draggable="false"><p class="look__hint" aria-hidden="true" hidden></p></div>
+    <div class="look__signs" role="group" aria-label="Choose a 360 photo" hidden>
+      <button class="look__sign" type="button" aria-pressed="true" data-spot="summit" data-name="the Summit" data-yaw="-16" data-pitch="13"
+        data-alt="The wooden trail sign at the Summit of Mammoth, pointing to Cornice Bowl, Dave's Run and Road Runner"
+        data-caption="The trail sign at the Summit. Taken February 8, 2026."><span>Summit</span></button>
+      <button class="look__sign" type="button" aria-pressed="false" data-spot="cornice-bowl" data-name="Cornice Bowl" data-yaw="10" data-pitch="-8"
+        data-alt="Looking down into Cornice Bowl from the top, with skiers below"
+        data-caption="The top of Cornice Bowl. Black diamond, 32&#176; at its steepest. Taken February 8, 2026."><span><svg viewBox="0 0 14 14" width="14" height="14" role="img" aria-label="Black diamond"><path d="M7 1 13 7 7 13 1 7Z"/></svg>Cornice Bowl</span></button>
+      <button class="look__sign" type="button" aria-pressed="false" data-spot="avi-2" data-name="Avi 2" data-yaw="20" data-pitch="-8"
+        data-alt="Looking down Avalanche Chute 2 from the top, with rocks on the left and jagged peaks in the distance"
+        data-caption="The top of Avalanche Chute 2, or Avi 2. Double black, 40&#176; at its steepest. Taken February 7, 2026."><span><svg viewBox="0 0 27 14" width="27" height="14" role="img" aria-label="Double black diamond"><path d="M7 1 13 7 7 13 1 7Z"/><path d="M20 1 26 7 20 13 14 7Z"/></svg>Avi 2</span></button>
+    </div>
+  </div>
+  <div class="wrap look__foot">
+    <p class="look__caption" aria-live="polite">The trail sign at the Summit. Taken February 8, 2026.</p>
+    <a href="https://app.getcornice.com">Open the map</a>
+  </div>
+</section>
+
 <section id="features" class="section">
   <div class="wrap pillars">
     <div class="pillar">
@@ -222,5 +251,6 @@
     </nav>
   </div>
 </footer>
+<script type="module" src="assets/js/look.js"></script>
 </body>
 </html>

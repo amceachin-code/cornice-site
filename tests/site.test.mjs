@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VIEW, turn, halfView, dragLook, swingAt } from '../assets/js/look.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -91,15 +92,21 @@ for (const page of pages) {
     }
   });
 
-  test(`${name}: loads nothing from another site, and runs no scripts`, () => {
+  test(`${name}: loads nothing from another site, and runs no script but look.js`, () => {
     // The privacy page promises this. Links people click (a href) may leave
     // the site; things the browser fetches on its own may not.
     // rel="canonical" only names the page's address; the browser fetches nothing.
     const linkTags = (html.match(/<link\b[^>]*>/gi) ?? []).filter((t) => !/rel="canonical"/i.test(t));
     const linkHrefs = linkTags.map((t) => t.match(/\shref="([^"]*)"/i)?.[1]).filter(Boolean);
     const fetched = [...linkHrefs, ...attrValues(html, 'img', 'src')];
+    // One script is allowed, on the home page only: the 360 photos. Matching
+    // the whole tag also rules out inline scripts.
+    const scripts = html.match(/<script\b[\s\S]*?<\/script>/gi) ?? [];
+    const allowed = name === 'index.html' ? ['<script type="module" src="assets/js/look.js"></script>'] : [];
     for (const url of fetched) assert.ok(!isExternal(url), `${url} is loaded from another site`);
-    assert.doesNotMatch(html, /<script\b/i, 'the site promises no scripts');
+    assert.deepEqual(scripts, allowed);
+    assert.equal((html.match(/<script\b/gi) ?? []).length, allowed.length);
+    assert.doesNotMatch(html, /<[^>]*\son\w+="/i, 'no inline event handlers');
     assert.doesNotMatch(html, /<iframe\b/i);
   });
 
@@ -159,4 +166,64 @@ test('the TestFlight link is filled in, the same in both places', () => {
   const links = [...html.matchAll(/href="(https:\/\/testflight\.apple\.com\/join\/[^"]+)"/g)].map((m) => m[1]);
   assert.equal(links.length, 2, 'expected the hero and the #versions buttons');
   assert.deepEqual(new Set(links), new Set(['https://testflight.apple.com/join/MHu7Kes2']));
+});
+
+// The 360 photos (section #look, assets/js/look.js).
+
+test('look.js contacts no other site, stores nothing and pulls in no other code', () => {
+  const js = readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8');
+  assert.doesNotMatch(js, /https?:|["'`]\/\//, 'names another site');
+  assert.doesNotMatch(js, /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval|Function)\s*\(/);
+  assert.doesNotMatch(js, /\b(cookie|localStorage|sessionStorage|indexedDB)\b/);
+  assert.doesNotMatch(js, /^\s*import\b|\bimport\s*\(/m);
+});
+
+test('every 360 sign has its two pictures, and the page starts on the first', () => {
+  const html = source(join(ROOT, 'index.html'));
+  const signs = html.match(/<button class="look__sign"[^>]*>/g) ?? [];
+  assert.equal(signs.length, 3);
+  for (const sign of signs) {
+    const get = (key) => sign.match(new RegExp(`\\sdata-${key}="([^"]*)"`))?.[1];
+    for (const file of [`${get('spot')}.jpg`, `${get('spot')}-360.jpg`]) {
+      assert.ok(existsSync(join(ROOT, 'assets', 'img', 'look', file)), `${file} does not exist`);
+    }
+    for (const key of ['name', 'alt', 'caption']) assert.ok(get(key), `a sign has no data-${key}`);
+    for (const key of ['yaw', 'pitch']) assert.ok(Number.isFinite(parseFloat(get(key))), `a sign has no data-${key}`);
+  }
+  // What shows before (or without) the script must match the first sign.
+  const first = (key) => signs[0].match(new RegExp(`\\sdata-${key}="([^"]*)"`))[1];
+  assert.ok(html.includes(`<img src="assets/img/look/${first('spot')}.jpg" alt="${first('alt')}"`));
+  assert.ok(html.includes(`aria-live="polite">${first('caption')}</p>`));
+});
+
+test('look: the tilt stops short of straight up and down', () => {
+  assert.equal(turn({ yaw: 0, pitch: 80 }, 0, 50).pitch, 85);
+  assert.equal(turn({ yaw: 0, pitch: -80 }, 0, -50).pitch, -85);
+  assert.equal(turn({ yaw: 350, pitch: 0 }, 20, 0).yaw, 10);
+});
+
+test('look: the view crops like the still it replaces', () => {
+  const tan = (degrees) => Math.tan((degrees * Math.PI) / 180);
+  const wide = halfView(2000, 500);
+  assert.ok(Math.abs(wide.x - tan(VIEW.across / 2)) < 1e-9, 'a wide box shows the full width');
+  assert.ok(wide.y < tan(VIEW.down / 2));
+  const tall = halfView(390, 420);
+  assert.ok(Math.abs(tall.y - tan(VIEW.down / 2)) < 1e-9, 'a narrow box shows the full height');
+  assert.ok(Math.abs(tall.x / tall.y - 390 / 420) < 1e-9, 'nothing is stretched');
+});
+
+test('look: the picture follows the hand', () => {
+  const half = halfView(840, 400).y;
+  const left = dragLook({ yaw: 0, pitch: 0 }, -100, 0, 400, half);
+  assert.ok(left.yaw > 0, 'dragging left looks right');
+  assert.ok(dragLook({ yaw: 0, pitch: 0 }, 0, 100, 400, half).pitch > 0, 'dragging down looks up');
+  // Dragging the full height turns by the full height of the view.
+  const full = dragLook({ yaw: 0, pitch: 0 }, 0, 400, 400, half).pitch;
+  assert.ok(Math.abs(full - VIEW.down) < 0.2);
+});
+
+test('look: the opening swing ends where it began', () => {
+  assert.equal(swingAt(0), 0);
+  assert.ok(Math.abs(swingAt(1)) < 1e-9);
+  assert.ok(Math.abs(swingAt(0.5) - 25) < 1e-9);
 });

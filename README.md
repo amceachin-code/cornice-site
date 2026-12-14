@@ -2,7 +2,7 @@
 
 The landing page for Cornice at https://getcornice.com. It introduces the app and sends people to its two versions: the web app at https://app.getcornice.com and the iPhone and iPad beta on TestFlight.
 
-The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step and no scripts, and it loads nothing from any other site.
+The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step, and it loads nothing from any other site. It has one script, `assets/js/look.js`, which turns the 360 photos; the page reads fine without it.
 
 ## Run it locally
 
@@ -21,7 +21,8 @@ npm test
 Needs Node 20 or newer, no dependencies. `tests/site.test.mjs` checks every page for:
 
 - local links, images and stylesheets that exist, and same-page anchors with a target;
-- nothing loaded from another site and no `<script>` or `<iframe>` (the privacy page promises this);
+- nothing loaded from another site (the privacy page promises this), no `<iframe>`, and no script except `assets/js/look.js` on the home page;
+- `look.js` contacts no other site and stores nothing, its turning math is right, and each sign's pictures exist;
 - the "not made, endorsed or supported by any ski resort" line;
 - alt text on every image;
 - the hero art (`assets/img/hero/`) has no scripts, no event handlers and no outside loads;
@@ -33,11 +34,13 @@ It also checks that the stylesheet's fonts exist and come from this site. CI run
 
 | Path | What it is |
 |---|---|
-| `index.html` | The landing page: hero with the Mammoth scene and phone mock, "Whoever you're skiing with today", four feature rows, web or iPhone, resorts, footer |
+| `index.html` | The landing page: hero with the Mammoth scene and phone mock, "Whoever you're skiing with today", the 360 photos, five feature rows, web or iPhone, resorts, footer |
 | `privacy/index.html` | Privacy page for this site (it collects nothing); links to the app's own privacy page |
 | `style.css` | All styles. Palette and type match the app: ink `#1e2733`, coral `#c2481f`, Bricolage Grotesque headings, Figtree body |
 | `assets/fonts/` | Self-hosted fonts (from `@fontsource`), with their SIL Open Font License files |
 | `assets/img/` | App icon sizes and app screenshots |
+| `assets/js/look.js` | The drag-to-look view for the 360 photos: plain WebGL, no library |
+| `assets/img/look/` | Two pictures per 360 spot: `<spot>-360.jpg` (the whole photo) and `<spot>.jpg` (a still at the starting direction) |
 | `assets/img/hero/` | The hero art as three stacked images: `lines.svg` (lidar lines), `paint.webp` (painted Mammoth) and `runs.svg` (the route, drawn on a 9 s loop) |
 | `tools/hero/` | The generator for those layers (see "Regenerate the hero art" below) |
 | `favicon.png`, `apple-touch-icon.png` | Browser and home-screen icons |
@@ -55,6 +58,25 @@ How it is built:
 - Chair 22 to Eagle Lodge, not Cornice Bowl to Main Lodge, because Lincoln Mountain hides Main Lodge from this view.
 - The view is turned 20 degrees clockwise to show Mammoth's face.
 - The painting runs just past the nearest lidar line, so the lodge sits on painted ground.
+
+## The 360 photos
+
+The `#look` section shows three of the app's 360 photos: the Summit trail sign, the top of Cornice Bowl and the top of Avi 2. The originals are single-frame Insta360 videos in the owner's shared Drive folder.
+
+- **The signs** are buttons shaped like the arrow boards on the real Summit sign. On phones and small tablets (900 px and below) they sit under the view instead of in it.
+- **The still** shows until the 360 loads, and is all that shows without scripts or WebGL. It has the same direction and size of view, so the swap does not jump. If you change a sign's `data-yaw` or `data-pitch` in `index.html`, remake its still.
+- **Moving it:** drag, or use the arrow keys. A finger turns it sideways only, so the page still scrolls. It swings out and back once, when half of it is on screen, unless the visitor asks for reduced motion.
+- **Uploading is not mentioned** on the page, because the app cannot take a 360 from a run card yet (2026-12-13).
+
+To add or remake a spot (needs ffmpeg):
+
+```sh
+ffmpeg -i "Top of Avi 2.mp4" -frames:v 1 frame.png
+ffmpeg -i frame.png -vf "scale=4096:2048:flags=lanczos" -map_metadata -1 -q:v 5 assets/img/look/avi-2-360.jpg
+ffmpeg -i frame.png -vf "v360=e:rectilinear:h_fov=100:v_fov=59.15:yaw=20:pitch=-8:w=1680:h=800:interp=lanczos" -map_metadata -1 -q:v 4 assets/img/look/avi-2.jpg
+```
+
+Then add a `look__sign` button in `index.html`. Look over the whole frame first: a 360 shows everyone around the camera.
 
 ## Regenerate the hero art
 

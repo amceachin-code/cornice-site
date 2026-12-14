@@ -4,7 +4,7 @@
  * The palette and type match the Cornice app (mammoth-3d/web/src/style.css),
  * so the landing page and the app read as one product. Fonts are self-hosted
  * (assets/fonts, SIL Open Font License) because the page promises to load
- * nothing from any other site; tests/check.mjs holds it to that.
+ * nothing from any other site; tests/site.test.mjs holds it to that.
  */
 
 @font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url("assets/fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
@@ -166,6 +166,54 @@ a:hover { color: var(--coral-dark); }
 .card h3 { font-size: 22px; line-height: 1.2; }
 .card p:last-child { color: var(--ink-soft); }
 
+/*
+ * Look around: three 360 photos across the full window, switched by signs
+ * shaped like the arrow boards on the real Summit sign. The boards keep the
+ * site's white and ink, because white letters on the sign's orange wood are
+ * too faint to read. assets/js/look.js draws the view over the still.
+ */
+.section.look { padding-bottom: 0; } /* both classes, to hold on phones too */
+.look__text { margin-top: 16px; max-width: 620px; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+/* Out past the section's side padding, to the window's edges. */
+.look__stage { position: relative; margin: 40px -24px 0; }
+.look__view { position: relative; height: clamp(440px, 66vh, 700px); overflow: hidden; background: var(--ink); }
+.look__view img, .look__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.look__view img { display: block; object-fit: cover; }
+/* tabindex is set only once the view can be turned. Up and
+   down swipes and pinches are left to the page. */
+.look__view[tabindex] { cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.look__view[tabindex]:active { cursor: grabbing; }
+/* Inside the edge, where the usual outline would be cut off by the window. */
+.look__view:focus-visible { outline-offset: -6px; border-radius: 0; }
+.look__hint { position: absolute; right: 24px; bottom: 24px; padding: 8px 16px; border-radius: 999px; background: var(--white); font-size: 15px; font-weight: 600; pointer-events: none; }
+[hidden] { display: none !important; }
+
+/* The signpost. Its left edge lines up with the page's text. */
+.look__signs { position: absolute; left: max(24px, calc(50% - 560px)); bottom: 0; display: flex; flex-direction: column; gap: 8px; padding-bottom: 64px; }
+.look__signs::before { content: ""; position: absolute; left: 84px; top: -18px; bottom: 0; width: 22px; background: var(--ink-soft); }
+.look__sign { position: relative; width: 224px; min-height: 52px; padding: 0 40px 0 18px; border: 0; background: none; color: var(--ink); font-family: var(--font-head); font-size: 19px; font-weight: 700; text-align: left; cursor: pointer; filter: drop-shadow(0 2px 5px rgba(30, 39, 51, 0.35)); }
+/* The board is its own layer, so its cut corners do not cut the focus ring. */
+.look__sign::before { content: ""; position: absolute; inset: 0; background: var(--white); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); }
+.look__sign span { position: relative; display: flex; align-items: center; gap: 10px; }
+.look__sign svg { width: auto; height: 18px; }
+.look__sign path { fill: #000; stroke: var(--white); stroke-width: 1; }
+.look__sign:hover::before { background: #fff1e8; }
+.look__sign[aria-pressed="true"] { color: var(--white); }
+.look__sign[aria-pressed="true"]::before { background: var(--ink); }
+.look__foot { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 4px 32px; justify-content: space-between; align-items: center; }
+.look__caption { color: var(--ink-soft); }
+.look__foot a { padding: 10px 0; font-weight: 600; }
+
+/* Phones and small tablets: the signs go under the view, full width, so they
+   never cover it. */
+@media (max-width: 900px) {
+  .look__view { height: 420px; }
+  .look__hint { right: auto; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .look__signs { position: relative; left: auto; margin: 0 24px; padding: 20px 0 8px; }
+  .look__signs::before { top: 0; }
+  .look__sign { width: 100%; }
+}
+
 /* Feature rows: text beside a screenshot, alternating sides */
 .pillars { display: flex; flex-direction: column; gap: 88px; }
 .pillar { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
@@ -204,6 +252,8 @@ a:hover { color: var(--coral-dark); }
 
 @media (max-width: 600px) {
   .section { padding: 72px 20px; }
+  .look__stage { margin-left: -20px; margin-right: -20px; }
+  .look__signs { margin: 0 20px; }
   .pillars { gap: 64px; }
   .pillar { gap: 28px; }
   .site-nav { gap: 4px 18px; }

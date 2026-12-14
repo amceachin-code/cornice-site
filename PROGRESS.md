@@ -102,3 +102,17 @@ The fourth feature row now shows notes from friends on the Solitude run card (`a
 ## 2026-12-09: Plan my day screenshot
 
 The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 900): the sentence "Blue day with friends, staying by Canyon. Groomers please, no flats, lunch at noon, done by 2." filled in, with the planned route drawn on the map. It was captured in headless Chrome at 800 x 600 CSS px and 2x from a local build of mammoth-3d main, then scaled to 1200 x 900. The `pillar--solo` style is gone, and the pillars' flip order was swapped so images still alternate sides (Plan flipped, Find, Logistics flipped, Ski together).
+
+## 2026-12-13: 360 photos
+
+**What changed.** A new section, "Look around before you drop in.", between "Whoever you're skiing with today" and the feature rows. Three drag-to-look 360 photos (Summit trail sign, top of Cornice Bowl, top of Avi 2), switched by buttons shaped like the Summit's arrow boards.
+
+**Decisions.** The owner chose a small script of the site's own over keeping the page script-free; the test now allows only `assets/js/look.js`, only on the home page. The copy is about looking around, not uploading, because the app cannot take a 360 from a run card yet. Run facts (32 and 40 degrees at the steepest) are from the app's `runs.json`.
+
+**Checked.** `npm test`: 24 pass. In the browser at 1440, 800 and 375 px wide: mouse drag, arrow keys, focus ring, all three photos, quick switching, lost WebGL, scripts off, reduced motion, no sideways overflow. Touch was simulated, not tried on a real phone. Safari and Firefox not tried.
+
+**Files.** `index.html`, `style.css`, `assets/js/look.js`, `assets/img/look/`, `tests/site.test.mjs`, `README.md`.
+
+**Review pass.** Eight fixes: the opening swing waits until half the view is on screen; a finger that is only scrolling no longer stops it; pinch to zoom works over the photo; a still shown after a failed load no longer offers to turn; the Avi 2 alt text says "jagged peaks" (the name was a guess); and three simplifications.
+
+**Next.** Try it on an iPhone. Add a line about uploading once the app takes 360 photos.
