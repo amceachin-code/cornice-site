@@ -24,7 +24,22 @@ export const VIEW = { across: 100, down: 59.15 };
 const TILT_LIMIT = 85;
 const KEY_TURN = 10; // degrees per arrow key press
 const SWING = { degrees: 25, ms: 3600 };
-const TOUCH_SLOP = 8; // pixels a finger moves sideways before it turns the view
+
+/*
+ * Telling a turn from a scroll. Safari on iPhone starts a scroll once a finger
+ * has moved about 10 px, and then cancels the drag, so this has to decide
+ * sooner. Thumbs swing in an arc, so a turn often sets off at a slant: it
+ * counts as sideways unless it is clearly more up or down.
+ */
+const TOUCH_SLOP = 4; // pixels a finger moves sideways before it turns the view
+const SLANT = 0.6; // how far sideways, for each pixel up or down, is still a turn
+
+/*
+ * After a flick the view coasts, then settles. A phone shows about 55 degrees
+ * at once, so without this, turning all the way round takes eight full swipes.
+ */
+const COAST = { settleMs: 500, stopMs: 2500, fastest: 0.4 }; // fastest: degrees per ms
+const FLICK_MS = 100; // the speed of a flick is measured over its last moments
 
 const rad = (degrees) => (degrees * Math.PI) / 180;
 
@@ -60,6 +75,29 @@ export function halfView(width, height) {
 export function dragLook(look, dx, dy, height, halfY) {
   const degreesPerPixel = (2 * Math.atan(halfY) * 180) / Math.PI / Math.max(1, height);
   return turn(look, -dx * degreesPerPixel, dy * degreesPerPixel);
+}
+
+/** Whether a finger that has moved (dx, dy) pixels is turning the view. */
+export function isTurning(dx, dy) {
+  return Math.abs(dx) >= TOUCH_SLOP && Math.abs(dx) >= Math.abs(dy) * SLANT;
+}
+
+/**
+ * How fast the finger was going when it let go, in pixels per ms.
+ * @param {{x: number, at: number}[]} trail  where it was lately, oldest first
+ * @param {number} now  when it let go; a finger that stopped first has no speed
+ */
+export function flickSpeed(trail, now) {
+  const recent = trail.filter(({ at }) => now - at <= FLICK_MS);
+  if (recent.length < 2) return 0;
+  return (recent.at(-1).x - recent[0].x) / Math.max(1, now - recent[0].at);
+}
+
+/** How many degrees a coast has turned after `ms`, given its starting speed
+ * in degrees per ms. It slows smoothly toward a stop. */
+export function coastAt(speed, ms) {
+  const capped = Math.min(COAST.fastest, Math.max(-COAST.fastest, speed));
+  return capped * COAST.settleMs * (1 - Math.exp(-ms / COAST.settleMs));
 }
 
 /** How far the opening swing has turned at time t (0 to 1): out and back. */
@@ -172,11 +210,25 @@ function start(section) {
   let moved = false; // someone has turned the view, so the hint is done
   let onScreen = false; // at least half of the view can be seen
   let swung = false; // the opening swing has had its turn
-  let swing = 0; // its animation frame, 0 when not running
+  let motion = 0; // the swing's or a coast's animation frame, 0 when still
   let request = 0; // counts choices, so a slow picture cannot replace a later one
 
   const draw = () => { if (live) painter.draw(look); };
-  const stopSwing = () => { cancelAnimationFrame(swing); swing = 0; };
+  const stopMotion = () => { cancelAnimationFrame(motion); motion = 0; };
+  /** Turn by itself for a while: turnedAt(ms) is how far it has gone by then. */
+  const animate = (length, turnedAt) => {
+    stopMotion();
+    const from = look;
+    let began;
+    const step = (now) => {
+      began ??= now;
+      const ms = Math.min(length, now - began);
+      look = turn(from, turnedAt(ms), 0);
+      draw();
+      motion = ms < length ? requestAnimationFrame(step) : 0;
+    };
+    motion = requestAnimationFrame(step);
+  };
   const say = (words) => { hint.textContent = words; hint.hidden = !words; };
 
   /**
@@ -187,22 +239,13 @@ function start(section) {
   const swingOnce = () => {
     if (swung || moved || !live || !onScreen || calm.matches) return;
     swung = true;
-    const from = look;
-    let began;
-    const step = (now) => {
-      began ??= now;
-      const t = Math.min(1, (now - began) / SWING.ms);
-      look = turn(from, swingAt(t), 0);
-      draw();
-      swing = t < 1 ? requestAnimationFrame(step) : 0;
-    };
-    swing = requestAnimationFrame(step);
+    animate(SWING.ms, (ms) => swingAt(ms / SWING.ms));
   };
 
   /** Show a spot's still: no WebGL, or its 360 did not load. The view stops
    * offering to turn (the styles read tabindex too). */
   const showStill = (sign) => {
-    stopSwing();
+    stopMotion();
     live = false;
     canvas.hidden = true;
     for (const name of ['tabindex', 'role', 'aria-label']) view.removeAttribute(name);
@@ -224,7 +267,7 @@ function start(section) {
       return;
     }
     if (mine !== request || !painter) return;
-    stopSwing();
+    stopMotion();
     painter.show(photo);
     look = { yaw: Number(sign.dataset.yaw), pitch: Number(sign.dataset.pitch) };
     live = true;
@@ -238,43 +281,72 @@ function start(section) {
     swingOnce();
   };
 
-  /** Someone took over: end the swing and drop the hint. */
+  /** Someone took over: end any motion and drop the hint. */
   const takeOver = () => {
-    stopSwing();
+    stopMotion();
     if (!moved) { moved = true; say(''); }
   };
 
-  let hand = null; // where the dragging pointer last was
+  // The dragging pointer: where it last was, whether it is turning the view
+  // yet, and (for a finger) its trail, which gives a flick its speed.
+  let hand = null;
+  /** The direction after dragging this view by (dx, dy) pixels. */
+  const dragged = (from, dx, dy) => {
+    const { clientWidth, clientHeight } = view;
+    return dragLook(from, dx, dy, clientHeight, halfView(clientWidth, clientHeight).y);
+  };
+  /** Start turning if the finger, now at (x, y), has set off sideways. */
+  const decide = (x, y) => {
+    if (hand.turning || !isTurning(x - hand.x, y - hand.y)) return;
+    hand.turning = true;
+    hand.x = x; // start from here, so the picture does not jump
+    hand.y = y;
+  };
   view.addEventListener('pointerdown', (ev) => {
     if (!live || hand || ev.button !== 0) return;
+    if (moved) stopMotion(); // a touch catches a coasting view
     // A finger may only be scrolling the page, so it turns nothing (and the
     // opening swing carries on) until it has clearly moved sideways.
-    hand = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, turning: ev.pointerType !== 'touch' };
+    const touch = ev.pointerType === 'touch';
+    hand = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch, turning: !touch, trail: [] };
     view.setPointerCapture(ev.pointerId);
   });
+  // Once a finger is turning the view, the page must not scroll under it:
+  // Safari would cancel the drag, and the view would stop partway. Only a
+  // touch event can say so, and only if it is not passive.
+  view.addEventListener('touchmove', (ev) => {
+    if (!live || !hand?.touch || ev.touches.length !== 1) return; // two fingers pinch the page
+    decide(ev.touches[0].clientX, ev.touches[0].clientY);
+    if (hand.turning && ev.cancelable) ev.preventDefault();
+  }, { passive: false });
   view.addEventListener('pointermove', (ev) => {
     if (!live || hand?.id !== ev.pointerId) return;
+    decide(ev.clientX, ev.clientY);
+    if (!hand.turning) return;
     const dx = ev.clientX - hand.x;
-    if (!hand.turning) {
-      if (Math.abs(dx) < TOUCH_SLOP || Math.abs(dx) < Math.abs(ev.clientY - hand.y)) return;
-      hand.turning = true;
-      hand.x = ev.clientX; // start from here, so the picture does not jump
-      return;
-    }
     // A finger turns the view sideways only: up and down still scroll the
     // page (touch-action: pan-y in the styles), so nobody gets stuck here.
-    const dy = ev.pointerType === 'touch' ? 0 : ev.clientY - hand.y;
+    const dy = hand.touch ? 0 : ev.clientY - hand.y;
     hand.x = ev.clientX;
     hand.y = ev.clientY;
+    if (hand.touch) {
+      hand.trail = hand.trail.filter(({ at }) => ev.timeStamp - at <= FLICK_MS);
+      hand.trail.push({ x: ev.clientX, at: ev.timeStamp });
+    }
     if (!dx && !dy) return;
     takeOver();
-    const { clientWidth, clientHeight } = view;
-    look = dragLook(look, dx, dy, clientHeight, halfView(clientWidth, clientHeight).y);
+    look = dragged(look, dx, dy);
     draw();
   });
-  const letGo = (ev) => { if (hand?.id === ev.pointerId) hand = null; };
-  view.addEventListener('pointerup', letGo);
-  view.addEventListener('pointercancel', letGo);
+  view.addEventListener('pointerup', (ev) => {
+    if (hand?.id !== ev.pointerId) return;
+    const speed = flickSpeed(hand.trail, ev.timeStamp);
+    hand = null;
+    if (!live || !speed || calm.matches) return;
+    const { yaw: degreesPerMs } = dragged({ yaw: 0, pitch: 0 }, speed, 0);
+    animate(COAST.stopMs, (ms) => coastAt(degreesPerMs, ms));
+  });
+  view.addEventListener('pointercancel', (ev) => { if (hand?.id === ev.pointerId) hand = null; });
 
   view.addEventListener('keydown', (ev) => {
     const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];

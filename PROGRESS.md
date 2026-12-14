@@ -116,3 +116,13 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Review pass.** Eight fixes: the opening swing waits until half the view is on screen; a finger that is only scrolling no longer stops it; pinch to zoom works over the photo; a still shown after a failed load no longer offers to turn; the Avi 2 alt text says "jagged peaks" (the name was a guess); and three simplifications.
 
 **Next.** Try it on an iPhone. Add a line about uploading once the app takes 360 photos.
+
+## 2026-12-14: turning the 360 photos all the way round on an iPhone
+
+**What was wrong.** The owner could not turn a 360 photo all the way round in Safari on an iPhone. Two causes, both reproduced in the iOS Simulator. A swipe that set off at a slant was taken by Safari as a scroll, which cancelled the drag after about 20 px. And a full-width swipe turned only about 47 degrees, so a full circle took about eight.
+
+**What changed.** The script now claims a sideways or slanted swipe within the first 4 px and stops the page from scrolling under it. After a flick the view coasts and settles; a touch catches it. Mouse and arrow keys work as before.
+
+**Checked.** `npm test`: 26 pass (two new). Safari in the iOS 27 Simulator: the slanted swipe that was cancelled now finishes, three quick swipes pass 360 degrees, turning works both ways, a finger that stops before lifting does not coast, and a mostly vertical swipe still scrolls the page. Not yet tried on a real phone.
+
+**Files.** `assets/js/look.js`, `tests/site.test.mjs`, `README.md`.

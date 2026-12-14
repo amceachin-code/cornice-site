@@ -65,7 +65,7 @@ The `#look` section shows three of the app's 360 photos: the Summit trail sign, 
 
 - **The signs** are buttons shaped like the arrow boards on the real Summit sign. On phones and small tablets (900 px and below) they sit under the view instead of in it.
 - **The still** shows until the 360 loads, and is all that shows without scripts or WebGL. It has the same direction and size of view, so the swap does not jump. If you change a sign's `data-yaw` or `data-pitch` in `index.html`, remake its still.
-- **Moving it:** drag, or use the arrow keys. A finger turns it sideways only, so the page still scrolls. It swings out and back once, when half of it is on screen, unless the visitor asks for reduced motion.
+- **Moving it:** drag, or use the arrow keys. A finger turns it sideways only, so the page still scrolls. A swipe that sets off at a slant still counts as a turn: the script claims it before Safari on iPhone starts a scroll and cancels the drag. After a flick the view coasts, so about three swipes go all the way round (not with reduced motion). It swings out and back once, when half of it is on screen, unless the visitor asks for reduced motion.
 - **Uploading is not mentioned** on the page, because the app cannot take a 360 from a run card yet (2026-12-13).
 
 To add or remake a spot (needs ffmpeg):

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VIEW, turn, halfView, dragLook, swingAt } from '../assets/js/look.js';
+import { VIEW, turn, halfView, dragLook, swingAt, isTurning, flickSpeed, coastAt } from '../assets/js/look.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -220,6 +220,27 @@ test('look: the picture follows the hand', () => {
   // Dragging the full height turns by the full height of the view.
   const full = dragLook({ yaw: 0, pitch: 0 }, 0, 400, 400, half).pitch;
   assert.ok(Math.abs(full - VIEW.down) < 0.2);
+});
+
+test('look: a slanted swipe turns the view, a scroll does not', () => {
+  // Safari cancels the drag once it starts scrolling, at about 10 px, so the
+  // answer has to come before then.
+  assert.ok(isTurning(-5, 6), 'a thumb setting off at a slant');
+  assert.ok(isTurning(5, 0));
+  assert.ok(!isTurning(2, 0), 'too soon to tell');
+  assert.ok(!isTurning(4, 12), 'a scroll that leans a little');
+  assert.ok(!isTurning(0, -40));
+});
+
+test('look: a flick coasts the way it was going and settles', () => {
+  const trail = [{ x: 300, at: 0 }, { x: 250, at: 40 }, { x: 200, at: 80 }];
+  assert.ok(Math.abs(flickSpeed(trail, 100) - -1) < 1e-9, 'pixels per ms');
+  assert.equal(flickSpeed(trail, 400), 0, 'a finger that stopped first does not coast');
+  assert.equal(flickSpeed([], 0), 0);
+  assert.equal(coastAt(0.2, 0), 0);
+  assert.ok(coastAt(0.2, 500) > 0 && coastAt(-0.2, 500) < 0);
+  assert.ok(coastAt(0.2, 2500) - coastAt(0.2, 2400) < 0.5, 'nearly still by the end');
+  assert.equal(coastAt(5, 2500), coastAt(0.4, 2500), 'a hard flick is held to a top speed');
 });
 
 test('look: the opening swing ends where it began', () => {
