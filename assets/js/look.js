@@ -324,9 +324,10 @@ function start(section) {
     decide(ev.clientX, ev.clientY);
     if (!hand.turning) return;
     const dx = ev.clientX - hand.x;
-    // A finger turns the view sideways only: up and down still scroll the
-    // page (touch-action: pan-y in the styles), so nobody gets stuck here.
-    const dy = hand.touch ? 0 : ev.clientY - hand.y;
+    // A finger that has got this far set off sideways, so it has the view
+    // and may tilt it too. One that sets off up or down never gets here: it
+    // scrolls the page (touch-action: pan-y in the styles).
+    const dy = ev.clientY - hand.y;
     hand.x = ev.clientX;
     hand.y = ev.clientY;
     if (hand.touch) {

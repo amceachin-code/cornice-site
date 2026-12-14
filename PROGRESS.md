@@ -126,3 +126,13 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Checked.** `npm test`: 26 pass (two new). Safari in the iOS 27 Simulator: the slanted swipe that was cancelled now finishes, three quick swipes pass 360 degrees, turning works both ways, a finger that stops before lifting does not coast, and a mostly vertical swipe still scrolls the page. Not yet tried on a real phone.
 
 **Files.** `assets/js/look.js`, `tests/site.test.mjs`, `README.md`.
+
+## 2026-12-14: tilting the 360 photos with a finger
+
+**What was wrong.** On a touchscreen a finger could turn a 360 photo but not tilt it.
+
+**Decision.** A swipe that sets off sideways or at a slant takes hold of the view and then turns and tilts it. One that sets off up or down still scrolls the page, so nobody gets stuck on the photo.
+
+**Checked.** `npm test`: 26 pass. Safari in the iOS Simulator: a sideways then downward drag tilted the view without scrolling the page, and an upward swipe still scrolled. Not tried on a real phone.
+
+**Files.** `assets/js/look.js`, `README.md`.
