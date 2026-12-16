@@ -148,3 +148,11 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Files.** `index.html`, `style.css`, `privacy/index.html`, `tests/site.test.mjs`, `README.md`.
 
 **Next.** Commit and push (pushing to `main` goes live). Send a test email to support@getcornice.com.
+
+## 2026-12-15: only Mammoth and June listed as open
+
+**What changed.** The mountains section says "Two mountains so far." and lists Palisades Tahoe, Telluride, Snow Valley, Sun Valley, Big Sky, Big Bear and Brian Head under "Coming soon". The web app card no longer says "All eight resorts". The "App" tags are gone.
+
+**Why.** The public app now offers only Mammoth and June (`publicResorts` in `mammoth-3d`). Move a mountain up here when it is released there.
+
+**Files.** `index.html`, `style.css`, `PROGRESS.md`.

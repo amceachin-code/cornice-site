@@ -243,7 +243,10 @@ a:hover { color: var(--coral-dark); }
 /* Resorts */
 .resorts { margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
 .resorts li { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--white); font-size: 17px; font-weight: 500; }
-.resorts .app { font-size: 12px; font-weight: 600; color: var(--coral); letter-spacing: 0.06em; text-transform: uppercase; }
+.resorts-soon { margin: 40px 0 0; font-size: 20px; }
+/* Mountains not released yet: dashed and unfilled, so they do not read as ready. */
+.resorts--soon { margin-top: 16px; }
+.resorts--soon li { border-style: dashed; background: transparent; }
 
 /* Footer */
 .site-footer { padding: 56px 24px 64px; border-top: 1px solid var(--line); }
