@@ -136,3 +136,15 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Checked.** `npm test`: 26 pass. Safari in the iOS Simulator: a sideways then downward drag tilted the view without scrolling the page, and an upward swipe still scrolled. Not tried on a real phone.
 
 **Files.** `assets/js/look.js`, `README.md`.
+
+## 2026-12-15: Android beta on the landing page
+
+**What changed.** A third card, "Android, invite only", beside the web and Apple cards; a line under the hero buttons that jumps to it; a short privacy note about invite emails. The Apple card is tagged "Open beta".
+
+**Decisions.** Android is a Play internal test, so the page asks for an email (with the Play Store's Google account) instead of linking to the store. The address is support@getcornice.com.
+
+**Checked.** `npm test`: 27 pass. In the browser at 1280 and 375 px. Two reviewers checked the claims and the invite path. Not tried on a real Android phone, and no test email was sent.
+
+**Files.** `index.html`, `style.css`, `privacy/index.html`, `tests/site.test.mjs`, `README.md`.
+
+**Next.** Commit and push (pushing to `main` goes live). Send a test email to support@getcornice.com.

@@ -223,14 +223,22 @@ a:hover { color: var(--coral-dark); }
 .pillar__shot { flex: 1.4 1 460px; min-width: 0; margin: 0; }
 .pillar__shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; border: 1px solid #d9d4ca; box-shadow: 0 18px 40px -24px rgba(30, 39, 51, 0.45); }
 
-/* Web or iPhone */
-.versions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px; }
-.version { flex: 1 1 400px; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+/* Web, Apple or Android: three across, or one under another. A grid, so a
+   narrower window never leaves one card stretched alone on a second row. */
+.versions { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 960px) { .versions { grid-template-columns: minmax(0, 1fr); } }
+.version { border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 .version--web { border: 1.5px solid var(--ink); background: var(--white); }
 .version--app { background: var(--ink); color: var(--paper); }
 .version h3 { font-size: 26px; }
 .version ul { margin: 0; padding-left: 20px; line-height: 1.8; }
 .version .btn { align-self: flex-start; margin-top: auto; min-height: 48px; padding: 0 24px; font-size: 16px; }
+/* Who can get in, said before the list: the two phone betas differ only here. */
+.version__access { align-self: flex-start; padding: 2px 12px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.version__note { font-size: 14px; }
+.version--app .version__note a { color: inherit; display: inline-block; padding: 8px 0; }
+/* The header is not sticky, so a jump to the Android card needs only air. */
+#android { scroll-margin-top: 24px; }
 
 /* Resorts */
 .resorts { margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }

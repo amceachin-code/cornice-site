@@ -1,5 +1,7 @@
 # cornice-site
 
+**Android beta.** It is invite only (a Google Play internal test, up to 100 testers), so the page asks people to email support@getcornice.com with the Google account their Play Store uses. Add the address to the tester list in Play Console and send back the opt-in link.
+
 The landing page for Cornice at https://getcornice.com. It introduces the app and sends people to its two versions: the web app at https://app.getcornice.com and the iPhone and iPad beta on TestFlight.
 
 The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step, and it loads nothing from any other site. It has one script, `assets/js/look.js`, which turns the 360 photos; the page reads fine without it.

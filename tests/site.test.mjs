@@ -168,6 +168,17 @@ test('the TestFlight link is filled in, the same in both places', () => {
   assert.deepEqual(new Set(links), new Set(['https://testflight.apple.com/join/MHu7Kes2']));
 });
 
+// Android is invite only (a Play internal test), so the page asks people to
+// write in instead of linking to the store, where they would find nothing.
+test('the Android beta asks for an email, and the hero link reaches it', () => {
+  const html = source(join(ROOT, 'index.html'));
+  assert.match(html, /href="#android"/);
+  assert.match(html, /id="android"/);
+  assert.match(html, /href="mailto:support@getcornice\.com\?subject=Cornice%20Android%20beta&amp;body=/);
+  assert.match(html, /Or write to <a href="mailto:support@getcornice\.com">support@getcornice\.com<\/a>/, 'the address shows where mail links do nothing');
+  assert.doesNotMatch(html, /play\.google\.com/);
+});
+
 // The 360 photos (section #look, assets/js/look.js).
 
 test('look.js contacts no other site, stores nothing and pulls in no other code', () => {
