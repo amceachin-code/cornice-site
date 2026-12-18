@@ -699,7 +699,7 @@ test('the page has its sections in order, each on its ground', () => {
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   const names = sections.map(([id]) => section(html, id).match(/<h[12]>(?:<span[^>]*><\/span>)*([^<]+)<\/h[12]>/)?.[1]);
   assert.deepEqual(names, [
-    'Mammoth, marked up by the people who ski it',
+    'Get more out of your day on the mountain',
     'The way there, marked on the mountain',
     'Know the run before you load the chair',
     'Plan the day in a sentence',
@@ -946,7 +946,7 @@ test('the old-look screenshots are kept but not shown, and the old page\'s facts
   }
   const facts = {
     top: [
-      'Cornice is a 3D map of Mammoth and June Mountain. It draws your route on the mountain and shows the notes other skiers have left on the runs.',
+      'Cornice is a 3D ski map for every level. It finds the easiest way down, the nearest lunch or restroom, and shows notes from skiers who know the runs. Starting with Mammoth and June Mountain.',
       '<p class="note">Soft groomers on skier\'s left until about 11.',
       'Terrain from USGS 3DEP lidar elevation; runs and lifts &copy; OpenStreetMap contributors.',
     ],
