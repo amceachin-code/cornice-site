@@ -46,7 +46,10 @@
 @font-face { font-family: "Overpass"; font-weight: 800; font-display: swap; src: url("assets/fonts/overpass-latin-800-normal.woff2") format("woff2"); }
 
 :root {
-  /* Grounds. --ink is the app's ink (#1b2430), here as a ground. --inset
+  /* Grounds. --ink is the app's ink (#1b2430), here as a ground. --lift
+     is a panel: 1.30:1 against --ink and 1.46:1 against --deep, so a
+     panel stands off the ground by its fill and not only by its 1px edge
+     (it was #243040, 1.17:1, and the panels were lost). --inset
      is a block set into a --lift panel. --bezel is the dark edge of a
      frame round a capture, and what shows while a photo loads. --glass is
      --deep, seen through, for the sticky header: thick enough that the
@@ -54,7 +57,7 @@
      it (6.8:1 at worst). */
   --deep: #121923;
   --ink: #1b2430;
-  --lift: #243040;
+  --lift: #2b3749;
   --inset: #172029;
   --bezel: #0a0f15;
   --glass: rgba(18, 25, 35, 0.88);
@@ -62,9 +65,9 @@
      the horizon, as it is before sunrise. */
   --sky-high: #1c2839;
   --sky-low: #2d3e56;
-  /* Type. White is 15.7:1 on --ink, 17.7:1 on --deep and 13.4:1 on --lift.
+  /* Type. White is 15.7:1 on --ink, 17.7:1 on --deep and 12.1:1 on --lift.
      --soft is the pencil of this page: 8.6:1 on --ink, 9.7:1 on --deep,
-     7.3:1 on --lift and 9.0:1 on --inset, so it passes AA for body text on
+     6.6:1 on --lift and 9.0:1 on --inset, so it passes AA for body text on
      all four. */
   --white: #ffffff;
   --soft: #b7c1cb;
@@ -74,7 +77,7 @@
   --paper-hover: #e4e8e4;
   /* Lines. --rule divides rows; it is never the one edge of a control.
      --edge is a control's drawn edge: 4.5:1 on --ink, 5.1:1 on --deep and
-     3.8:1 on --lift (WCAG 1.4.11 asks 3:1). --ring is the thin light edge
+     3.5:1 on --lift (WCAG 1.4.11 asks 3:1). --ring is the thin light edge
      of a frame or a floating panel. */
   --rule: rgba(255, 255, 255, 0.11);
   --edge: #7f8b98;
@@ -105,13 +108,17 @@
   /* Depth, in the order things stand off the page. A panel has only a
      thin edge. Paper lies on the page with a shadow under it. A panel on
      the map has the edge and a shadow. A frame round a capture gives off
-     a little cool light, as a lit screen does in a dark room. The shadow
-     color is the sky at its darkest, never pure black. */
+     a little cool light, as a lit screen does in a dark room: close to
+     the frame and strong enough to see (at 0.13 over 110px it was 1.07:1
+     against the ground, which is to say not there). The frame's own
+     shadow is pulled in under it (the negative spread), so it does not
+     put out the light of the frame beside it. The shadow color is the
+     sky at its darkest, never pure black. */
   --shadow-panel: 0 0 0 1px var(--rule);
   --shadow-ring: 0 0 0 1px var(--ring);
   --shadow-paper: 0 10px 30px rgba(4, 8, 14, 0.45);
   --shadow-float: 0 0 0 1px var(--ring), 0 18px 44px rgba(4, 8, 14, 0.5);
-  --shadow-glow: 0 0 0 1px var(--ring), 0 28px 70px rgba(4, 8, 14, 0.55), 0 0 110px rgba(150, 185, 235, 0.13);
+  --shadow-glow: 0 0 0 1px var(--ring), 0 30px 60px -24px rgba(4, 8, 14, 0.6), 0 0 64px rgba(150, 185, 235, 0.26);
   /* The soft cool light off the edge of the painted snow in the hero. */
   --halo: rgba(170, 200, 245, 0.28);
   /* Motion is off under reduced motion (every rule that moves is inside a
@@ -119,10 +126,8 @@
   --dur-fast: 120ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --font: "Overpass", system-ui, sans-serif;
-  /* The page's side margin, and the sheet's width as a value, so a figure
-     can measure its way out to the window's edge (see .route__media). */
+  /* The page's side margin. */
   --gutter: 24px;
-  --wrap: min(100vw - 2 * var(--gutter), 1200px);
   /* The air above and below a part of the page. */
   --part: clamp(64px, 9vw, 128px);
   /* How far a jump within the page stops short of the sticky header. */
@@ -159,7 +164,7 @@ img { display: block; max-width: 100%; height: auto; }
    accent color to do it. */
 a { color: var(--white); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { color: var(--soft); }
-/* The focus ring is white on every ground here (17.7:1 at best, 13.4:1 on
+/* The focus ring is white on every ground here (17.7:1 at best, 12.1:1 on
    a panel), set off a little, and takes the corner of the thing it is on.
    A text link has no corner of its own, so it borrows the small one while
    it has the ring. Over a photo the ring is doubled (see .look__view). */
@@ -230,7 +235,7 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
  * under it, and the mountain rises into them from below: on a wide page
  * the scene is pulled up so its empty sky runs behind the text.
  */
-.hero { position: relative; padding-top: clamp(32px, 5vw, 72px); overflow-x: hidden; overflow-x: clip; }
+.hero { position: relative; padding-top: clamp(32px, 4vw, 56px); overflow-x: hidden; overflow-x: clip; }
 .hero__text { position: relative; z-index: 2; display: grid; gap: 24px; }
 .hero h1 { max-width: 15em; font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; }
 .hero__say { display: grid; gap: 24px; justify-items: start; }
@@ -270,7 +275,10 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
  * - lines.svg draws the ranges as white fills with ink ridge lines. Turned
  *   almost all the way over (invert 0.92) the fills become a near-black
  *   ridge and the lines turn pale; the half turn of hue puts the lines'
- *   cool tint back. So the Ritter Range is a dark shape against a sky that
+ *   cool tint back. The turned fill is a neutral charcoal, which sat on
+ *   the navy ground as an off-color slab, so the layer gives only its
+ *   lightness (mix-blend-mode: luminosity) and takes its hue from the sky
+ *   behind it. So the Ritter Range is a dark navy shape against a sky that
  *   is a little lighter at the horizon, which is how it looks at 7 am.
  * - paint.webp and runs.svg are untouched: the painted snow is the one
  *   lit thing, with a soft cool halo off its edge.
@@ -290,7 +298,7 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
 .scene__art::after { left: 0; right: 0; bottom: 0; height: 16%; background: linear-gradient(180deg, transparent 0%, var(--deep) 92%); }
 .scene__box { position: absolute; left: calc(var(--wx) / var(--ww) * -100%); top: calc(var(--wy) / var(--wh) * -100%); width: calc(1440 / var(--ww) * 100%); aspect-ratio: 1440 / 620; }
 .scene__layer { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
-.scene__lines { filter: invert(0.92) hue-rotate(180deg); opacity: 0.94; }
+.scene__lines { filter: invert(0.92) hue-rotate(180deg); mix-blend-mode: luminosity; opacity: 0.94; }
 /* paint.webp covers only the painted map: x 147.5, y 210.5, 1292.5 x 378 */
 .scene__paint { position: absolute; left: 10.243%; top: 33.952%; width: 89.757%; max-width: none; height: 60.968%; filter: drop-shadow(0 0 22px var(--halo)); }
 
@@ -322,22 +330,29 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
    the run that shows from this side; Sleepy Hollow at (876, 462), halfway
    down it and on the route; the trees at (1062, 422), between X-Course
    and Jibs & More, the most wooded runs in view. The numbers are repeated
-   on the notes (.flag--*), which plant themselves on the same spots. */
-.scene__pin { position: absolute; z-index: 2; width: 20px; height: 20px; transform: translate(-50%, -50%); }
+   on the notes (.flag--*), which plant themselves on the same spots.
+   Where the notes are listed under the map, nothing else ties a note to
+   its spot, so the pin is a little larger and carries the note's number
+   (.pin__n) in place of its two lines of writing. */
+.scene__pin { position: absolute; z-index: 2; width: 24px; height: 24px; transform: translate(-50%, -50%); }
 .scene__pin--solitude { left: 52.5%; top: 47.419%; }
 .scene__pin--hollow { left: 60.833%; top: 74.516%; }
 .scene__pin--trees { left: 73.75%; top: 68.065%; }
 .pin__paper { fill: var(--paper); stroke: var(--paper-ink); stroke-width: 2; stroke-linejoin: round; }
-.pin__line { fill: none; stroke: var(--paper-ink); stroke-width: 2; stroke-linecap: round; }
+.pin__line { display: none; fill: none; stroke: var(--paper-ink); stroke-width: 2; stroke-linecap: round; }
+.pin__n { fill: var(--paper-ink); font-size: 11px; font-weight: 800; text-anchor: middle; }
 
 /* The notes: white paper, ink words at reading size, the highlighter bar
    beside them that the app puts beside a note. Under the map on a narrow
-   page, in a row from 720px. */
-.scene__notes { display: grid; gap: 12px; width: min(100% - 2 * var(--gutter), 1200px); margin: 20px auto 0; }
-.flag { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border-radius: var(--radius); background: var(--paper); color: var(--paper-ink); box-shadow: var(--shadow-paper); font-size: 1rem; line-height: 1.45; }
+   page, in a row from 720px. There each note leads with its number in a
+   small drawn sheet, the same number its pin shows on the map. */
+.scene__notes { counter-reset: note; display: grid; gap: 12px; width: min(100% - 2 * var(--gutter), 1200px); margin: 20px auto 0; }
+.flag { counter-increment: note; display: grid; gap: 6px; align-content: start; padding: 16px 18px; border-radius: var(--radius); background: var(--paper); color: var(--paper-ink); box-shadow: var(--shadow-paper); font-size: 1rem; line-height: 1.45; }
 .flag__on { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.flag__on::before { content: counter(note); display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--paper-ink); border-radius: var(--radius-sm); font-size: 0.8125rem; line-height: 1; }
 .flag__tree { flex: none; fill: var(--paper-ink); }
-.note { position: relative; padding-left: 16px; }
+/* "pretty" keeps a note from ending on a word alone ("11."). */
+.note { position: relative; padding-left: 16px; text-wrap: pretty; }
 .note::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; border-radius: var(--radius-mark); background: var(--route); }
 @media (min-width: 720px) {
   .scene__notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -372,7 +387,11 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
 .sign--blue { fill: var(--blue); }
 .scene__runs .sign { stroke: var(--white); stroke-width: 1.25; paint-order: stroke; }
 
-.scene__caption { max-width: 100%; margin-top: 4px; }
+/* The caption is on the sheet's left edge but stops at a reading width:
+   at the sheet's full 1200px it ran about 190 characters a line. A grid
+   column sets the measure, since the caption is itself the sheet (.wrap)
+   and a max-width would pull its left edge in. */
+.scene__caption { display: grid; grid-template-columns: minmax(0, 46em); max-width: 100%; margin-top: 4px; }
 
 @media (min-width: 600px) {
   .scene__stage { --wx: 470; --wy: 110; --ww: 880; --wh: 496; }
@@ -387,19 +406,34 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
    trip floats at the lower left, where the art is bare ground, and each
    note is a sheet of paper planted at its pin on a short stem, like a
    flag. A narrower page would put all four over the runs, so there they
-   stay under the map. A note finds its spot from the window: --px and
-   --py are its pin in the art's pixels (see .scene__pin), and the stage
-   is exactly the window here, since everything else in it floats. --dx is
-   how far the stem stands in from the sheet's left edge. Solitude and the
-   trees stand above their pins; Sleepy Hollow hangs below its own, on a
-   shorter stem, because the room is under it. */
-@media (min-width: 1100px) {
-  .scene { gap: 8px; }
+   stay under the map. This starts at 1280px, not sooner: from 1100 to
+   about 1250 the Solitude note stood on a corner of the main button and
+   the Sleepy Hollow note on the start of the lodge's sign (review,
+   2026-12-18). A note finds its spot from the window: --px and --py are
+   its pin in the art's pixels (see .scene__pin), and the stage is exactly
+   the window here, since everything else in it floats. --dx is how far
+   the stem stands in from the sheet's left edge. Solitude and the trees
+   stand above their pins; Sleepy Hollow hangs below its own, on a shorter
+   stem, because the room is under it, and well to the left, so it stays
+   clear of the lodge's sign at every width.
+
+   The pull-up grows with the window because the art does: the Solitude
+   note's top is 214 art pixels below the stage's (0.1845 of the window's
+   width), less its stem and its own two-line height (126px), so pulling
+   the scene up by 0.1845 x width - 150px would leave it 24px under the
+   action row. This pulls a little less than that, and stops where the
+   stage stops growing. tests/site.test.mjs does the sum. */
+@media (min-width: 1280px) {
+  .scene { gap: 8px; margin-top: clamp(-152px, 132px - 16.5vw, -78px); }
   .scene__stage { --wx: 200; --wy: 80; --ww: 1160; --wh: 524; }
+  .scene__pin { width: 20px; height: 20px; }
+  .pin__line { display: inline; }
+  .pin__n { display: none; }
   .scene__route { position: absolute; z-index: 3; left: max(var(--gutter), calc(50% - 600px)); bottom: 5%; display: grid; grid-template-columns: minmax(0, 1fr); width: 324px; margin: 0; padding: 18px; border-radius: var(--radius-float); box-shadow: var(--shadow-float); font-size: 0.9375rem; }
   .scene__route .facts { grid-column: auto; grid-row: auto; gap: 12px; }
   .scene__notes { display: block; width: auto; margin: 0; }
   .flag { --stem: 30px; position: absolute; z-index: 3; left: calc((var(--px) - var(--wx)) / var(--ww) * 100%); top: calc((var(--py) - var(--wy)) / var(--wh) * 100%); width: 244px; padding: 12px 14px; font-size: 0.9375rem; }
+  .flag__on::before { content: none; }
   /* The stem, from the sheet's edge to the pin's (10px from its center). */
   .flag::before { content: ""; position: absolute; left: calc(var(--dx) - 1px); width: 2px; height: calc(var(--stem) - 9px); background: var(--paper-ink); }
   .flag--solitude, .flag--trees { transform: translate(calc(-1 * var(--dx)), calc(-100% - var(--stem))); }
@@ -408,15 +442,33 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
   .flag--hollow::before { bottom: 100%; }
   .flag--solitude { --px: 756; --py: 294; --dx: 28px; }
   .flag--trees { --px: 1062; --py: 422; --dx: 28px; }
-  .flag--hollow { --px: 876; --py: 462; --dx: 164px; }
+  .flag--hollow { --px: 876; --py: 462; --dx: 196px; }
+}
+/* A laptop's window is wide and short, and the hero as set above put the
+   end of the route (the lodge, the 12 minutes, the trip's numbers) below
+   the first screen: at 1280 x 720 only the top 150px of the route showed
+   (review, 2026-12-18). So in a short window the headline follows the
+   window's height, the air above it and under it is less, and the stage
+   looks through a wider window (1290 art pixels, not 1160), which makes
+   the whole scene shorter. The pull-up is worked out as above for that
+   window: 214 / 1290 is 0.1659 of the width. A taller window has room
+   for the hero as it is; a very wide one needs more height for that,
+   since the scene grows with the width. */
+@media (min-width: 1280px) and (max-height: 880px), (min-width: 1600px) and (max-height: 1010px) {
+  .hero { padding-top: 20px; }
+  .hero__text { gap: 16px; }
+  .hero h1 { font-size: clamp(3.25rem, 8vh, 4.25rem); }
+  .lede { font-size: 1.1875rem; }
+  .scene { margin-top: clamp(-140px, 138px - 15.5vw, -60px); }
+  .scene__stage { --wx: 135; --ww: 1290; }
 }
 
 /*
  * A part is one section of the page. Its ground is set by a modifier;
  * two parts on the same ground that follow each other share the air
- * between them, so it is not doubled. A part clips what runs past the
- * window's edge on purpose (the wide capture in "Your route"); "hidden"
- * is for the browsers that do not know "clip".
+ * between them, so it is not doubled. A part clips at the window's edge,
+ * so the glow off a frame never gives the page a sideways scroll;
+ * "hidden" is for the browsers that do not know "clip".
  */
 .part { padding-block: var(--part); overflow-x: hidden; overflow-x: clip; }
 .part--ink { background: var(--ink); }
@@ -425,9 +477,10 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
 .part__head { display: grid; gap: 16px; margin-bottom: clamp(32px, 5vw, 56px); }
 .part__lede { max-width: 34em; color: var(--soft); }
 /* The old page's section links (#features, #who, #versions) land on empty
-   spans inside the headings; the sticky header must not cover the heading
-   they land on. */
-h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
+   spans inside the headings. The page's scroll-padding-top (see html)
+   already stops every jump short of the sticky header; a scroll-margin on
+   the target is added to it, and left those jumps about twice as far
+   down as the rest, so the targets have none. */
 
 /* Frames for the captures: a dark edge like a device's, a thin light
    ring and a soft glow, so a light screen sits on the page as a lit
@@ -438,25 +491,50 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
 .frame--phone img { border-radius: calc(var(--radius-phone) - var(--bezel-phone)); }
 .frame--desk { padding: var(--bezel-desk); border-radius: var(--radius-desk); }
 .frame--desk img { border-radius: calc(var(--radius-desk) - var(--bezel-desk)); }
+/* A close-up of a desktop capture. Whole, in a card half the sheet wide,
+   a 1280px screen is a thumbnail and nothing on it can be read. So the
+   frame is a window onto the picture, which is drawn at three quarters
+   of its size (960px across) whatever the window's width: the app's 12px
+   labels come out at 9px on a phone and on a desk alike, and a wider
+   window simply shows more of the mountain. --cx and --cy are the spot
+   kept in the middle, in the drawn picture's pixels; the clamps stop the
+   window at the picture's edges. The picture itself is not cut. */
+.crop { position: relative; overflow: hidden; aspect-ratio: 7 / 5; border-radius: calc(var(--radius-desk) - var(--bezel-desk)); }
+.crop--mammoth { --cx: 450px; --cy: 279px; }
+.crop--june { --cx: 488px; --cy: 307px; }
+.crop img { position: absolute; left: clamp(100% - 960px, 50% - var(--cx), 0px); top: clamp(100% - 600px, 50% - var(--cy), 0px); width: 960px; max-width: none; border-radius: 0; }
+/* On a phone the window is taller than wide, to take in the mountain
+   from its summit sign down to its base. */
+@media (max-width: 519px) { .crop { aspect-ratio: 10 / 11; } }
 /* A small phone frame is drawn finer, so the screen keeps its size. */
 @media (max-width: 480px) {
   .frame--phone { --bezel-phone: 5px; --radius-phone: 24px; }
   .frame--desk { --bezel-desk: 5px; --radius-desk: 14px; }
 }
 
-/* Your route: words in a narrow column, and the wide capture running out
-   past the right edge of the window. */
-.route { display: grid; gap: 40px; }
-.route__say { display: grid; gap: 20px; align-content: center; }
+/* Your route: the words, the three answers, then the wide capture at the
+   sheet's full width, which is where the app's own words in it can be
+   read. (It used to stand beside the words and run 56px past the
+   window's edge: too little to look meant, and too small to read.) */
+.route { display: grid; gap: 24px; }
+.route__say { display: grid; gap: 20px; }
 /* The three answers, set open on the ground: bigger, with no block. */
 .facts--open { justify-content: start; gap: 12px 36px; padding: 0; background: none; }
 .facts--open b { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
-.route__media { display: grid; gap: 16px; min-width: 0; }
+.route__media { display: grid; gap: 16px; min-width: 0; margin-top: 16px; }
+/* A desktop screen 350px wide is a thumbnail, so on a narrow page the
+   phone's capture of the same trip stands in for it. Each is lazy, so
+   the one not shown is not fetched. .day__media steps aside over the
+   same widths, so the phone's capture is on the page once. */
+.route__media .frame--phone { display: none; width: min(100%, 320px); }
+@media (max-width: 759px) {
+  .route__media .frame--desk { display: none; }
+  .route__media .frame--phone { display: block; }
+}
 @media (min-width: 1000px) {
-  .route { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; }
-  /* From the sheet's edge to the window's, and 56px beyond it. */
-  .route__media { margin-right: calc((100vw - var(--wrap)) / -2 - 56px); }
-  .route__media .caption { max-width: 30em; }
+  .route { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 64px; align-items: end; }
+  .route .facts--open { justify-content: end; }
+  .route__media { grid-column: 1 / -1; margin-top: 32px; }
 }
 
 /* Runs and notes: two phones, the second set lower, so the pair reads as
@@ -476,17 +554,21 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
   .runs__media { order: -1; }
 }
 
-/* Plan my day: the sentence is the picture on the left. */
+/* Plan my day: the sentence is the picture on the left, so it is set
+   large, the largest words on paper on the page. */
 .plan { display: grid; gap: 40px; }
-.plan__say { display: grid; gap: 24px; align-content: center; }
+.plan__say { display: grid; gap: 28px; align-content: start; }
 /* The skier's own words, so they are on paper, like a note. */
-.plan__sentence { position: relative; justify-self: start; text-wrap: balance; max-width: 21em; padding: 20px 24px 20px 44px; border-radius: var(--radius-float); background: var(--paper); color: var(--paper-ink); box-shadow: var(--shadow-paper); font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-.plan__sentence::before { content: ""; position: absolute; left: 24px; top: 24px; bottom: 24px; width: 5px; border-radius: var(--radius-mark); background: var(--route); }
+.plan__sentence { position: relative; justify-self: start; text-wrap: balance; max-width: 17em; padding: 24px 28px 24px 48px; border-radius: var(--radius-float); background: var(--paper); color: var(--paper-ink); box-shadow: var(--shadow-paper); font-size: clamp(1.375rem, 0.8rem + 1.9vw, 2.25rem); font-weight: 600; line-height: 1.22; letter-spacing: -0.015em; }
+.plan__sentence::before { content: ""; position: absolute; left: 24px; top: 28px; bottom: 28px; width: 5px; border-radius: var(--radius-mark); background: var(--route); }
 .plan__media { display: grid; gap: 20px; justify-items: start; min-width: 0; }
 .plan__media .frame { width: min(100%, 320px); }
 .plan__media .caption { max-width: 320px; }
+/* The heading and the phone start on one line. Centered, the phone
+   began 230px above the heading that explains it, straight under the
+   section before. */
 @media (min-width: 760px) {
-  .plan { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .plan { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
   .plan__media { justify-items: center; }
 }
 
@@ -538,6 +620,16 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
    it with the ground, so on snow the dark gap shows and on rock the
    white ring does. */
 .look__sign:focus-visible { box-shadow: 0 0 0 3px var(--deep); }
+/* In a row under the view, three arrows pointing right read as a
+   breadcrumb, and the third wrapped alone on a phone. There the boards
+   are plain tabs: square ended, sharing one row. */
+@media (max-width: 899px) {
+  .look__signs { flex-wrap: nowrap; gap: 6px; }
+  .look__sign { flex: 1 1 auto; padding: 0 10px; font-size: 0.9375rem; }
+  .look__sign span { justify-content: center; }
+  .look__sign::before { border-radius: var(--radius-sm); clip-path: none; }
+  .look__sign::after { border-radius: calc(var(--radius-sm) - 1.5px); clip-path: none; }
+}
 .look__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; margin-top: 8px; }
 .look__foot a { padding-block: 12px; font-size: 1rem; font-weight: 600; } /* 44px tap target */
 @media (min-width: 900px) {
@@ -546,29 +638,40 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
   .look__signs { position: absolute; left: 24px; bottom: 24px; flex-direction: column; flex-wrap: nowrap; margin: 0; }
 }
 
-/* The whole day: the phone's Directions, and the rest of the key. */
+/* The whole day: the phone's Directions, and the legend beside it. */
 .day { display: grid; gap: 40px; }
 .day__head { display: grid; gap: 16px; }
 .day__media { display: grid; gap: 20px; justify-items: start; align-content: start; min-width: 0; }
 .day__media .frame { width: min(100%, 320px); }
 .day__media .caption { max-width: 320px; }
-/* The map key: a symbol in its tile, its name, what it means, with a soft
-   rule between the rows and no box round any one entry. */
+/* The legend: a symbol, its name, what it means, as on a printed map.
+   The symbol is drawn straight on the panel, with no tile behind it,
+   beside the first line of its name. A soft rule between entries and no
+   box round any one of them. On a wide page it is two columns, set with
+   a grid so the entries read across and no entry is split. */
 .key { align-self: start; border-radius: var(--radius-panel); background: var(--lift); box-shadow: var(--shadow-panel); }
-.key__row { position: relative; min-height: 84px; padding: 20px 20px 20px 80px; }
+.key__row { position: relative; padding: 20px 20px 20px 64px; }
 .key__row + .key__row { border-top: 1px solid var(--rule); }
 .key dt { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
 /* Descriptions are pencil everywhere on the page; names are white. */
 .key dd { margin-top: 4px; color: var(--soft); font-size: 1rem; line-height: 1.5; }
-.key__symbol { position: absolute; left: 20px; top: 20px; width: 44px; height: 44px; border-radius: var(--radius); background: var(--inset); }
+.key__symbol { position: absolute; left: 20px; top: 18px; width: 28px; height: 28px; overflow: visible; }
 .key__line { fill: none; stroke: var(--white); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .key__line--heavy { stroke-width: 3; }
 .key__here { fill: var(--here); stroke: var(--white); stroke-width: 2; }
+/* "Your route" shows the phone's Directions on a narrow page (see
+   .route__media), so here it is left out, and the capture is seen once. */
+@media (max-width: 759px) { .day__media { display: none; } }
 @media (min-width: 760px) {
   .day { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 4vw, 56px) clamp(28px, 5vw, 72px); }
   .day__head { grid-column: 1 / -1; }
-  .key__row { padding: 24px 28px 24px 96px; }
-  .key__symbol { left: 28px; top: 24px; }
+  .key__row { padding: 24px 28px 24px 76px; }
+  .key__symbol { left: 28px; top: 22px; }
+}
+@media (min-width: 1100px) {
+  .key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .key__row:nth-child(2) { border-top: 0; }
+  .key__row:nth-child(even) { border-left: 1px solid var(--rule); }
 }
 
 /* Where it runs: a row for each way in, on one lifted panel. */
@@ -577,18 +680,20 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
 .way + .way { border-top: 1px solid var(--rule); }
 .way__name { display: grid; gap: 4px; align-content: start; }
 .way h3 { font-size: 1.375rem; letter-spacing: -0.01em; }
-/* A status, as a trail map's board gives one: a mark and a word. Solid
-   is open now. A ring is not open to everyone yet (an invite, a resort
-   still to come). The mark is the one round thing on the page. */
+/* A status, as a trail map's board gives one: a dot and a word. A white
+   dot is open now. A pencil dot is not open to everyone yet (an invite).
+   It was a hollow ring, and seven of those in a row down the page read
+   as radio buttons nobody had picked. The dot is the one round thing on
+   the page. */
 .status { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 1rem; }
-.status::before, .next__list li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--white); }
-.status--ring::before, .next__list li::before { border: 2px solid var(--edge); background: none; }
+.status::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--white); }
+.status--wait::before { background: var(--edge); }
 .way__what { display: grid; gap: 10px; max-width: 36em; color: var(--soft); font-size: 1rem; }
 .way__get { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; align-content: start; }
 .way__get .caption a { display: inline-block; padding-block: 12px; } /* 44px tap target */
 /* The row takes focus from a jump to #android (tabindex -1) and needs no
-   ring; the sticky header must not cover it. */
-#android { scroll-margin-top: calc(var(--header) + 28px); outline: none; }
+   ring. The page's scroll-padding-top keeps the header off it. */
+#android { outline: none; }
 @media (min-width: 720px) {
   .way { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); padding: 32px; }
   .way__what, .way__get { grid-column: 2; }
@@ -599,9 +704,10 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
   .way__get .caption { text-align: right; }
 }
 
-/* Resorts: each mountain as a real capture of its map, whole and in the
-   same frame as the other desktop capture, over its name and facts; then
-   the mountains still to come as a quiet row. No card round the pair:
+/* Resorts: each mountain as a real capture of its map, close up (.crop)
+   in the same frame as the other desktop capture, over its name and
+   facts; then the mountains still to come as a quiet row of names, with
+   no mark before each: they are not statuses, only a list. No card round the pair:
    the lit screen is the picture, and the words stand on the ground. */
 .resorts { display: grid; gap: 48px 40px; }
 .resort { display: grid; gap: 24px; align-content: start; min-width: 0; }
@@ -614,35 +720,44 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
 }
 .next { display: grid; gap: 12px 40px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--rule); }
 .next h3 { font-size: 1.125rem; }
-.next__list { display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--soft); font-size: 1rem; font-weight: 600; }
-.next__list li { display: flex; align-items: center; gap: 10px; }
+.next__list { display: flex; flex-wrap: wrap; gap: 4px 28px; color: var(--soft); font-size: 1rem; font-weight: 600; }
 @media (min-width: 860px) {
   .next { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
 }
 
-/* The closing action: the words, then the mountain in lines with the
-   route marked. The range is the hero's lines.svg, turned over the same
-   way, in a window of its own (--wx and the rest, as in the hero). Its
-   foot and sides fade into the ground. The words stand in its sky. */
+/* The closing action: the words, then the mountain the night before.
+   The range is the hero's lines.svg, turned over the same way, in a
+   window of its own (--wx and the rest, as in the hero), and Mammoth is
+   the hero's paint.webp, dim, much as the hero shows it in its first
+   frame, before the light comes up. So the route runs over ground that is
+   there, not over nothing, and ends as it does in the hero: at the
+   lodge's pin, with the lodge's sign board under it. Each window reaches
+   down past the sign. The foot and sides fade into the ground. The words
+   stand in its sky. */
 .closing { position: relative; padding-bottom: 0; }
 .closing__in { position: relative; z-index: 2; display: grid; gap: 24px; justify-items: start; }
 .closing h2 { max-width: 13em; font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.5rem); line-height: 1.02; letter-spacing: -0.03em; }
 .closing .hero__actions { margin-top: 8px; }
-.range { --wx: 500; --wy: 110; --ww: 700; --wh: 470; position: relative; overflow: hidden; width: 100%; max-width: 1840px; margin: 8px auto 0; aspect-ratio: var(--ww) / var(--wh); }
-.range::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--deep) 3%, transparent 20%, transparent 92%, var(--deep) 100%), linear-gradient(0deg, var(--deep) 2%, transparent 34%); }
+.range { --wx: 500; --wy: 116; --ww: 700; --wh: 504; position: relative; overflow: hidden; width: 100%; max-width: 1840px; margin: 8px auto 0; aspect-ratio: var(--ww) / var(--wh); }
+.range::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--deep) 3%, transparent 20%, transparent 92%, var(--deep) 100%), linear-gradient(0deg, var(--deep) 2%, transparent 26%); }
 .range__box { position: absolute; left: calc(var(--wx) / var(--ww) * -100%); top: calc(var(--wy) / var(--wh) * -100%); width: calc(1440 / var(--ww) * 100%); aspect-ratio: 1440 / 620; }
 .range__lines, .range__route { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
-.range__lines { filter: invert(0.92) hue-rotate(180deg); }
+.range__lines { filter: invert(0.92) hue-rotate(180deg); mix-blend-mode: luminosity; }
+/* Placed as .scene__paint is. Dim, with no halo: nothing is lit yet. */
+.range__paint { position: absolute; left: 10.243%; top: 33.952%; width: 89.757%; max-width: none; height: 60.968%; opacity: 0.2; }
 /* The route stands in front of the fades: it is the one lit thing. */
 .range__route { z-index: 1; }
-.range__route path { fill: none; stroke: var(--route); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.range__route > path { fill: none; stroke: var(--route); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .range__here { fill: var(--here); stroke: var(--white); stroke-width: 2.5; }
+/* The lodge's pin, drawn as runs.svg draws it in the hero. */
+.range__pin path { fill: var(--paper-ink); stroke: var(--white); stroke-width: 2; }
+.range__pin circle { fill: var(--white); }
 @media (min-width: 700px) {
-  .range { --wx: 300; --wy: 96; --ww: 1140; --wh: 480; margin-top: -24px; }
+  .range { --wx: 300; --wy: 96; --ww: 1140; --wh: 514; margin-top: -24px; }
 }
 @media (min-width: 1100px) {
   /* The words sit over the left of the sky, where the range fades out. */
-  .range { --wx: 60; --wy: 70; --ww: 1380; --wh: 500; margin-top: -104px; }
+  .range { --wx: 60; --wy: 92; --ww: 1380; --wh: 528; margin-top: -104px; }
 }
 /* The route draws as the range scrolls into view, where the browser can
    tie that to the scroll position without a script. Elsewhere, and under
@@ -654,7 +769,7 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
    window's lower edge as it draws. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .range__route path { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 40% entry 100%; }
+    .range__route > path { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 40% entry 100%; }
     @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   }
 }
@@ -705,10 +820,13 @@ h2 span:empty { scroll-margin-top: calc(var(--header) + 28px); }
   .site-header { position: static; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .skip, .site-nav, .look__signs, .look__hint, .look__view canvas { display: none !important; }
   .scene__lines, .range__lines, .scene__paint { filter: none; }
+  .scene__lines, .range__lines { mix-blend-mode: normal; }
   .scene__art::before, .scene__art::after, .range::after { display: none; }
   .btn, .scene__sign { box-shadow: inset 0 0 0 1.5px var(--edge); }
   .part { padding-block: 32px; }
-  .route__media { margin-right: 0; }
+  /* The mountain at the foot of the page is printed lit: a picture at a
+     fifth of its strength on white paper looks like a fault. */
+  .range__paint { opacity: 1; }
   figure, .way, .key__row, .resort, .flag { break-inside: avoid; }
   /* A heading stays with what it heads, not alone at the foot of a sheet. */
   h2, h3, .part__head { break-after: avoid; }
