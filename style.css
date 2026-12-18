@@ -4,17 +4,30 @@
  * The look is "Trail Legend", the same one the Cornice app wears
  * (mammoth-3d/web/src/style.css, whose token names these are): the page is
  * a printed trail map. Map stock for the ground, ink for text and actions,
- * one typeface, ink keylines in place of shadows, and square corners. The
- * rules that keep it from sliding back into a stock landing page:
+ * one typeface. The first pass drew every edge as a 1.5px ink keyline with
+ * square corners, and the owner found it boxy and underdeveloped
+ * (2026-12-17). This is the refined version: corners follow a hierarchy,
+ * and a soft ink shadow separates a figure or a panel from the page where
+ * a keyline used to. The rules that keep it from sliding back into a stock
+ * landing page, or back into the boxy one:
  *
- * - Highlighter yellow marks the route and nothing else.
+ * - Shape has a hierarchy: 6px on small marks, 12 to 14px on buttons, 16px
+ *   on figures and panels. Nothing is a pill.
+ * - Depth has two levels and no more: a figure or panel floats
+ *   (--shadow-float), and the main button stands a little off the page
+ *   (--shadow-btn). Both shadows are ink, never black. A control keeps a
+ *   drawn edge. Light hairlines divide rows, as on a printed key.
+ * - Highlighter yellow marks the route, and may be a small mark beside
+ *   something a skier would mark: the route glyph on the main button, the
+ *   bar beside a skier's note, the stroke under a menu link. It is never
+ *   text, never a fill behind text and never a control edge.
  * - Difficulty colors (green, blue, black) appear only on difficulty signs.
  * - There is no accent color. What is chosen is filled with ink.
- * - No pills, no shadows, no gradients, no uppercase labels.
+ * - No gradients, no uppercase labels, no tracked-out text.
  * - The notched sign board is for place names on a map or a photo.
  * - The only motion that plays by itself is the route in the hero, which
  *   draws once (inside assets/img/hero/runs.svg). Everything else that
- *   moves answers a press.
+ *   moves answers a press, and nothing lifts when pointed at.
  *
  * Fonts are self-hosted (assets/fonts, SIL Open Font License) because the
  * page promises to load nothing from any other site; tests/site.test.mjs
@@ -29,38 +42,49 @@
 
 :root {
   /* Surfaces. --paper is the same map stock as --page, named for its other
-     job: the text on an ink fill. */
+     job: the text on an ink fill. --sky is the stock a shade deeper, behind
+     the ridge lines of the hero map, so the white mountains stand off it.
+     --inset is the quiet ground of a block set into a white panel. */
   --page: #f2f4f1;
   --paper: #f2f4f1;
   --card: #ffffff;
+  --sky: #e9eeea;
+  --inset: #f4f6f4;
   /* Text. --ink is 14.2:1 on --page and 15.7:1 on white. --ink-soft (the
      pencil) is 6.4:1 on --page and 7.1:1 on white, so both pass AA for
      body text on either ground. */
   --ink: #1b2430;
   --ink-soft: #4e5a66;
   --ink-hover: #34404f;      /* a lifted ink for a hovered button; paper on it is 9.5:1 */
-  /* Lines. --line only divides rows (it is never the one edge of a
-     control). --control-border is 4.3:1 on --page and 4.7:1 on white,
-     enough for the edge of a button (WCAG 1.4.11 asks 3:1). */
+  /* Lines. --line divides the parts of the page on map stock, and --rule
+     divides rows inside a white panel; neither is ever the one edge of a
+     control. --control-border is 4.3:1 on --page and 4.7:1 on white, enough
+     for an edge that has to be seen (WCAG 1.4.11 asks 3:1). --control-edge
+     is the lighter edge of a white button, where the ink label is what
+     says it is a button. */
   --line: #c9cfcb;
+  --rule: #e4e8e5;
   --control-border: #6b7480;
+  --control-edge: #b4bcc0;
   --tint: #e4e8e4;           /* the hover ground of a white control; ink on it is 12.6:1 */
-  /* The keyline: the edge of every panel and picture, in place of a shadow. */
-  --keyline: 1.5px solid var(--ink);
-  /* The route, marked the way people mark a paper trail map. Never text or
-     a control edge: on white it is only 1.4:1, so it always sits on ink. */
+  /* The route, marked the way people mark a paper trail map, and the small
+     marks listed at the top of this file. Never text or a control edge: on
+     white it is only 1.4:1. On the map it sits on an ink casing. */
   --route: #ffd23f;
   /* Difficulty signs and the location dot, as the app draws them. */
   --green: #2f8f5b;
   --blue: #2f62c8;
   --black: #000000;
   --here: #2b7de9;
-  /* Type sizes, in rem so the reader's own text size is respected. */
+  /* Type sizes, in rem so the reader's own text size is respected. The
+     headline has its own fluid size (see .hero h1). */
   --s14: 0.875rem;           /* captions and notes */
   --s16: 1rem;               /* body and controls */
-  --s18: 1.125rem;           /* the lede, row names, the main button */
+  --s18: 1.125rem;           /* row names, the main button */
+  --s20: 1.25rem;            /* the lede */
   --s28: 1.75rem;            /* section names */
-  /* Spacing: a 4px base, and only these steps. */
+  /* Spacing: a 4px base, and only these steps. --sp-8 is the page's own:
+     the air between its parts, which an app screen never needs. */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -68,8 +92,20 @@
   --sp-5: 24px;
   --sp-6: 32px;
   --sp-7: 48px;
-  /* Shape: square panels and pictures, 4px on controls. Nothing is a pill. */
-  --radius: 4px;
+  --sp-8: 72px;
+  /* Shape, smallest to largest: the highlighter stroke, small marks and
+     sign boards, small buttons and inset blocks, the main buttons, figures
+     and panels. Nothing is a pill. */
+  --radius-mark: 2px;
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-btn: 14px;
+  --radius-panel: 16px;
+  /* Depth. A figure or panel floats on a soft ink shadow with a faint
+     edge, which is what keeps white terrain apart from a white panel. The
+     main button has a closer shadow that a press takes away. */
+  --shadow-float: 0 0 0 1px rgba(27, 36, 48, 0.10), 0 2px 4px rgba(27, 36, 48, 0.06), 0 10px 28px rgba(27, 36, 48, 0.14);
+  --shadow-btn: 0 6px 14px rgba(27, 36, 48, 0.22);
   /* Motion is feedback only, and off under reduced motion (see .btn). */
   --dur-fast: 120ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -103,10 +139,14 @@ ul { margin: 0; padding: 0; list-style: none; }
    color to do it. */
 a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:hover { color: var(--ink-soft); }
+/* The focus ring is ink, set off a little, and takes the corner of the
+   thing it is on. A text link has no corner of its own, so it borrows the
+   small one while it has the ring, and the ring is not a hard box. */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
 
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: var(--sp-4); top: var(--sp-4); z-index: 10; padding: var(--sp-2) var(--sp-4); background: var(--card); border: var(--keyline); }
+.skip:focus { left: var(--sp-4); top: var(--sp-4); z-index: 10; padding: var(--sp-2) var(--sp-4); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-float); }
 [hidden] { display: none !important; }
 
 /* The sheet's width. A width, not padding, so a section's own top and
@@ -115,40 +155,60 @@ a:hover { color: var(--ink-soft); }
 .caption { font-size: var(--s14); line-height: 1.5; color: var(--ink-soft); }
 
 /* Buttons. The main one is ink with paper text, 52px tall so it is easy to
-   hit with a gloved thumb. A press sinks it 1px; nothing lifts on hover. */
-.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--sp-5); border: 1px solid var(--ink); border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: var(--s18); font-weight: 600; text-decoration: none; }
-.btn:hover { background: var(--ink-hover); border-color: var(--ink-hover); color: var(--paper); }
-.btn:active { transform: translateY(1px); }
-/* The quieter button, for the two betas: white with a control edge. */
-.btn--plain { background: var(--card); border-color: var(--control-border); color: var(--ink); font-size: var(--s16); }
-.btn--plain:hover { background: var(--tint); border-color: var(--control-border); color: var(--ink); }
-.btn--small { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--s16); }
+   hit with a gloved thumb, and stands off the page on a soft ink shadow.
+   A press takes the shadow away and sinks it 1px, as if pushed down onto
+   the page; nothing lifts on hover. */
+.btn { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 52px; padding: 0 var(--sp-5); border: 0; border-radius: var(--radius-btn); background: var(--ink); box-shadow: var(--shadow-btn); color: var(--paper); font-size: var(--s18); font-weight: 600; text-decoration: none; }
+.btn:hover { background: var(--ink-hover); color: var(--paper); }
+.btn:active { box-shadow: none; transform: translateY(1px); }
+/* The route glyph on the main button: highlighter on ink, the same stroke
+   that marks the way on the map this button opens. */
+.btn__route { flex: none; fill: none; stroke: var(--route); stroke-width: 3; stroke-linecap: round; }
+/* The quieter button, for the two betas: white, with a drawn edge in
+   place of the shadow. The edge is inset so the button is no bigger for
+   it; a press darkens it. */
+.btn--plain { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--control-edge); color: var(--ink); font-size: var(--s16); }
+.btn--plain:hover { background: var(--tint); color: var(--ink); }
+.btn--plain:active { box-shadow: inset 0 0 0 1.5px var(--control-border); }
+/* The header's copy of the main button: smaller, and flat, because the
+   one in the hero is the one that should stand out. */
+.btn--small { min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--radius); box-shadow: none; font-size: var(--s16); }
 @media (prefers-reduced-motion: no-preference) {
-  .btn { transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+  .btn { transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 }
 
-/* Header: the name, three places on the page, and the one action. */
-.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-5); padding-block: var(--sp-4); border-bottom: var(--keyline); }
+/* Header: the name, three places on the page, and the one action, over a
+   light rule like the one under a map's title. */
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-5); padding-block: var(--sp-4); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; color: var(--ink); font-size: 1.375rem; font-weight: 800; text-decoration: none; }
-.brand img { width: 40px; height: 40px; border-radius: var(--radius); }
+.brand img { width: 40px; height: 40px; border-radius: var(--radius-sm); }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-5); font-weight: 600; }
-/* 48px tall, for a thumb. Underlined only when pointed at: a row of links
-   beside the name reads as a menu without it. */
-.site-nav a:not(.btn) { padding-block: var(--sp-3); text-decoration: none; }
-.site-nav a:not(.btn):hover { text-decoration: underline; text-decoration-thickness: 2px; }
+/* 48px tall, for a thumb. In pencil until pointed at or focused, when the
+   link turns to ink and a short highlighter stroke shows under it, the
+   way a pen marks a place on the map. */
+.site-nav a:not(.btn) { position: relative; padding-block: var(--sp-3); color: var(--ink-soft); text-decoration: none; }
+.site-nav a:not(.btn):hover, .site-nav a:not(.btn):focus-visible { color: var(--ink); }
+.site-nav a:not(.btn):hover::after, .site-nav a:not(.btn):focus-visible::after { content: ""; position: absolute; left: 0; bottom: 6px; width: 26px; height: 4px; border-radius: var(--radius-mark); background: var(--route); }
 /* On a phone the same button is the next thing down the page. */
 @media (max-width: 720px) { .site-nav__open { display: none; } }
 
 /*
- * Hero: the words on the left, the marked map on the right, both in view
- * at once. Left aligned, like everything on the sheet.
+ * Hero: the headline, what Cornice is, and the marked map at the sheet's
+ * full width. Left aligned, like everything on the sheet. The headline is
+ * set large and tight, as a map's title is; on a wide page the one action
+ * sits at the right end of the lede's row, on its last line.
  */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--sp-7); padding-block: var(--sp-7); }
-.hero__text { display: grid; gap: var(--sp-5); justify-items: start; }
-.hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance; }
-.lede { max-width: 30em; font-size: var(--s18); color: var(--ink-soft); }
+.hero { display: grid; gap: var(--sp-6); padding-block: var(--sp-6) var(--sp-7); }
+.hero__text { display: grid; gap: var(--sp-5); }
+.hero h1 { font-size: clamp(2.5rem, 1.1rem + 5.2vw, 4.5rem); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+.hero__say { display: grid; gap: var(--sp-5); justify-items: start; }
+.lede { max-width: 34em; font-size: var(--s20); line-height: 1.45; color: var(--ink-soft); }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); }
 .hero__actions a:not(.btn) { padding-block: var(--sp-3); font-weight: 600; } /* 44px tap target */
+@media (min-width: 900px) {
+  .hero { gap: var(--sp-7); padding-block: var(--sp-7) var(--sp-8); }
+  .hero__say { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-6); align-items: end; justify-items: stretch; }
+}
 
 /*
  * The hero scene (index.html, made by tools/hero). Three stacked images in
@@ -160,29 +220,42 @@ a:hover { color: var(--ink-soft); }
  * the window's top left corner and --ww and --wh its size, all in the
  * art's own pixels. The box is scaled and shifted so that window fills
  * .scene__art. The wide window frames Mammoth with the Ritter Range
- * behind; narrower pages move in on the route so it stays readable.
+ * behind; narrower pages move in on the route so it stays readable. The
+ * art's ridge lines and the white under them fade out from x 260 to
+ * nothing at x 0, and the sky tint shows through the fade as a grey band
+ * on bare ground. So a window starts at x 270 or more, except the widest
+ * one, where the trip's panel and the painted map cover that corner.
  */
-.scene { display: grid; gap: var(--sp-2); min-width: 0; }
-.scene__sheet { border: var(--keyline); background: var(--card); }
-.scene__art { --wx: 560; --wy: 90; --ww: 700; --wh: 530; position: relative; overflow: hidden; aspect-ratio: var(--ww) / var(--wh); }
+.scene { display: grid; gap: var(--sp-3); min-width: 0; }
+/* The sheet is the page's one big figure: a panel corner and the floating
+   shadow, with the art cut to the corner. */
+.scene__sheet { position: relative; overflow: hidden; border-radius: var(--radius-panel); background: var(--card); box-shadow: var(--shadow-float); }
+.scene__art { --wx: 590; --wy: 140; --ww: 600; --wh: 480; position: relative; overflow: hidden; aspect-ratio: var(--ww) / var(--wh); background: var(--sky); }
 .scene__box { position: absolute; left: calc(var(--wx) / var(--ww) * -100%); top: calc(var(--wy) / var(--wh) * -100%); width: calc(1440 / var(--ww) * 100%); aspect-ratio: 1440 / 620; }
 .scene__layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* paint.webp covers only the painted map: x 147.5, y 210.5, 1292.5 x 378 */
 .scene__paint { position: absolute; left: 10.243%; top: 33.952%; width: 89.757%; height: 60.968%; }
 
 /* Sign boards, as the app labels places on its map: ink, paper letters,
-   and an arrow cut into the right end. "You are here" starts just right
-   of the dot (860, 298), centered on it. The lodge board hangs under the
-   pin's point (1081, 539) and ends a little right of it, because the
-   route arrives from the upper left and the window ends not far to the
-   right. tools/hero/render.py prints both positions. */
-.scene__sign { position: absolute; display: flex; align-items: center; height: 32px; padding: 0 calc(16px + var(--sp-3)) 0 var(--sp-3); background: var(--ink); color: var(--paper); font-size: var(--s14); font-weight: 800; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
+   an arrow cut into the right end and a small corner on the left.
+   "You are here" starts just right of the dot (860, 298), centered on it.
+   The lodge board hangs under the pin's point (1081, 539) and ends a
+   little right of it, because the route arrives from the upper left and
+   the window ends not far to the right. tools/hero/render.py prints both
+   positions. */
+.scene__sign { position: absolute; display: flex; align-items: center; height: 32px; padding: 0 calc(16px + var(--sp-3)) 0 var(--sp-3); border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--ink); color: var(--paper); font-size: var(--s14); font-weight: 800; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%); }
 .scene__sign--here { left: 60.843%; top: 48.071%; transform: translateY(-50%); }
 .scene__sign--lodge { right: 21.806%; top: 88.404%; }
 
-/* The trip in words, under the map like the boxed note on a paper one. */
-.scene__route { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: var(--keyline); }
-.scene__runs { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-weight: 600; }
+/* The trip in words. Below the map on a narrow page, with a hairline
+   between, like the note at the foot of a paper one. */
+.scene__route { display: grid; gap: var(--sp-3); padding: var(--sp-4); border-top: 1px solid var(--rule); }
+/* The route's own mark leads the trip, so the words and the yellow line
+   on the map read as one thing. */
+.scene__trip { position: relative; padding-left: calc(30px + var(--sp-3)); }
+.scene__trip .route-mark { position: absolute; left: 0; top: 3px; width: 30px; height: 18px; }
+/* The runs sit in one inset block, each behind its difficulty sign. */
+.scene__runs { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius); background: var(--inset); font-size: var(--s14); font-weight: 600; }
 .scene__runs li { display: flex; align-items: center; gap: var(--sp-2); }
 
 /* Difficulty signs: the only place their colors are used. */
@@ -191,64 +264,102 @@ a:hover { color: var(--ink-soft); }
 .sign--blue { fill: var(--blue); }
 .sign--black { fill: var(--black); }
 
-/* Stacked below 900px: words, then the map at the page's full width. */
-@media (max-width: 899px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); padding-block: var(--sp-6) var(--sp-7); }
+/* From 600px the window widens to take in more of the mountain. */
+@media (min-width: 600px) {
   .scene__art { --wx: 420; --wy: 110; --ww: 900; --wh: 510; }
 }
-/* On a phone the window moves in on the route, so the line and both
-   boards keep their size against the mountain. */
-@media (max-width: 600px) {
-  .scene__art { --wx: 590; --wy: 140; --ww: 600; --wh: 480; }
+/* From 900px the window is the whole range. */
+@media (min-width: 900px) {
+  .scene__art { --wx: 270; --wy: 96; --ww: 1160; --wh: 514; }
+}
+/* On a wide page the trip floats over the empty ground at the map's lower
+   left, as a panel floats over the map in the app. It is a panel on a
+   panel, so it takes the smaller corner. The window moves 70 to the left
+   to make room: at 1100px the panel's right edge is then at x 597 of the
+   art, and the leftmost run ends at x 605, so the panel covers snowfield
+   and none of the runs. A narrower page would put it over them, so there
+   it stays under the map. */
+@media (min-width: 1100px) {
+  .scene__art { --wx: 200; }
+  .scene__route { position: absolute; left: var(--sp-4); bottom: var(--sp-4); width: 344px; border-top: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-float); }
 }
 
 /*
- * A band is one part of the sheet: an ink rule above, its name in the
+ * A band is one part of the sheet: a light rule above, its name in the
  * left margin, and its contents beside it. The name column is the same
  * on every band, so the contents share one left edge down the page.
  */
-.band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: var(--sp-5) var(--sp-6); align-items: start; padding-block: var(--sp-6) var(--sp-7); border-top: var(--keyline); }
-.band__name { font-size: var(--s28); line-height: 1.1; text-wrap: balance; }
+.band { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5) var(--sp-6); align-items: start; padding-block: var(--sp-7); border-top: 1px solid var(--line); }
+.band__name { font-size: var(--s28); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 .band__lede { max-width: 34em; font-size: var(--s18); color: var(--ink-soft); }
 /* A band whose contents run on below it at full width (the 360 photos). */
 .band--open { padding-bottom: var(--sp-5); }
-@media (max-width: 899px) {
-  .band { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .band { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); padding-block: var(--sp-7) var(--sp-8); }
+  .band--open { padding-bottom: var(--sp-6); }
+  /* The name sits a little down, level with the first line of the
+     contents beside it. */
+  .band__name { padding-top: var(--sp-1); }
+  /* The map key has a note in its margin, under the name: the key fills
+     the right column beside both. */
+  .band--key { grid-template-rows: auto 1fr; }
+  .band--key .key { grid-column: 2; grid-row: 1 / span 2; }
+  .band--key .note { grid-column: 1; grid-row: 2; }
 }
 
-/* The map key: a symbol, its name, what it means. Rules between rows,
-   and no box around any of them, as a printed key is set. */
-.key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); }
+/* The map key: a symbol, its name, what it means. It is set as the boxed
+   key in the corner of a printed map: one white panel, hairlines between
+   the rows and down the middle, and no box around any single entry. */
+.key { border-radius: var(--radius-panel); background: var(--card); box-shadow: var(--shadow-float); }
 /* The symbol is placed in the row's left margin (it lives inside the dt). */
-.key__row { position: relative; padding: var(--sp-4) 0 var(--sp-4) calc(48px + var(--sp-4)); border-bottom: 1px solid var(--line); }
-.key dt { font-weight: 800; }
-.key dd { color: var(--ink-soft); }
-/* Symbols: drawn on a 40 x 24 box with a 2px ink line and square ends,
-   and shown a fifth larger, so they carry beside 16px text. */
-.key__symbol { position: absolute; left: 0; top: var(--sp-4); width: 48px; height: 29px; }
-.key__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; }
-.key__line--dashed { stroke-linecap: butt; stroke-dasharray: 3 3; }
-.key__line--heavy { stroke-width: 3; stroke-linecap: butt; }
+.key__row { position: relative; padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 48px + var(--sp-3)); }
+.key__row + .key__row { border-top: 1px solid var(--rule); }
+.key dt { font-size: var(--s18); font-weight: 800; line-height: 1.3; }
+.key dd { margin-top: var(--sp-1); color: var(--ink-soft); }
+/* Symbols: drawn on a 40 x 24 box with a 2px ink line, round ends and
+   round joins, and shown a fifth larger, so they carry beside the name.
+   The top offset centers the symbol on the name's first line. */
+.key__symbol { position: absolute; left: var(--sp-4); top: calc(var(--sp-4) - 3px); width: 48px; height: 29px; }
+.key__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* A dotted line, as a planned leg is drawn: round dots, 2px on a 5px step. */
+.key__line--dashed { stroke-dasharray: 0.01 5; }
+.key__line--heavy { stroke-width: 3; }
 .key__solid { fill: var(--ink); }
-.key__paper { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.key__paper { fill: var(--card); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .key__numeral { fill: var(--paper); font-size: 12px; font-weight: 800; }
 .key__here { fill: var(--here); stroke: var(--card); stroke-width: 2; }
 /* The route swatch: highlighter on its ink casing, as on the map. */
 .key__casing { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
 .key__marker { fill: none; stroke: var(--route); stroke-width: 5; stroke-linecap: round; }
-@media (max-width: 640px) {
-  .key { grid-template-columns: minmax(0, 1fr); }
+/* Two columns that each run down the panel, as the columns of a printed
+   key do, with a hairline between them. Each column's rows keep their
+   own height, so a short entry leaves no hole beside a long one. The key
+   has eight entries and the fifth starts the second column; it has no
+   hairline above it, being the top of its column. If the count changes,
+   change the 5 (tests/site.test.mjs checks the two agree). */
+@media (min-width: 641px) {
+  .key { columns: 2; column-gap: 0; column-rule: 1px solid var(--rule); }
+  .key__row { break-inside: avoid; padding: var(--sp-5) var(--sp-5) var(--sp-5) calc(var(--sp-5) + 48px + var(--sp-4)); }
+  .key__row:nth-child(5) { break-before: column; border-top: 0; }
+  .key__symbol { left: var(--sp-5); top: calc(var(--sp-5) - 3px); }
 }
+
+/* A skier's note, with the highlighter bar beside it that the app puts
+   beside one. On map stock, like a note written in the margin. */
+.note { position: relative; max-width: 30em; padding-left: calc(4px + var(--sp-3)); font-size: var(--s14); line-height: 1.5; color: var(--ink-soft); }
+.note::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 4px; border-radius: var(--radius-mark); background: var(--route); }
+.note b { display: block; color: var(--ink); }
 
 /*
  * Look around: three 360 photos across the full window, switched by signs
  * shaped like the arrow boards on the real Summit sign. The boards are
- * white with an ink edge, and the chosen one is ink, because white letters
+ * white with a drawn edge, and the chosen one is ink, because white letters
  * on the sign's orange wood are too faint to read. assets/js/look.js draws
- * the view over the still.
+ * the view over the still. The photo runs edge to edge, so it has no
+ * corner and no shadow: there is no page beside it to float over.
  */
 .look__stage { position: relative; }
-.look__view { position: relative; height: clamp(440px, 66vh, 700px); overflow: hidden; background: var(--ink); border-block: var(--keyline); }
+.look__view { position: relative; height: clamp(440px, 66vh, 700px); overflow: hidden; background: var(--ink); }
 .look__view img, .look__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .look__view img { display: block; object-fit: cover; }
 /* tabindex is set only once the view can be turned. Up and
@@ -260,27 +371,34 @@ a:hover { color: var(--ink-soft); }
    rock alike. */
 .look__view:focus-visible { outline: 3px solid var(--card); outline-offset: -3px; }
 .look__view:focus-visible::after { content: ""; position: absolute; inset: 3px; z-index: 1; border: 3px solid var(--ink); pointer-events: none; }
-.look__hint { position: absolute; right: max(var(--gutter), calc(50% - 560px)); bottom: var(--sp-5); padding: var(--sp-2) var(--sp-4); border: var(--keyline); border-radius: var(--radius); background: var(--card); font-weight: 600; pointer-events: none; }
+/* The hint floats over the photo as a small panel does over the map. */
+.look__hint { position: absolute; right: max(var(--gutter), calc(50% - 560px)); bottom: var(--sp-5); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-float); font-weight: 600; pointer-events: none; }
 
 /* The signpost. Its left edge lines up with the page's text. */
 .look__signs { position: absolute; left: max(var(--gutter), calc(50% - 560px)); bottom: 0; display: flex; flex-direction: column; gap: var(--sp-2); padding-bottom: var(--sp-7); }
 .look__signs::before { content: ""; position: absolute; left: 88px; top: calc(-1 * var(--sp-4)); bottom: 0; width: 16px; background: var(--ink); }
-.look__sign { position: relative; width: 224px; min-height: 52px; padding: 0 calc(26px + var(--sp-3)) 0 var(--sp-4); border: 0; background: none; color: var(--ink); font-family: var(--font); font-size: var(--s18); font-weight: 800; text-align: left; cursor: pointer; }
+/* The button's own small corner is only there for its focus ring to
+   follow; the board is drawn by the two layers below. */
+.look__sign { position: relative; width: 224px; min-height: 52px; border-radius: var(--radius-sm); padding: 0 calc(26px + var(--sp-3)) 0 var(--sp-4); border: 0; background: none; color: var(--ink); font-family: var(--font); font-size: var(--s18); font-weight: 800; text-align: left; cursor: pointer; }
 /* The board is two layers of its own, so its cut corners do not cut the
-   focus ring: an ink shape, and a white one 1.5px inside it, which leaves
-   the keyline. The cut is 26px deep on a 52px board (45 degrees), so the
-   inner point sits 2.1px in from the outer one. */
-.look__sign::before { content: ""; position: absolute; inset: 0; background: var(--ink); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); }
-.look__sign::after { content: ""; position: absolute; inset: 1.5px; background: var(--card); clip-path: polygon(0 0, calc(100% - 25.1px) 0, calc(100% - 0.6px) 50%, calc(100% - 25.1px) 100%, 0 100%); }
+   focus ring: an edge-colored shape, and a white one 1.5px inside it,
+   which leaves the drawn edge a control keeps. The edge is the darker
+   --control-border because it has to hold against snow in the photo. The
+   cut is 26px deep on a 52px board (45 degrees), so the inner point sits
+   2.1px in from the outer one. The left corners take the small radius,
+   as the boards on the hero map do. */
+.look__sign::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--control-border); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%); }
+.look__sign::after { content: ""; position: absolute; inset: 1.5px; border-radius: calc(var(--radius-sm) - 1.5px) 0 0 calc(var(--radius-sm) - 1.5px); background: var(--card); clip-path: polygon(0 0, calc(100% - 25.1px) 0, calc(100% - 0.6px) 50%, calc(100% - 25.1px) 100%, 0 100%); }
 .look__sign span { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--sp-2); }
 .look__sign svg { width: auto; height: 18px; }
 /* The white edge keeps a black diamond apart from the ink board behind it. */
-.look__sign path { fill: var(--black); stroke: var(--card); stroke-width: 1; }
+.look__sign path { fill: var(--black); stroke: var(--card); stroke-width: 1; stroke-linejoin: round; }
 .look__sign:hover::after { background: var(--tint); }
 .look__sign[aria-pressed="true"] { color: var(--paper); }
-.look__sign[aria-pressed="true"]::after { background: var(--ink); }
+.look__sign[aria-pressed="true"]::before, .look__sign[aria-pressed="true"]::after { background: var(--ink); }
 .look__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sp-6); padding-block: var(--sp-3) var(--sp-7); }
 .look__foot a { padding-block: var(--sp-3); font-weight: 600; }
+@media (min-width: 900px) { .look__foot { padding-bottom: var(--sp-8); } }
 
 /* Phones and small tablets: the signs go under the view, full width, so they
    never cover it. */
@@ -292,59 +410,65 @@ a:hover { color: var(--ink-soft); }
   .look__sign { width: 100%; }
 }
 
-/* Screens from the app, as plates: a picture with an ink keyline and a
-   caption under it. The first runs the full width; the rest go in pairs. */
-.plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); }
-.plate { display: grid; gap: var(--sp-2); align-content: start; }
-.plate--wide { grid-column: 1 / -1; }
-.plate img { display: block; width: 100%; height: auto; border: var(--keyline); }
-.plate b { color: var(--ink); }
-@media (max-width: 640px) {
-  .plates { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Where it runs: a row for each way in, with rules between them. The
+/* Where it runs: a row for each way in, with hairlines between them. The
    name and who can get it on the left; what it does and the button on
    the right. */
-.way { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: var(--sp-3) var(--sp-6); padding-block: var(--sp-5); border-bottom: 1px solid var(--line); }
+.way { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3) var(--sp-6); padding-block: var(--sp-5); border-bottom: 1px solid var(--line); }
 .way:first-child { padding-top: 0; }
 /* The band's own rule follows the last row, so it needs none. */
 .way:last-child { padding-bottom: 0; border-bottom: 0; }
+.way h3 { font-size: var(--s20); line-height: 1.25; }
 .way__access { color: var(--ink-soft); }
-.way__what { display: grid; gap: var(--sp-2); grid-column: 2; }
-.way__get { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); grid-column: 2; }
+.way__what { display: grid; gap: var(--sp-2); max-width: 36em; }
+.way__get { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); padding-top: var(--sp-1); }
 .way__get .caption a { display: inline-block; padding-block: var(--sp-3); } /* 44px tap target */
 /* The header is not sticky, so a jump to the Android row needs only air.
    The row takes focus from that jump (tabindex -1) and needs no ring. */
 #android { scroll-margin-top: var(--sp-5); outline: none; }
-@media (max-width: 640px) {
-  .way { grid-template-columns: minmax(0, 1fr); }
-  .way__what, .way__get { grid-column: 1; }
+@media (min-width: 641px) {
+  .way { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); padding-block: var(--sp-6); }
+  .way__what, .way__get { grid-column: 2; }
 }
 
-/* Resorts: a list with a mark before each name. Solid ink is on the map
-   now; a dashed outline and a dashed rule are not there yet, so they do
-   not read as ready. */
-.resorts { display: grid; gap: var(--sp-2); }
-.resorts__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: var(--sp-6); margin-bottom: var(--sp-5); }
+/* Resorts: what is on the map now beside what comes next, each a list
+   with a mark before every name. Solid ink is on the map now; a dashed
+   outline and a dashed rule are not there yet, so they do not read as
+   ready. */
+.resorts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+.resorts__group { display: grid; gap: var(--sp-1); align-content: start; }
+.resorts__group .caption { margin-top: var(--sp-2); }
+.resorts__list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sp-6); margin-top: var(--sp-2); }
 .resorts__list li { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; border-bottom: 1px solid var(--line); font-size: var(--s18); font-weight: 600; }
-.resorts__list li::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--ink); }
-.resorts__list--next { margin-bottom: 0; }
+.resorts__list li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: var(--radius-mark); background: var(--ink); }
 .resorts__list--next li { border-bottom: 1px dashed var(--control-border); color: var(--ink-soft); font-weight: 400; }
 .resorts__list--next li::before { border: 1.5px dashed var(--control-border); background: none; }
+@media (min-width: 480px) {
+  .resorts__list--next { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 641px) {
+  .resorts { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+}
 
 /* Footer: the small print at the foot of the sheet. */
-.site-footer { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-2) var(--sp-6); padding-block: var(--sp-5) var(--sp-7); border-top: var(--keyline); font-size: var(--s14); color: var(--ink-soft); }
+.site-footer { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-2) var(--sp-6); padding-block: var(--sp-5) var(--sp-7); border-top: 1px solid var(--line); font-size: var(--s14); color: var(--ink-soft); }
 .site-footer p { max-width: 560px; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); }
 .site-footer nav a { display: inline-block; padding-block: var(--sp-3); } /* 44px tap target */
 
 /* Plain text pages (privacy) */
-.prose { width: min(100% - 2 * var(--gutter), 680px); margin-inline: auto; padding-block: var(--sp-7); }
-.prose h1 { font-size: clamp(2.2rem, 4.4vw, 3rem); line-height: 1.05; letter-spacing: -0.01em; }
-.prose h2 { margin-top: var(--sp-6); font-size: var(--s18); line-height: 1.3; }
+.prose { width: min(100% - 2 * var(--gutter), 680px); margin-inline: auto; padding-block: var(--sp-7) var(--sp-8); }
+.prose h1 { font-size: clamp(2.5rem, 1.3rem + 4.6vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; }
+.prose h1 + .caption { margin-top: var(--sp-4); }
+.prose h2 { margin-top: var(--sp-7); font-size: var(--s20); line-height: 1.25; }
 .prose p { margin-top: var(--sp-3); }
 
 @media (max-width: 600px) {
   :root { --gutter: var(--sp-4); }
+}
+
+/* Forced colors (Windows High Contrast) drops shadows and fills, which
+   are what draw the edge of a panel or a white button here. A real border
+   puts the edge back. */
+@media (forced-colors: active) {
+  .btn, .scene__sheet, .scene__route, .key, .look__hint { border: 1px solid; }
 }

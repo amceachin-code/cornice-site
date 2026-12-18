@@ -217,16 +217,25 @@ test('the Android beta asks for an email, and the hero link reaches it', () => {
 
 // The Trail Legend look (2026-12-17). The page was told it "looks vibe
 // coded": cream and terracotta, pills, soft shadows, uppercase labels over
-// every block, a card grid. These tests hold the replacement in place, so
-// a later edit cannot slide back to the stock landing page one rule at a
-// time. The values are the app's (mammoth-3d/web/src/style.css).
+// every block, a card grid. The first replacement (square corners, a 1.5px
+// ink keyline round everything, no shadow at all) was then told it "looks
+// too boxy and underdeveloped". The refined look sits between the two: a
+// radius hierarchy, and two soft ink shadows in place of the keylines.
+// These tests hold it in place, so a later edit cannot slide back to
+// either one rule at a time. The values are the app's
+// (mammoth-3d/web/src/style.css).
 
 test('trail legend: the palette and the scales are the decided ones', () => {
   const css = styles();
   const want = {
     '--page': '#f2f4f1', '--paper': '#f2f4f1', '--card': '#ffffff', '--ink': '#1b2430',
     '--ink-soft': '#4e5a66', '--control-border': '#6b7480', '--route': '#ffd23f',
-    '--keyline': '1.5px solid var(--ink)', '--radius': '4px', '--dur-fast': '120ms',
+    '--line': '#c9cfcb', '--rule': '#e4e8e5', '--control-edge': '#b4bcc0', '--dur-fast': '120ms',
+    // Shape, smallest to largest.
+    '--radius-mark': '2px', '--radius-sm': '6px', '--radius': '12px', '--radius-btn': '14px', '--radius-panel': '16px',
+    // Depth: a floating figure or panel, and the main button.
+    '--shadow-float': '0 0 0 1px rgba(27, 36, 48, 0.10), 0 2px 4px rgba(27, 36, 48, 0.06), 0 10px 28px rgba(27, 36, 48, 0.14)',
+    '--shadow-btn': '0 6px 14px rgba(27, 36, 48, 0.22)',
     '--sp-1': '4px', '--sp-2': '8px', '--sp-3': '12px', '--sp-4': '16px', '--sp-5': '24px', '--sp-6': '32px', '--sp-7': '48px',
   };
   for (const [name, value] of Object.entries(want)) assert.equal(token(css, name), value, name);
@@ -258,22 +267,108 @@ test('trail legend: one typeface, Overpass, in three weights, and no font file l
   assert.match(source(join(ROOT, 'index.html')), /rel="preload" href="assets\/fonts\/overpass-latin-800-normal\.woff2"/);
 });
 
-test('trail legend: no gradient, shadow, pill, uppercase label or tracked-out text', () => {
+test('trail legend: no gradient, pill, uppercase label or tracked-out text', () => {
   const css = styles();
   assert.doesNotMatch(css, /gradient\(/, 'a gradient');
-  assert.doesNotMatch(css, /box-shadow|drop-shadow|text-shadow/, 'a shadow: panels have an ink keyline');
   assert.doesNotMatch(css, /text-transform/, 'an uppercase label');
   // Tracking is 0, except a headline pulled a little tighter.
   for (const m of css.matchAll(/letter-spacing:\s*([^;]+);/g)) assert.match(m[1], /^-/, `letter-spacing ${m[1]}`);
-  // Corners: square, or the 4px control radius. Nothing rounder.
-  for (const m of css.matchAll(/border-radius:\s*([^;]+);/g)) assert.equal(m[1].trim(), 'var(--radius)', `border-radius ${m[1]}`);
 });
 
-test('trail legend: highlighter marks the route and nothing else', () => {
+test('trail legend: corners come from the radius hierarchy, and none is a pill', () => {
   const css = styles();
-  // In the stylesheet: the token, and the route swatch in the map key.
-  const users = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--route\)[^{}]*\}/g)].map((m) => m[1].trim());
-  assert.deepEqual(users, ['.key__marker']);
+  // Every corner is a token (or the inner layer of a sign board, which is
+  // its token less the 1.5px edge), or 0 where a shape is square on
+  // purpose. No lengths written in place, so nothing drifts off the scale.
+  const one = String.raw`(?:var\(--radius(?:-\w+)?\)|calc\(var\(--radius(?:-\w+)?\) - 1\.5px\)|0)`;
+  const allowed = new RegExp(`^${one}(?: ${one})*$`);
+  const corners = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());
+  assert.ok(corners.length >= 10, 'the page is not square');
+  for (const value of corners) assert.match(value, allowed, `border-radius ${value}`);
+  // The scale itself: five steps that grow, and the largest is a panel's
+  // 16px. A pill would need a radius of half a control's height (22px on
+  // the smallest button) or more.
+  const steps = ['--radius-mark', '--radius-sm', '--radius', '--radius-btn', '--radius-panel'].map((n) => parseFloat(token(css, n)));
+  assert.deepEqual(steps, [...steps].sort((x, y) => x - y));
+  assert.ok(steps.at(-1) <= 16);
+  assert.equal((css.match(/--radius[\w-]*:/g) ?? []).length, steps.length, 'no other radius token');
+  // A text button takes a button radius, a figure or panel the panel one.
+  assert.match(css, /\.btn \{[^}]*border-radius: var\(--radius-btn\)/);
+  assert.match(css, /\.btn--small \{[^}]*border-radius: var\(--radius\)/);
+  for (const panel of ['.scene__sheet', '.key']) {
+    assert.match(css, new RegExp(`\\${panel} \\{[^}]*border-radius: var\\(--radius-panel\\)`), `${panel} has the panel corner`);
+  }
+});
+
+test('trail legend: depth is two soft ink shadows, and nothing has an ink keyline', () => {
+  const css = styles();
+  // The boxy first pass drew every edge as a 1.5px ink line.
+  assert.doesNotMatch(css, /--keyline/);
+  assert.doesNotMatch(css, /1\.5px solid var\(--ink\)/);
+  // Shadows are the two tokens, or the inset edge a white control keeps.
+  // No filter or text shadow, and no shadow written in place.
+  assert.doesNotMatch(css, /drop-shadow|text-shadow/);
+  const allowed = ['var(--shadow-float)', 'var(--shadow-btn)', 'none', 'inset 0 0 0 1.5px var(--control-edge)', 'inset 0 0 0 1.5px var(--control-border)'];
+  for (const m of css.matchAll(/box-shadow:\s*([^;]+);/g)) assert.ok(allowed.includes(m[1].trim()), `box-shadow ${m[1]}`);
+  // The shadow color is the ink (27, 36, 48), never brown or pure black,
+  // and it stays soft: no layer darker than a quarter ink.
+  const ink = token(css, '--ink');
+  const rgb = [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)).join(', ');
+  for (const name of ['--shadow-float', '--shadow-btn']) {
+    const colors = [...token(css, name).matchAll(/rgba\(([^)]+)\)/g)].map((m) => m[1]);
+    assert.ok(colors.length >= 1, name);
+    for (const c of colors) {
+      assert.ok(c.startsWith(`${rgb}, `), `${name} uses ${c}, not the ink`);
+      assert.ok(parseFloat(c.split(',')[3]) <= 0.25, `${name} is too dark at ${c}`);
+    }
+  }
+  assert.equal((css.match(/--shadow[\w-]*:/g) ?? []).length, 2, 'two levels of depth, no more');
+  // The figure, the key and the note over the map float.
+  for (const panel of ['.scene__sheet', '.key']) {
+    assert.match(css, new RegExp(`\\${panel} \\{[^}]*box-shadow: var\\(--shadow-float\\)`), `${panel} floats`);
+  }
+  // Where forced colors drop shadows and fills, a real border draws the edge.
+  assert.match(css, /@media \(forced-colors: active\) \{\s*\.btn, \.scene__sheet, \.scene__route, \.key, \.look__hint \{ border: 1px solid; \}/);
+});
+
+test('trail legend: the main button stands off the page, and a press puts it down', () => {
+  const css = styles();
+  assert.match(css, /\.btn \{[^}]*box-shadow: var\(--shadow-btn\)/);
+  assert.match(css, /\.btn:active \{[^}]*box-shadow: none/, 'pressed: the shadow goes');
+  // The quiet button has a drawn edge in place of the shadow, and keeps
+  // an edge when pressed.
+  assert.match(css, /\.btn--plain \{[^}]*box-shadow: inset 0 0 0 1\.5px var\(--control-edge\)/);
+  assert.match(css, /\.btn--plain:active \{[^}]*box-shadow: inset 0 0 0 1\.5px var\(--control-border\)/);
+  // Nothing lifts when pointed at: hover never moves or adds a shadow.
+  for (const m of css.matchAll(/([^{}]*:hover[^{}]*)\{([^{}]*)\}/g)) {
+    assert.doesNotMatch(m[2], /transform|box-shadow/, `${m[1].trim()} lifts on hover`);
+  }
+});
+
+test('trail legend: highlighter marks the route, and is otherwise only a small mark', () => {
+  const css = styles();
+  // In the stylesheet: the token, and these uses. Adding one is a
+  // decision, not a styling detail, so the list is exact: the route glyph
+  // on the main button, the stroke under a pointed-at menu link, the route
+  // swatch (in the map key and before the trip in the hero), and the bar
+  // beside a skier's note.
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*var\(--route\)[^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
+  assert.deepEqual(rules.map((r) => r[0]), [
+    '.btn__route',
+    '.site-nav a:not(.btn):hover::after, .site-nav a:not(.btn):focus-visible::after',
+    '.key__marker',
+    '.note::before',
+  ]);
+  // Never text, never a control edge: it is only ever the stroke of a
+  // drawn line or the fill of a small bar.
+  for (const [selector, body] of rules) {
+    const uses = [...body.matchAll(/([\w-]+):\s*var\(--route\)/g)].map((m) => m[1]);
+    assert.equal(uses.length, 1, selector);
+    assert.ok(['stroke', 'background'].includes(uses[0]), `${selector} uses it as ${uses[0]}`);
+  }
+  // Small: the stroke and the bar are 4px thick, with the mark radius.
+  assert.match(css, /:focus-visible::after \{[^}]*width: 26px; height: 4px; border-radius: var\(--radius-mark\)/);
+  assert.match(css, /\.note::before \{[^}]*width: 4px; border-radius: var\(--radius-mark\)/);
   assert.equal((css.match(/#ffd23f/gi) ?? []).length, 1, 'the hex is written once, as the token');
   for (const page of pages) assert.doesNotMatch(source(page), /ffd23f/i, 'no highlighter written into a page');
   // On the map: the route in the hero art, on its ink casing (yellow alone
@@ -284,6 +379,20 @@ test('trail legend: highlighter marks the route and nothing else', () => {
   assert.deepEqual(lines.map((l) => l[0]), [token(css, '--ink'), token(css, '--route')]);
   assert.ok(lines[0][1] > lines[1][1], 'the ink casing shows on both sides of the yellow');
   assert.equal((svg.match(/#ffd23f/g) ?? []).length, 1, 'the route is the only highlighter in the art');
+  // The swatch is drawn the same way wherever it appears on the page: the
+  // casing first, then the marker over it.
+  const html = source(join(ROOT, 'index.html'));
+  const swatches = html.match(/<path class="key__casing" d="([^"]+)"\/><path class="key__marker" d="\1"\/>/g) ?? [];
+  assert.equal(swatches.length, (html.match(/key__marker/g) ?? []).length);
+  assert.equal(swatches.length, 2, 'the map key, and the trip in the hero');
+});
+
+test('trail legend: drawn symbols have round ends and joins', () => {
+  const css = styles();
+  assert.doesNotMatch(css, /stroke-linecap:\s*(square|butt)/);
+  assert.match(css, /\.key__line \{[^}]*stroke-linecap: round; stroke-linejoin: round/);
+  // Every stroke-linecap in the stylesheet is round.
+  for (const m of css.matchAll(/stroke-linecap:\s*([^;]+);/g)) assert.equal(m[1].trim(), 'round');
 });
 
 test('trail legend: the only motion that plays by itself is the route, drawn once', () => {
@@ -330,6 +439,27 @@ test('the map key gives every entry a symbol, a name and a meaning', () => {
     // The symbol is inside the dt, so the row stays a valid dt and dd pair.
     assert.match(row, /^\s*<dt><svg class="key__symbol"[^>]*aria-hidden="true"[^>]*>[\s\S]*<\/svg>[^<]+<\/dt>\s*<dd>[^<]+<\/dd>\s*<\/div>/, 'a drawn symbol, a name and what it means');
   }
+  // On a wide page the key runs down two columns, and the stylesheet names
+  // the row that starts the second one. It must be the first row of the
+  // second half, or one column runs long.
+  const starts = styles().match(/\.key__row:nth-child\((\d+)\) \{ break-before: column; border-top: 0; \}/);
+  assert.ok(starts, 'the stylesheet starts the second column');
+  assert.equal(Number(starts[1]), Math.ceil(rows.length / 2) + 1);
+});
+
+// The five screenshots show the app's old look, so the page leaves them
+// out until they are taken again (2026-12-17). The files stay, so whoever
+// retakes them finds the names and sizes to match; and nothing that was
+// said only in their captions is lost from the page.
+test('the old-look screenshots are kept but not shown, and their facts stay on the page', () => {
+  const html = source(join(ROOT, 'index.html'));
+  for (const name of ['plan', 'runcard', 'directions', 'restrooms', 'together']) {
+    assert.ok(existsSync(join(ROOT, 'assets', 'img', `${name}.jpg`)), `${name}.jpg was deleted`);
+    assert.ok(!html.includes(`assets/img/${name}.jpg`), `${name}.jpg shows the old look`);
+  }
+  const key = section(html, 'key');
+  assert.match(key, /Suggest my next run picks laps from where you are\./);
+  assert.match(key, /<p class="note"><b>A note on Solitude<\/b> "Soft groomers on skier's left until about 11\./);
 });
 
 // The 360 photos (section #look, assets/js/look.js).
