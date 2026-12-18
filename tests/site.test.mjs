@@ -5,7 +5,9 @@
  * The page makes promises (it loads nothing from other sites, it says it is
  * unofficial) and links to files that are easy to rename or forget. These
  * tests hold the pages to those promises so a careless edit fails in CI
- * instead of on the live site.
+ * instead of on the live site. They also hold the look (the "trail legend:"
+ * tests): the palette, the one typeface, and the things the page does
+ * without.
  *
  * The HTML is read with regular expressions rather than a parser: the pages
  * are small, hand-written and attribute values are always double-quoted, so
@@ -59,6 +61,36 @@ function toDiskPath(pageFile, url) {
 /** Strip HTML comments so notes to the maintainer are not checked as markup. */
 function source(file) {
   return readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+}
+
+/** The markup of `<section id="...">` up to its closing tag. Sections are not nested. */
+function section(html, id) {
+  const start = html.indexOf(`<section id="${id}"`);
+  assert.ok(start >= 0, `no section #${id}`);
+  return html.slice(start, html.indexOf('</section>', start));
+}
+
+/** The stylesheet without its comments, which name the things it avoids. */
+function styles() {
+  return readFileSync(join(ROOT, 'style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+/** The value of a custom property in the stylesheet's :root block. */
+function token(css, name) {
+  const value = css.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
+  assert.ok(value, `no ${name} in style.css`);
+  return value;
+}
+
+/** WCAG 2 contrast ratio of two #rrggbb colors. */
+function contrast(a, b) {
+  const luminance = (hex) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 const pages = htmlFiles();
@@ -154,29 +186,150 @@ test('the hero art runs no scripts and loads nothing, so the no-scripts promise 
     const urls = [...svg.matchAll(/(?:href|src)="([^"]*)"/gi)].map((m) => m[1]);
     for (const url of urls) assert.match(url, /^#/, `${name} loads ${url}`);
     assert.doesNotMatch(svg, /url\((?!#)/i, `${name} loads a file from CSS`);
-    assert.doesNotMatch(svg, /—/, `${name} has an em dash`);
+    assert.doesNotMatch(svg, /\u2014/, `${name} has an em dash`);
   }
 });
 
-// Both iPhone buttons go to the same TestFlight public link, and no
-// placeholder is left behind.
-test('the TestFlight link is filled in, the same in both places', () => {
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+// The hero has one button (Open the map) and one link down to #apps, where
+// each phone beta gets its sentence of explaining. So the TestFlight public
+// link appears once, in the iPhone row, and no placeholder is left behind.
+test('the TestFlight link is filled in, and sits in the Where it runs rows', () => {
+  const html = source(join(ROOT, 'index.html'));
   assert.doesNotMatch(html, /REPLACE_ME/);
   const links = [...html.matchAll(/href="(https:\/\/testflight\.apple\.com\/join\/[^"]+)"/g)].map((m) => m[1]);
-  assert.equal(links.length, 2, 'expected the hero and the #versions buttons');
-  assert.deepEqual(new Set(links), new Set(['https://testflight.apple.com/join/MHu7Kes2']));
+  assert.deepEqual(links, ['https://testflight.apple.com/join/MHu7Kes2']);
+  assert.ok(section(html, 'apps').includes(links[0]), 'the link is in #apps');
 });
 
 // Android is invite only (a Play internal test), so the page asks people to
 // write in instead of linking to the store, where they would find nothing.
 test('the Android beta asks for an email, and the hero link reaches it', () => {
   const html = source(join(ROOT, 'index.html'));
-  assert.match(html, /href="#android"/);
-  assert.match(html, /id="android"/);
-  assert.match(html, /href="mailto:support@getcornice\.com\?subject=Cornice%20Android%20beta&amp;body=/);
-  assert.match(html, /Or write to <a href="mailto:support@getcornice\.com">support@getcornice\.com<\/a>/, 'the address shows where mail links do nothing');
+  // The hero's text link goes to #apps; the Android row is inside it and
+  // keeps its own id, for links to #android that are already out there.
+  assert.match(section(html, 'top'), /href="#apps"/);
+  const apps = section(html, 'apps');
+  assert.match(apps, /id="android"/);
+  assert.match(apps, /href="mailto:support@getcornice\.com\?subject=Cornice%20Android%20beta&amp;body=/);
+  assert.match(apps, /Or write to <a href="mailto:support@getcornice\.com">support@getcornice\.com<\/a>/, 'the address shows where mail links do nothing');
   assert.doesNotMatch(html, /play\.google\.com/);
+});
+
+// The Trail Legend look (2026-12-17). The page was told it "looks vibe
+// coded": cream and terracotta, pills, soft shadows, uppercase labels over
+// every block, a card grid. These tests hold the replacement in place, so
+// a later edit cannot slide back to the stock landing page one rule at a
+// time. The values are the app's (mammoth-3d/web/src/style.css).
+
+test('trail legend: the palette and the scales are the decided ones', () => {
+  const css = styles();
+  const want = {
+    '--page': '#f2f4f1', '--paper': '#f2f4f1', '--card': '#ffffff', '--ink': '#1b2430',
+    '--ink-soft': '#4e5a66', '--control-border': '#6b7480', '--route': '#ffd23f',
+    '--keyline': '1.5px solid var(--ink)', '--radius': '4px', '--dur-fast': '120ms',
+    '--sp-1': '4px', '--sp-2': '8px', '--sp-3': '12px', '--sp-4': '16px', '--sp-5': '24px', '--sp-6': '32px', '--sp-7': '48px',
+  };
+  for (const [name, value] of Object.entries(want)) assert.equal(token(css, name), value, name);
+});
+
+test('trail legend: text and control edges pass AA on both grounds', () => {
+  const css = styles();
+  const t = (name) => token(css, name);
+  for (const ground of [t('--page'), t('--card')]) {
+    assert.ok(contrast(t('--ink'), ground) >= 4.5, 'ink text');
+    assert.ok(contrast(t('--ink-soft'), ground) >= 4.5, 'pencil text');
+    assert.ok(contrast(t('--control-border'), ground) >= 3, 'a control edge');
+  }
+  assert.ok(contrast(t('--paper'), t('--ink')) >= 4.5, 'paper text on an ink button');
+  assert.ok(contrast(t('--paper'), t('--ink-hover')) >= 4.5, 'and on a hovered one');
+  assert.ok(contrast(t('--ink'), t('--tint')) >= 4.5, 'ink on a hovered white button');
+});
+
+test('trail legend: one typeface, Overpass, in three weights, and no font file left over', () => {
+  const css = styles();
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.deepEqual(faces.map((f) => f.match(/font-family:\s*"([^"]+)"/)[1]), ['Overpass', 'Overpass', 'Overpass']);
+  assert.deepEqual(faces.map((f) => f.match(/font-weight:\s*(\d+)/)[1]), ['400', '600', '800']);
+  // Every weight the stylesheet asks for is one that ships.
+  for (const m of css.matchAll(/font-weight:\s*(\d+)/g)) assert.ok(['400', '600', '800'].includes(m[1]), `weight ${m[1]} is not shipped`);
+  const shipped = readdirSync(join(ROOT, 'assets', 'fonts')).sort();
+  assert.deepEqual(shipped, ['LICENSE-overpass.txt', 'overpass-latin-400-normal.woff2', 'overpass-latin-600-normal.woff2', 'overpass-latin-800-normal.woff2']);
+  // Each page preloads only a font that exists (the link test checks the file).
+  assert.match(source(join(ROOT, 'index.html')), /rel="preload" href="assets\/fonts\/overpass-latin-800-normal\.woff2"/);
+});
+
+test('trail legend: no gradient, shadow, pill, uppercase label or tracked-out text', () => {
+  const css = styles();
+  assert.doesNotMatch(css, /gradient\(/, 'a gradient');
+  assert.doesNotMatch(css, /box-shadow|drop-shadow|text-shadow/, 'a shadow: panels have an ink keyline');
+  assert.doesNotMatch(css, /text-transform/, 'an uppercase label');
+  // Tracking is 0, except a headline pulled a little tighter.
+  for (const m of css.matchAll(/letter-spacing:\s*([^;]+);/g)) assert.match(m[1], /^-/, `letter-spacing ${m[1]}`);
+  // Corners: square, or the 4px control radius. Nothing rounder.
+  for (const m of css.matchAll(/border-radius:\s*([^;]+);/g)) assert.equal(m[1].trim(), 'var(--radius)', `border-radius ${m[1]}`);
+});
+
+test('trail legend: highlighter marks the route and nothing else', () => {
+  const css = styles();
+  // In the stylesheet: the token, and the route swatch in the map key.
+  const users = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--route\)[^{}]*\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(users, ['.key__marker']);
+  assert.equal((css.match(/#ffd23f/gi) ?? []).length, 1, 'the hex is written once, as the token');
+  for (const page of pages) assert.doesNotMatch(source(page), /ffd23f/i, 'no highlighter written into a page');
+  // On the map: the route in the hero art, on its ink casing (yellow alone
+  // is 1.4:1 on white snow). The casing is the wider line, drawn first.
+  const svg = readFileSync(join(ROOT, 'assets', 'img', 'hero', 'runs.svg'), 'utf8');
+  const route = svg.slice(svg.indexOf('<g class="route">'), svg.indexOf('</g>', svg.indexOf('<g class="route">')));
+  const lines = [...route.matchAll(/stroke="(#[0-9a-f]+)" stroke-width="([\d.]+)"/g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(lines.map((l) => l[0]), [token(css, '--ink'), token(css, '--route')]);
+  assert.ok(lines[0][1] > lines[1][1], 'the ink casing shows on both sides of the yellow');
+  assert.equal((svg.match(/#ffd23f/g) ?? []).length, 1, 'the route is the only highlighter in the art');
+});
+
+test('trail legend: the only motion that plays by itself is the route, drawn once', () => {
+  // The stylesheet animates nothing, and its transitions (a button
+  // answering a press) are off under reduced motion.
+  const css = styles();
+  assert.doesNotMatch(css, /@keyframes|animation/);
+  const calm = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  assert.doesNotMatch(calm, /transition/, 'a transition outside the no-preference block');
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ html \{ scroll-behavior: auto/);
+  // The hero route: one run of the draw, no loop. The finished route is
+  // the resting state, so reduced motion (animation: none) and a browser
+  // that does not animate pictures both show the whole route.
+  const svg = readFileSync(join(ROOT, 'assets', 'img', 'hero', 'runs.svg'), 'utf8');
+  const style = svg.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.doesNotMatch(style, /infinite/);
+  assert.equal((style.match(/animation:/g) ?? []).length, 2, 'the draw, and its reduced-motion off switch');
+  assert.match(style, /\.draw\{[^}]*stroke-dashoffset:0;animation:draw [\d.]+s [^;}]* 1 backwards\}/);
+  assert.match(style, /@keyframes draw\{from\{stroke-dashoffset:1\}\}/);
+  assert.match(style, /@media \(prefers-reduced-motion:reduce\)\{\.draw\{animation:none\}\}/);
+  assert.equal((svg.match(/class="draw"/g) ?? []).length, 1);
+});
+
+test('copy: each action has one name wherever it is offered', () => {
+  const html = source(join(ROOT, 'index.html'));
+  const named = (hrefStart) => [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)]
+    .filter((m) => m[1].startsWith(hrefStart)).map((m) => m[2].replace(/<[^>]*>/g, '').trim());
+  const map = named('https://app.getcornice.com');
+  assert.ok(map.length >= 2);
+  assert.deepEqual(new Set(map), new Set(['Open the map']));
+  assert.deepEqual(named('https://testflight.apple.com'), ['Get the iPhone beta']);
+  assert.deepEqual(named('mailto:support@getcornice.com?subject='), ['Ask for an Android invite']);
+  // One main button in the hero, and one link beside it.
+  const hero = section(html, 'top');
+  assert.equal((hero.match(/<a\b/g) ?? []).length, 2);
+  assert.equal((hero.match(/class="btn"/g) ?? []).length, 1);
+});
+
+test('the map key gives every entry a symbol, a name and a meaning', () => {
+  const key = section(source(join(ROOT, 'index.html')), 'key');
+  const rows = key.split('<div class="key__row">').slice(1);
+  assert.ok(rows.length >= 6, 'a key, not a row of feature cards');
+  for (const row of rows) {
+    // The symbol is inside the dt, so the row stays a valid dt and dd pair.
+    assert.match(row, /^\s*<dt><svg class="key__symbol"[^>]*aria-hidden="true"[^>]*>[\s\S]*<\/svg>[^<]+<\/dt>\s*<dd>[^<]+<\/dd>\s*<\/div>/, 'a drawn symbol, a name and what it means');
+  }
 });
 
 // The 360 photos (section #look, assets/js/look.js).

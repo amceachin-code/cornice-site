@@ -14,7 +14,8 @@ behind them. Runs and lifts are draped on the same projection and a
 per-column horizon from nearer lines hides the parts behind a ridge.
 
 Writes lines.svg, paint.webp and runs.svg to the site's assets/img/hero,
-and prints the numbers style.css needs (the painted box and the labels).
+and prints the numbers style.css needs (the painted box and the two sign
+boards).
 """
 import json, os, numpy as np, rasterio
 
@@ -23,7 +24,10 @@ MAMMOTH_3D = os.environ.get("MAMMOTH_3D", os.path.join(HERE, "..", "..", "..", "
 OUT = os.path.join(HERE, "..", "..", "assets", "img", "hero")
 
 W, H = 1440, 620
-INK, SNOW, CORAL = "#1e2733", "#ffffff", "#c2481f"
+# Ink and highlighter are the site's --ink and --route (style.css), which
+# are the app's. Black runs, lift cables, the route's casing and the lodge
+# pin are ink; the route itself is the only highlighter on the page.
+INK, SNOW, HIGHLIGHTER = "#1b2430", "#ffffff", "#ffd23f"
 HAZE = (0x9a, 0xac, 0xbf)  # far ridges fade toward a pale blue-grey
 RUN_COLOR = {"easy": "#2f8f5b", "intermediate": "#2f62c8", "advanced": INK, "expert": INK, "unknown": "#8a94a0"}
 DATA = os.path.join(MAMMOTH_3D, "web", "public", "data", "mammoth") + os.sep
@@ -62,8 +66,10 @@ def elev(e, n):
 # Framing. Far ranges keep a wide view (SPAN_FAR meters of v across the
 # frame, centered on C_FAR, right of Mammoth) so the Ritter Range stays
 # in; near ground narrows to SPAN_NEAR around C_NEAR, which enlarges
-# Mammoth and puts the ski area right of center, clear of the phone on
-# the left. Both ease in with depth squared, so the change is gradual.
+# Mammoth and puts the ski area right of center. (A phone drawing stood on
+# the left until the Trail Legend page; the page now shows a window of
+# the art around Mammoth, set in style.css at .scene__art.) Both ease in
+# with depth squared, so the change is gradual.
 SPAN_FAR, SPAN_NEAR = 15500.0, 9766.0
 C_FAR, C_NEAR = 5750.0, -1850.0
 S_NEAR = 1.0   # height gain toward the camera
@@ -196,14 +202,18 @@ for lift in runs_data["lifts"]:
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.6" fill="{INK}" fill-opacity="0.5"/>')
 
 # The route: Chair 22's easiest way to the nearest lodge (Eagle Lodge), as
-# the app's own search finds it (ways.mjs wrote ways.json). Drawn in the
-# app's route style, a dark dashed line on a white halo, never red, which
-# the app keeps for closed runs. It plays on repeat with CSS alone:
-#   0.0-0.8 s  the "you are here" dot appears and pulses
-#   0.8-4.8 s  a mask draws the route from the dot down to the lodge
-#   4.8-5.4 s  the lodge pin drops in
-#   5.4-8.2 s  hold;  8.2-9.0 s  route and pin fade, and it starts again
-# Reduced motion shows the finished route, still.
+# the app's own search finds it (ways.mjs wrote ways.json). Drawn the way
+# the app draws a route since the Trail Legend look: highlighter yellow on
+# an ink casing, the way people mark a paper trail map. The casing is what
+# keeps the yellow visible on white snow (yellow alone is 1.4:1 on white).
+# Never red, which the app keeps for closed runs.
+#
+# The one motion on the page: a mask draws the route once, from the dot
+# down to the lodge, 0.4 s after the picture loads and over 1.2 s, and
+# then it holds still. Nothing loops. The finished route is the resting
+# state (the animation only runs "from" hidden), so reduced motion, or a
+# browser that does not animate an SVG shown as a picture, shows the
+# whole route at once.
 way = next(w for w in json.load(open(os.path.join(HERE, "ways.json"))) if w["lift"] == "Chair 22")
 # The route may pass behind a shoulder of the mountain: the line is drawn
 # only where it shows (route_segs), while the reveal follows the whole
@@ -218,27 +228,20 @@ lx, ly, _ = screen(meta["e0"] + le, meta["n0"] + ln, elev(meta["e0"] + le, meta[
 BLUE = "#2b7de9"
 out.append("""<style>
 .route{mask:url(#reveal)}
-.draw{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw 9s linear infinite}
-.fade{animation:fade 9s ease-in-out infinite}
-.pin{transform-box:fill-box;transform-origin:50% 100%;animation:pin 9s ease-out infinite}
-.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
-@keyframes draw{0%,9%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}53%,100%{stroke-dashoffset:0}}
-@keyframes fade{0%,91%{opacity:1}99%,100%{opacity:0}}
-@keyframes pin{0%,53%{opacity:0;transform:translateY(-14px) scale(.6)}60%{opacity:1;transform:translateY(0) scale(1)}91%{opacity:1}99%,100%{opacity:0}}
-@keyframes pulse{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
-@media (prefers-reduced-motion:reduce){.draw,.fade,.pin,.pulse{animation:none}.draw{stroke-dashoffset:0}.pulse{opacity:0}}
+.draw{stroke-dasharray:1 1;stroke-dashoffset:0;animation:draw 1.2s cubic-bezier(.45,0,.55,1) .4s 1 backwards}
+@keyframes draw{from{stroke-dashoffset:1}}
+@media (prefers-reduced-motion:reduce){.draw{animation:none}}
 </style>""")
 out.append(f'<mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
            f'<path class="draw" d="{d_full}" pathLength="1" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></mask>')
-out.append(f'<g class="fade"><g class="route">'
-           f'<path d="{d}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
-           f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="4.6" stroke-dasharray="9 6" stroke-linecap="round" stroke-linejoin="round"/></g></g>')
+out.append(f'<g class="route">'
+           f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
+           f'<path d="{d}" fill="none" stroke="{HIGHLIGHTER}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>')
 # Lodge pin: a teardrop with its point on the lodge.
 out.append(f'<g class="pin"><path d="M{lx:.1f} {ly:.1f} c-2.5-6-9-9.5-9-16a9 9 0 0 1 18 0c0 6.5-6.5 10-9 16z" fill="{INK}" stroke="#fff" stroke-width="2"/>'
            f'<circle cx="{lx:.1f}" cy="{ly-16:.1f}" r="3.4" fill="#fff"/></g>')
-# You are here: the app's blue location dot with a soft pulse.
-out.append(f'<circle class="pulse" cx="{x0:.1f}" cy="{y0:.1f}" r="7" fill="{BLUE}"/>'
-           f'<circle cx="{x0:.1f}" cy="{y0:.1f}" r="7" fill="{BLUE}" stroke="#fff" stroke-width="2.5"/>')
+# You are here: the app's blue location dot, still.
+out.append(f'<circle cx="{x0:.1f}" cy="{y0:.1f}" r="7" fill="{BLUE}" stroke="#fff" stroke-width="2.5"/>')
 print("route start", round(x0), round(y0), "end", round(x1), round(y1), "lodge", round(lx), round(ly))
 
 # Three stacked layers, not one file: an SVG shown with <img> may not load
@@ -248,8 +251,8 @@ print("route start", round(x0), round(y0), "end", round(x1), round(y1), "lodge",
 import re, base64
 head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax slice">'
 # The lines fade out at the left edge: the nearest ground there is the
-# Sherwin Range south of town, tall and close, and it would stand up
-# beside the phone. The mask shades only the line layer.
+# Sherwin Range south of town, tall and close, and it would stand up at
+# the edge of the picture. The mask shades only the line layer.
 fade = (f'<defs><linearGradient id="lf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
         f'<stop offset="1" stop-color="#fff"/></linearGradient>'
         f'<mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
@@ -264,5 +267,8 @@ bx, by, bw, bh = map(float, m.groups()[:4])
 # The numbers style.css holds: percentages of the 1440 x 620 box.
 pct = lambda v, of: f"{v / of * 100:.3f}%"
 print(f".scene__paint  left {pct(bx, W)}  top {pct(by, H)}  width {pct(bw, W)}  height {pct(bh, H)}")
-print(f".scene__tag--here   left {pct(x0 + 16, W)}  top {pct(y0 - 14, H)}")
-print(f".scene__tag--lodge  left {pct(lx + 18, W)}  top {pct(ly - 34, H)}  (narrow: left {pct(lx, W)})")
+# The sign boards are placed by these: "You are here" starts just right of
+# the dot, centered on it; the lodge board hangs under the pin's point and
+# ends a little right of it (style.css says why).
+print(f".scene__sign--here   left {pct(x0 + 16, W)}  top {pct(y0, H)}")
+print(f".scene__sign--lodge  right {pct(W - (lx + 45), W)}  top {pct(ly + 9, H)}")

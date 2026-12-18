@@ -2,15 +2,16 @@
 
 How the getcornice.com hero is made: Mammoth Mountain in the app's painted
 Trail map look, the Ritter Range behind it in lidar lines, and the easiest
-way the app finds from the top of Chair 22 to Eagle Lodge, drawn as an
-animated route.
+way the app finds from the top of Chair 22 to Eagle Lodge, marked in
+highlighter on an ink casing. The route draws once when the picture loads
+and then holds still; with reduced motion it is simply there.
 
 The page shows three stacked images from `assets/img/hero`:
 
 - `lines.svg`: the lidar scan lines, from USGS 3DEP elevation.
 - `paint.webp`: the painted map, the app's own texture laid over the terrain.
-- `runs.svg`: runs, lifts, and the route with its animation (pure CSS, no
-  scripts).
+- `runs.svg`: runs, lifts, and the route with its one draw (pure CSS, no
+  scripts, no loop).
 
 They are separate files because an SVG shown with `<img>` may not load a
 picture embedded inside it.
@@ -35,11 +36,12 @@ python3 render.py         # writes the three layers into assets/img/hero
 ```
 
 `render.py` prints the positions `style.css` needs (`.scene__paint` and the
-two labels). If the camera or route changes, copy those numbers into
+two sign boards). If the camera or route changes, copy those numbers into
 `style.css`.
 
 `node trip.mjs` prints the app's Directions answer for the route (time,
-summary, steps), which is what the phone mock in `index.html` shows.
+summary, steps), which is what the route strip under the map in
+`index.html` shows.
 
 ## Tests
 
