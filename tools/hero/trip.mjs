@@ -27,11 +27,18 @@ const line = lifts.find((l) => l.name === 'Chair 22').line;
 const [e, n] = line.at(-1);
 const found = directions({ kind: 'spot', e, n }, { kind: 'lodge', name: 'Eagle Lodge' }, net);
 const subj = new Map([...runs, ...lifts].map((x) => [x.id, x]));
+// Names the page spells differently from the app's map data. The data
+// comes from OpenStreetMap, which has this run without its apostrophe;
+// index.html gives it as "Haven't the Foggiest", and so does this script,
+// so that what it prints can be copied into the page as it is.
+// tests/site.test.mjs checks the page against this table.
+export const SPELLING = { 'Havent The Foggiest': "Haven't the Foggiest" };
+const spell = (text) => Object.entries(SPELLING).reduce((out, [from, to]) => out.replaceAll(from, to), String(text ?? ''));
 for (const kind of ['easiest', 'fastest']) {
   const r = found[kind]; if (!r) { console.log(kind, 'none'); continue; }
   const steps = T.tripSteps(r, (leg) => subj.get(leg.id));
   const mins = T.tripTotals(steps);
   console.log(kind, JSON.stringify(mins), F.formatMinutes?.(steps.reduce((a, s) => a + s.minutes, 0)));
-  console.log('  ', T.tripSentence(steps));
-  for (const s of steps) console.log('  ', s.n, T.stepTitle(s), '|', T.stepDetail(s), '|', s.listed.map((x) => x.name + ':' + x.difficulty).join(', '), '| arrive', s.arrive?.name, '| conn', s.connectors);
+  console.log('  ', spell(T.tripSentence(steps)));
+  for (const s of steps) console.log('  ', s.n, spell(T.stepTitle(s)), '|', spell(T.stepDetail(s)), '|', s.listed.map((x) => spell(x.name) + ':' + x.difficulty).join(', '), '| arrive', s.arrive?.name, '| conn', s.connectors);
 }

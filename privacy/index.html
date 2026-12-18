@@ -3,19 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy · Cornice</title>
+<title>Cornice: privacy</title>
 <meta name="description" content="What getcornice.com collects: nothing.">
 <link rel="canonical" href="https://getcornice.com/privacy/">
+<meta name="theme-color" content="#121923">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
+<!-- The same header as the home page, less its in-page links: the name
+     goes home and the button opens the map. The text is set in the same
+     sheet (.wrap) as the header and footer, so all three share one left
+     edge. The page wears the home page's look ("First chair", see the
+     notes at the top of style.css). -->
 <header class="site-header">
-  <a class="brand" href="../"><img src="../assets/img/icon-192.png" alt="" width="40" height="40">Cornice</a>
+  <div class="wrap site-header__in">
+    <a class="brand" href="../"><img src="../assets/img/icon-192.png" alt="" width="36" height="36">Cornice</a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="btn btn--small" href="https://app.getcornice.com">Open the map</a>
+    </nav>
+  </div>
 </header>
-<main class="prose">
+<main id="main" class="prose wrap">
   <h1>Privacy</h1>
-  <p class="muted">This page covers getcornice.com, the page that introduces Cornice. Last changed 15 December 2026.</p>
+  <p class="caption">This page covers getcornice.com, the page that introduces Cornice. Last changed 17 December 2026.</p>
 
   <h2>This website collects nothing</h2>
   <p>No accounts, no forms, no cookies, no analytics and no advertising. The page loads its fonts and pictures from this site only, and nothing from anyone else.</p>
@@ -24,7 +36,7 @@
   <p>Like any website, the company that serves it may keep short-lived technical logs of requests, such as the time and the address a request came from, to keep the site running and safe. We do not use them to follow anyone.</p>
 
   <h2>The Cornice app</h2>
-  <p>The map itself, on the web, iPhone, Mac and Android, has its own privacy page, which says what it keeps and why: <a href="https://app.getcornice.com/privacy/">app.getcornice.com/privacy</a>.</p>
+  <p>The map itself, on the web, iPhone, iPad, Mac and Android, has its own privacy page, which says what it keeps and why: <a href="https://app.getcornice.com/privacy/">app.getcornice.com/privacy</a>.</p>
 
   <h2>Asking to join the Android beta</h2>
   <p>If you email us for an invite, we use the Google account address you send only to add you to the Android testers in Google Play and to reply to you. Write to us to be taken off.</p>
@@ -33,7 +45,7 @@
   <p>Write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
+  <div class="wrap site-footer__in">
     <p>Cornice is an independent hobby project. It is not made, endorsed or supported by any ski resort or its owner.</p>
     <nav aria-label="Footer"><a href="../">Home</a></nav>
   </div>

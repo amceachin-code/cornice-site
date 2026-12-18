@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from painted import FADE_M, edge_fade, smooth
+from painted import FADE_M, edge_fade, foot_fade, smooth
 
 
 class SmoothTest(unittest.TestCase):
@@ -38,6 +38,45 @@ class EdgeFadeTest(unittest.TestCase):
         # Half the fade distance from the west edge, far from the others.
         v = edge_fade(np.array([FADE_M / 2]), np.array([4000.0]), self.META)
         self.assertAlmostEqual(float(v[0]), 0.5)
+
+
+class FootFadeTest(unittest.TestCase):
+    """The painting's lower edge fades into the snow; nothing else does."""
+
+    def layer(self):
+        # 120 rows by 200 columns: painted from row 20 down to row 79 on
+        # the left half and to row 99 on the right, clear above and below.
+        alpha = np.zeros((120, 200), np.uint8)
+        alpha[20:80, :100] = 255
+        alpha[20:100, 100:] = 255
+        return alpha
+
+    def test_the_lower_edge_goes_and_the_inside_stays(self):
+        keep = foot_fade(self.layer(), sigma=6)
+        self.assertLess(keep[79, 30], 0.1, "the lowest painted row is nearly gone")
+        self.assertLess(keep[99, 170], 0.1)
+        self.assertAlmostEqual(float(keep[50, 30]), 1.0, places=2)
+        self.assertAlmostEqual(float(keep[60, 170]), 1.0, places=2)
+
+    def test_the_fade_rises_steadily_away_from_the_edge(self):
+        column = foot_fade(self.layer(), sigma=6)[40:80, 30]
+        self.assertTrue(np.all(np.diff(column) <= 1e-9), "more is kept higher up")
+
+    def test_the_top_edge_keeps_its_line(self):
+        # A ridge against the sky is the painting's upper edge: untouched.
+        keep = foot_fade(self.layer(), sigma=6)
+        self.assertAlmostEqual(float(keep[20, 30]), 1.0, places=2)
+        self.assertAlmostEqual(float(keep[20, 170]), 1.0, places=2)
+
+    def test_an_empty_column_is_left_alone(self):
+        alpha = self.layer()
+        alpha[:, 150:] = 0
+        keep = foot_fade(alpha, sigma=6)
+        self.assertTrue(np.all(keep[:, 190] == 1.0))
+
+    def test_stays_between_zero_and_one(self):
+        keep = foot_fade(self.layer(), sigma=6)
+        self.assertTrue(np.all((keep >= 0) & (keep <= 1)))
 
 
 if __name__ == "__main__":
