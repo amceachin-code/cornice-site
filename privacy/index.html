@@ -6,7 +6,7 @@
 <title>Cornice: privacy</title>
 <meta name="description" content="What getcornice.com collects: nothing.">
 <link rel="canonical" href="https://getcornice.com/privacy/">
-<meta name="theme-color" content="#f2f4f1">
+<meta name="theme-color" content="#121923">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -15,12 +15,15 @@
 <!-- The same header as the home page, less its in-page links: the name
      goes home and the button opens the map. The text is set in the same
      sheet (.wrap) as the header and footer, so all three share one left
-     edge. -->
-<header class="site-header wrap">
-  <a class="brand" href="../"><img src="../assets/img/icon-192.png" alt="" width="40" height="40">Cornice</a>
-  <nav class="site-nav" aria-label="Main">
-    <a class="btn btn--small" href="https://app.getcornice.com">Open the map</a>
-  </nav>
+     edge. The page wears the home page's look ("First chair", see the
+     notes at the top of style.css). -->
+<header class="site-header">
+  <div class="wrap site-header__in">
+    <a class="brand" href="../"><img src="../assets/img/icon-192.png" alt="" width="36" height="36">Cornice</a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="btn btn--small" href="https://app.getcornice.com">Open the map</a>
+    </nav>
+  </div>
 </header>
 <main id="main" class="prose wrap">
   <h1>Privacy</h1>
@@ -41,9 +44,11 @@
   <h2>Contact</h2>
   <p>Write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
 </main>
-<footer class="site-footer wrap">
-  <p>Cornice is an independent hobby project. It is not made, endorsed or supported by any ski resort or its owner.</p>
-  <nav aria-label="Footer"><a href="../">Home</a></nav>
+<footer class="site-footer">
+  <div class="wrap site-footer__in">
+    <p>Cornice is an independent hobby project. It is not made, endorsed or supported by any ski resort or its owner.</p>
+    <nav aria-label="Footer"><a href="../">Home</a></nav>
+  </div>
 </footer>
 </body>
 </html>

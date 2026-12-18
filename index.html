@@ -11,41 +11,50 @@
 <meta property="og:description" content="A 3D ski map with your route drawn on it and notes from the people who ski there. On the web, with betas for iPhone, iPad and Mac, and an invite-only Android beta.">
 <meta property="og:url" content="https://getcornice.com/">
 <meta property="og:image" content="https://getcornice.com/assets/img/icon-512.png">
-<meta name="theme-color" content="#f2f4f1">
+<!-- The page's ground (--deep in style.css), so the browser's own bars
+     are the same night sky. tests/site.test.mjs keeps the two in step. -->
+<meta name="theme-color" content="#121923">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- The headline is set in the 600 weight, so that is the file to have early. -->
+<link rel="preload" href="assets/fonts/overpass-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 
-<!-- The page is laid out like a printed trail map: map stock, ink, one
-     typeface, light rules between the parts, and soft ink shadows under
-     the figures and panels. See the notes at the top of style.css. -->
-<header class="site-header wrap">
-  <a class="brand" href="#top"><img src="assets/img/icon-192.png" alt="" width="40" height="40">Cornice</a>
-  <nav class="site-nav" aria-label="Main">
-    <a href="#key">Map key</a>
-    <a href="#apps">Where it runs</a>
-    <a href="#resorts">Resorts</a>
-    <a class="btn btn--small" href="https://app.getcornice.com">Open the map</a>
-  </nav>
+<!-- "First chair": the page is the hour before the lifts open. Ink
+     ground, white type, and the things that give off light are the real
+     things: the painted mountain, the skier's notes on paper, the 360
+     photos and the captures of the app. Highlighter yellow is only ever
+     the route and a small mark. See the notes at the top of style.css.
+     The owner chose this look from four options (2026-12-17). -->
+<header class="site-header">
+  <div class="wrap site-header__in">
+    <a class="brand" href="#top"><img src="assets/img/icon-192.png" alt="" width="36" height="36">Cornice</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#key">Map key</a>
+      <a href="#apps">Where it runs</a>
+      <a href="#resorts">Resorts</a>
+      <a class="btn btn--small" href="https://app.getcornice.com">Open the map</a>
+    </nav>
+  </div>
 </header>
 
 <main id="main">
-<section id="top" class="hero wrap">
-  <div class="hero__text">
+<section id="top" class="hero">
+  <div class="wrap hero__text">
     <h1>Mammoth, marked up by the people who ski it</h1>
     <div class="hero__say">
       <p class="lede">Cornice is a 3D map of Mammoth and June Mountain. It draws your route on the mountain and shows the notes other skiers have left on the runs.</p>
       <!-- One action, and one way to the others: the phone betas each need
            a sentence of explaining (TestFlight, an invite), which #apps
-           gives. The glyph on the button is the route's own stroke. On a
-           phone this row comes after the map (style.css, .hero), so the
-           map is in the first screen; the header keeps the button. -->
+           gives. The glyph on the button is the route's own stroke on its
+           ink casing. On a phone this row comes after the map (style.css,
+           .hero), so the map is in the first screen; the header is sticky
+           and keeps the button. -->
       <div class="hero__actions">
-        <a class="btn" href="https://app.getcornice.com"><svg class="btn__route" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M2 14C6 4 11 14 16 4"/></svg>Open the map</a>
+        <a class="btn" href="https://app.getcornice.com"><svg class="btn__route" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path class="btn__casing" d="M2 14C6 4 11 14 16 4"/><path class="btn__marker" d="M2 14C6 4 11 14 16 4"/></svg>Open the map</a>
         <a href="#apps">Apple and Android betas</a>
       </div>
     </div>
@@ -54,38 +63,40 @@
   <!-- The scene: Mammoth in the app's painted Trail map look, the Ritter
        Range behind in lidar lines, the route the app finds from the top
        of Chair 22 to the nearest lodge in highlighter, and three notes
-       pinned where a skier would leave them. Nothing in it moves. Three
-       stacked layers in one 1440 x 620 box, of which the sheet shows a
-       window around Mammoth; positions are percentages of the box. Made
-       by tools/hero (see its README). The sky behind the ridge lines is
-       the sheet's own tint; the art fills the mountains white. -->
+       pinned where a skier would leave them. tools/hero made the three
+       layers (see its README). It is shown before sunrise: the sky is
+       the page's ground, the range is a dark ridge with its lidar lines
+       turned pale, and the painted mountain is the one lit thing. It
+       runs the full width of the window with its edges fading into the
+       ground, so there is no box around it. Positions are percentages of
+       the art's 1440 x 620 box. -->
   <figure class="scene">
-    <div class="scene__sheet">
+    <div class="scene__stage">
       <div class="scene__art">
         <div class="scene__box">
-          <img class="scene__layer" src="assets/img/hero/lines.svg" alt="" width="1440" height="620">
+          <img class="scene__layer scene__lines" src="assets/img/hero/lines.svg" alt="" width="1440" height="620">
           <img class="scene__paint" src="assets/img/hero/paint.webp" alt="" width="1293" height="378">
           <img class="scene__layer" src="assets/img/hero/runs.svg" alt="" width="1440" height="620">
-          <!-- Where each note below is pinned: a small sheet of paper, the
-               Notes symbol of the map key. Hidden from screen readers,
-               like the sign boards: the notes and the strip say it all. -->
-          <svg class="scene__pin scene__pin--solitude" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect class="key__paper" x="2" y="2" width="16" height="16" rx="4"/><path class="key__line" d="M6.5 8h7M6.5 12h4"/></svg>
-          <svg class="scene__pin scene__pin--hollow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect class="key__paper" x="2" y="2" width="16" height="16" rx="4"/><path class="key__line" d="M6.5 8h7M6.5 12h4"/></svg>
-          <svg class="scene__pin scene__pin--trees" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect class="key__paper" x="2" y="2" width="16" height="16" rx="4"/><path class="key__line" d="M6.5 8h7M6.5 12h4"/></svg>
-          <!-- Sign boards, as the app labels places on its map. -->
+          <!-- Where each note is pinned: a small sheet of paper. Hidden
+               from screen readers, like the sign boards: the notes and
+               the trip say it all. -->
+          <svg class="scene__pin scene__pin--solitude" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect class="pin__paper" x="2" y="2" width="16" height="16" rx="4"/><path class="pin__line" d="M6.5 8h7M6.5 12h4"/></svg>
+          <svg class="scene__pin scene__pin--hollow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect class="pin__paper" x="2" y="2" width="16" height="16" rx="4"/><path class="pin__line" d="M6.5 8h7M6.5 12h4"/></svg>
+          <svg class="scene__pin scene__pin--trees" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect class="pin__paper" x="2" y="2" width="16" height="16" rx="4"/><path class="pin__line" d="M6.5 8h7M6.5 12h4"/></svg>
           <span class="scene__sign scene__sign--here" aria-hidden="true">You are here</span>
           <span class="scene__sign scene__sign--lodge" aria-hidden="true">Eagle Lodge, 12 min</span>
         </div>
       </div>
-      <!-- Notes from skiers are what the headline promises, so they sit on
-           the map itself: on a wide page each one is a small panel planted
-           at its pin, and on a narrow one they are listed under the map.
-           They are examples (the caption says so), with no names, dates or
-           ratings made up. The three are the three kinds the app takes: a
-           note on a run (the Solitude one was the caption of an old
-           screenshot), a run's own trait (the app's data gives Sleepy
-           Hollow a flat stretch), and a pin in the trees with one of the
-           app's own verdicts, "Skis well". -->
+      <!-- Notes from skiers are what the headline promises, so they sit
+           on the map itself: on a wide page each one is a sheet of white
+           paper planted at its pin, and on a narrow one they are listed
+           under the map. They are examples (the caption says so), with
+           no names, dates or ratings made up. The three are the three
+           kinds the app takes: a note on a run, a run's own trait (the
+           app's data gives Sleepy Hollow a flat stretch), and a pin in
+           the trees with one of the app's own verdicts, "Skis well".
+           Paper is the only white ground on this page besides the app
+           itself and the main button. -->
       <ul class="scene__notes" aria-label="Example notes from skiers">
         <li class="flag flag--solitude">
           <p class="flag__on"><svg class="sign sign--blue" viewBox="0 0 14 14" width="14" height="14" role="img" aria-label="Blue"><rect x="1.5" y="1.5" width="11" height="11" rx="1.5"/></svg>Solitude</p>
@@ -102,101 +113,107 @@
       </ul>
       <!-- The app's own Directions answer for this trip (tools/hero/trip.mjs
            prints it): the three numbers in a facts block like the one on
-           the app's run card, then the runs in order. On a wide page it
-           floats over the snow at the map's lower left, as a panel does
-           in the app; on a narrow one it sits under the notes. The mark
-           before it is the route's swatch from the map key. Run names are
-           spelled as the app's data spells them. -->
+           the app's run card, then the runs in order. Run names are the
+           app's, with one spelling put right: its map data, which comes
+           from OpenStreetMap, has "Havent The Foggiest" with no
+           apostrophe, and the page gives the run its name, "Haven't the
+           Foggiest" (trip.mjs does the same). -->
       <div class="scene__route">
-        <p class="scene__trip"><svg class="route-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="key__casing" d="M4 16C9 5 15 19 20 8"/><path class="key__marker" d="M4 16C9 5 15 19 20 8"/></svg><b>Top of Chair 22 to Eagle Lodge.</b> The easiest way: no lifts, and nothing harder than blue.</p>
+        <p class="scene__trip"><svg class="route-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="route-mark__line" d="M4 16C9 5 15 19 20 8"/></svg><b>Top of Chair 22 to Eagle Lodge.</b> The easiest way: no lifts, and nothing harder than blue.</p>
         <ul class="facts" aria-label="The trip in numbers">
           <li><b>12 min</b> <span>in all</span></li>
           <li><b>1.8 mi</b> <span>of skiing</span></li>
           <li><b>1,997 ft</b> <span>down</span></li>
         </ul>
         <ul class="scene__runs" aria-label="The runs on the route">
-          <li><svg class="sign sign--blue" viewBox="0 0 14 14" width="14" height="14" role="img" aria-label="Blue"><rect x="1.5" y="1.5" width="11" height="11" rx="1.5"/></svg>Havent The Foggiest</li>
+          <li><svg class="sign sign--blue" viewBox="0 0 14 14" width="14" height="14" role="img" aria-label="Blue"><rect x="1.5" y="1.5" width="11" height="11" rx="1.5"/></svg>Haven't the Foggiest</li>
           <li><svg class="sign sign--green" viewBox="0 0 14 14" width="14" height="14" role="img" aria-label="Green"><circle cx="7" cy="7" r="6"/></svg>Sleepy Hollow</li>
           <li><svg class="sign sign--green" viewBox="0 0 14 14" width="14" height="14" role="img" aria-label="Green"><circle cx="7" cy="7" r="6"/></svg>Lupin</li>
         </ul>
       </div>
     </div>
-    <figcaption class="caption">Mammoth Mountain in Cornice's Trail map look, with the Ritter Range behind in lidar lines. The three notes are examples of what skiers leave on the map. Terrain from USGS 3DEP lidar elevation; runs and lifts &copy; OpenStreetMap contributors.</figcaption>
+    <figcaption class="wrap caption scene__caption">Mammoth Mountain in Cornice's Trail map look, with the Ritter Range behind in lidar lines. The three notes are examples of what skiers leave on the map. Terrain from USGS 3DEP lidar elevation; runs and lifts &copy; OpenStreetMap contributors.</figcaption>
   </figure>
 </section>
 
-<!-- What the app does, set as the key of a printed map: a symbol, its
-     name, and what it means, in one white panel like the boxed key in the
-     corner of a map sheet. Every symbol is drawn on a 24 px grid with a
-     2 px ink line and round ends, and sits in the middle of a 44 px tile
-     (the viewBox is 36 wide and starts at -6, which centers the drawing
-     and shows it a fifth larger), so the column of symbols has one size
-     and one center. The difficulty signs and the location
-     dot keep the colors they have on the map. The symbol sits inside its
-     dt, so each row is a plain name and meaning pair to a screen reader.
-     Two lists, side by side on a wide page: what you do with the map, and
-     what you find on it. Keep them the same length (the tests check).
-     The empty spans keep the old page's #features and #who links landing
-     here. -->
-<section id="key" class="band wrap">
-  <h2 class="band__name"><span id="features"></span><span id="who"></span>Map key</h2>
-  <p class="band__note">What you do with the map, and what you find on it.</p>
-  <div class="key">
-    <dl class="key__col" aria-label="What you do with the map">
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><path class="key__casing" d="M4 16C9 5 15 19 20 8"/><path class="key__marker" d="M4 16C9 5 15 19 20 8"/></svg>Your route</dt>
-      <dd>Pick where you are and where you want to be. Cornice marks the easiest or the fastest way, riding lifts where it helps and leaving out what is closed. It also shows the ways down from any chair.</dd>
+<!-- The captures of the app on this page (assets/img/app-*.jpg) are real
+     screens of the app at 390 x 844 and 1440 x 900, taken 2026-12-17 and
+     not retouched. Each alt text and caption says only what its picture
+     shows; change the words if a picture is retaken.
+
+     Your route. The wide capture runs off the right edge of the window on
+     a wide page, the way the map itself runs past the panel in the app. -->
+<section id="route" class="part part--ink part--route">
+  <div class="wrap route">
+    <div class="route__say">
+      <h2>The way there, marked on the mountain</h2>
+      <p class="part__lede">Pick where you are and where you want to be. Cornice marks the easiest or the fastest way, riding lifts where it helps and leaving out what is closed. It also shows the ways down from any chair.</p>
+      <!-- The three answers in the capture beside this, in its own words. -->
+      <ul class="facts facts--open" aria-label="Main Lodge to Canyon Lodge, three ways">
+        <li><b>43 min</b> <span>Easiest</span></li>
+        <li><b>25 min</b> <span>Quicker</span></li>
+        <li><b>24 min</b> <span>Fastest</span></li>
+      </ul>
     </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><circle class="key__solid" cx="12" cy="12" r="10"/><text class="key__numeral" x="12" y="16.6" text-anchor="middle">1</text></svg>Plan my day</dt>
-      <dd>Say it in a sentence, like "blue day with friends, staying by Canyon, groomers please, no flats". Set the level for the least sure skier and the plan stays at it. Save the plan, or send it to a friend as a link.</dd>
+    <figure class="route__media">
+      <div class="frame frame--desk"><img src="assets/img/app-desk-directions.jpg" alt="Cornice in a desktop browser: the Directions panel from Main Lodge to Canyon Lodge beside the winter 3D map of Mammoth, with the six numbered steps of the easiest way drawn across the mountain" width="1280" height="800" loading="lazy"></div>
+      <figcaption class="caption">Directions from Main Lodge to Canyon Lodge in a browser. The easiest way is 3.0 mi of skiing, 2,816 ft down and 3 lifts, with nothing harder than blue.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Runs and notes: two phones, the second set lower, so the pair reads as
+     a tap (the map, then the card that tap opens). The words come first in
+     the source, for a phone and a screen reader; on a wide page the phones
+     are placed to their left (style.css, .runs__media). -->
+<section id="runs" class="part part--ink part--runs">
+  <div class="wrap runs">
+    <div class="runs__say">
+      <h2>Know the run before you load the chair</h2>
+      <p class="part__lede">Each run shows its difficulty, which way it faces, its steepest pitch, its flat stretches and its trees, so you can tell a gentle green from a steep one before you load the chair.</p>
+      <div class="aside">
+        <h3>Notes from the people who ski it</h3>
+        <p>Leave a note on a run, pin a stand of trees that skis well, rate a restroom or add a photo. Anyone can post, and a note shows once it has been reviewed.</p>
+      </div>
     </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><circle class="key__here" cx="6" cy="12" r="5"/><path class="key__line" d="M14 12h8M18.5 8l4 4-4 4"/></svg>Suggest my next run</dt>
-      <dd>Partway through the day, Suggest my next run picks laps from where you are.</dd>
+    <figure class="runs__media">
+      <div class="runs__phones">
+        <div class="frame frame--phone"><img src="assets/img/app-phone-map.jpg" alt="Cornice on a phone: the winter 3D map of Mammoth as it opens, with the search bar, the Winter, Summer and Trail map switch, lift number badges, run labels and the summit sign" width="693" height="1500" loading="lazy"></div>
+        <div class="frame frame--phone frame--low"><img src="assets/img/app-phone-run.jpg" alt="Cornice on a phone: the card for Broadway, a blue square, raised over the map, with its vertical drop, steepest stretch, the way it faces and the Add to route button" width="693" height="1500" loading="lazy"></div>
+      </div>
+      <figcaption class="caption">The map as it opens, and the card for Broadway, a blue square: 897 ft of vertical drop, 22&#176; at its steepest, facing north.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Plan my day. The sentence on paper is, word for word, the one typed
+     into the app for the capture beside it, set large with the
+     highlighter bar a skier's note carries. The capture is the form the
+     app filled in from it. A made plan is not shown: with no live status
+     to hand, the app's plan says so in its first lines. -->
+<section id="plan" class="part part--ink part--plan">
+  <div class="wrap plan">
+    <div class="plan__say">
+      <h2>Plan the day in a sentence</h2>
+      <p class="plan__sentence">Blue day with friends, staying by Canyon, groomers please, no flats</p>
+      <p class="part__lede">Say what kind of day you want, and Cornice fills in the form from your words. Set the level for the least sure skier and the plan stays at it. Save the plan, or send it to a friend as a link.</p>
     </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><rect class="key__paper" x="3" y="2" width="18" height="20" rx="3"/><path class="key__line" d="M7.5 8h9M7.5 12h9M7.5 16h5"/></svg>Notes</dt>
-      <dd>Leave a note on a run, pin a stand of trees that skis well, rate a restroom or add a photo. Anyone can post, and a note shows once it has been reviewed.</dd>
-    </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><circle class="key__here" cx="6" cy="12" r="5"/><circle class="key__paper" cx="18" cy="12" r="4.5"/></svg>Your crew</dt>
-      <dd>See your crew on the map and find a friend with one tap.</dd>
-    </div>
-    </dl>
-    <dl class="key__col" aria-label="What you find on it">
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-3 -6 36 36" width="44" height="44" aria-hidden="true"><circle class="sign--green" cx="4" cy="12" r="4"/><rect class="sign--blue" x="11" y="8.5" width="7" height="7" rx="1.5"/><path class="sign--black" d="M25.5 7.5 30 12 25.5 16.5 21 12Z"/></svg>Runs</dt>
-      <dd>Each run shows its difficulty, which way it faces, its steepest pitch, its flat stretches and its trees, so you can tell a gentle green from a steep one before you load the chair.</dd>
-    </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><path class="key__line" d="M2 19.5 9 6.5l4.5 7.5 2.5-3.5 6 9Z"/></svg>Three looks</dt>
-      <dd>Lidar terrain in Winter, Summer or a painted Trail map, with every run and lift.</dd>
-    </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><g class="key__line"><path d="M12 2.5v19M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/><path transform="rotate(60 12 12)" d="M12 2.5v19M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/><path transform="rotate(120 12 12)" d="M12 2.5v19M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></g></svg>Conditions</dt>
-      <dd>The weather, the snow, what has been groomed and the wind at the summit.</dd>
-    </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><g class="key__line"><path d="M2.5 11.5 12 3.5l9.5 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.8 21v-6h4.4v6"/></g></svg>Restrooms and lodges</dt>
-      <dd>With kids along: the restrooms you can ski to soonest and the nearest lodge, each with the easiest way there. It knows what is open right now.</dd>
-    </div>
-    <div class="key__row">
-      <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><rect class="key__paper" x="2" y="2" width="20" height="20" rx="4"/><path class="key__line key__line--heavy" d="M12 7v10M7 12h10"/></svg>Ski patrol</dt>
-      <dd>At Mammoth, tap the Ski Patrol sign if someone is hurt. Cornice shows where you are, with the nearest run and lift, your elevation and GPS coordinates, what to tell patrol and their number to call. Your location stays on your phone.</dd>
-    </div>
-    </dl>
+    <figure class="plan__media">
+      <div class="frame frame--phone"><img src="assets/img/app-phone-plan.jpg" alt="Cornice on a phone: the Plan my day form with that sentence typed in, Friends chosen, and Blue chosen as the level for the least sure skier with Black and Double black switched off" width="693" height="1500" loading="lazy"></div>
+      <figcaption class="caption">Plan my day, filled in from that sentence: Friends, and Blue for the least sure skier. Black and double black are off while friends are along.</figcaption>
+    </figure>
   </div>
 </section>
 
 <!-- Three of the app's 360 photos. The still shows first, and is all that
      shows without scripts; assets/js/look.js (the site's only script) puts
-     the drag-to-look view over it and reveals the signs. Pictures: see
-     "The 360 photos" in README.md. Run facts are from the app's runs.json. -->
-<section id="look" class="look">
-  <div class="band band--open wrap">
-    <h2 class="band__name">Look around before you drop in</h2>
-    <p class="band__lede">Some spots on the Mammoth map open as 360 photos. Drag to see how steep it is and which way the signs point.</p>
+     the drag-to-look view over it and reveals the sign boards that switch
+     between the three. Pictures: see "The 360 photos" in README.md. Run
+     facts are from the app's runs.json. -->
+<section id="look" class="part part--deep part--look">
+  <div class="wrap part__head">
+    <h2>Look around before you drop in</h2>
+    <p class="part__lede">Some spots on the Mammoth map open as 360 photos. Drag to see how steep it is and which way the signs point.</p>
   </div>
   <div class="look__stage">
     <div class="look__view"><img src="assets/img/look/summit.jpg" alt="The wooden trail sign at the Summit of Mammoth, pointing to Cornice Bowl, Dave's Run and Road Runner" width="1680" height="800" loading="lazy" draggable="false"><p class="look__hint" aria-hidden="true" hidden></p></div>
@@ -212,95 +229,164 @@
         data-caption="The top of Avalanche Chute 2, or Avi 2. Double black, 40&#176; at its steepest. Taken February 7, 2026."><span><svg viewBox="0 0 27 14" width="27" height="14" role="img" aria-label="Double black diamond"><path d="M7 1 13 7 7 13 1 7Z"/><path d="M20 1 26 7 20 13 14 7Z"/></svg>Avi 2</span></button>
     </div>
   </div>
-  <div class="look__foot wrap">
+  <div class="wrap look__foot">
     <p class="look__caption caption" aria-live="polite">The trail sign at the Summit. Taken February 8, 2026.</p>
     <a href="https://app.getcornice.com">Open the map</a>
   </div>
 </section>
 
-<!-- No screenshots of the app for now. The five in assets/img (plan,
-     runcard, directions, restrooms, together) show the app's old look,
-     which clashes with this page, and the map key above already says what
-     each of them showed. They stay in the repo; put a "Screens from the
-     app" band back here with new ones once the app's redesign is out. -->
+<!-- The whole day: the rest of the map key, as a compact panel beside the
+     phone's Directions. A symbol, its name and what it means, as in the
+     key of a printed map; the symbol sits inside its dt, so each row is
+     a plain name and meaning pair to a screen reader. Every symbol is
+     drawn on a 24 px grid with a 2 px line and round ends, in the middle
+     of a 44 px tile (the viewBox is 36 wide and starts at -6, which
+     centers the drawing and shows it a fifth larger). The lines are
+     white on this ground; the location dot keeps the color it has on the
+     map. Your route, Plan my day, Notes and Runs were rows of the old
+     page's key and are the sections above now. The empty spans keep the
+     old page's #features and #who links landing here. -->
+<section id="key" class="part part--deep part--key">
+  <div class="wrap day">
+    <div class="day__head">
+      <h2><span id="features"></span><span id="who"></span>The whole day, not only the runs</h2>
+      <p class="part__lede">The rest of the map key: what Cornice does between the first chair and the last lift.</p>
+    </div>
+    <figure class="day__media">
+      <div class="frame frame--phone"><img src="assets/img/app-phone-directions.jpg" alt="Cornice on a phone: Directions from Main Lodge to Canyon Lodge, with six numbered markers on the 3D map, the Easiest, Quicker and Fastest choices and the first steps listed below" width="693" height="1500" loading="lazy"></div>
+      <figcaption class="caption">Directions on a phone: Main Lodge to Canyon Lodge the easiest way, 43 min, each step numbered on the map and listed under it.</figcaption>
+    </figure>
+    <dl class="key">
+      <div class="key__row">
+        <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><g class="key__line"><path d="M2.5 11.5 12 3.5l9.5 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.8 21v-6h4.4v6"/></g></svg>Restrooms and lodges</dt>
+        <dd>With kids along: the restrooms you can ski to soonest and the nearest lodge, each with the easiest way there. It knows what is open right now.</dd>
+      </div>
+      <div class="key__row">
+        <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><circle class="key__here" cx="6" cy="12" r="5"/><path class="key__line" d="M14 12h8M18.5 8l4 4-4 4"/></svg>Suggest my next run</dt>
+        <dd>Partway through the day, Suggest my next run picks laps from where you are.</dd>
+      </div>
+      <div class="key__row">
+        <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><circle class="key__here" cx="6" cy="12" r="5"/><circle class="key__line" cx="18" cy="12" r="4.5"/></svg>Your crew</dt>
+        <dd>See your crew on the map and find a friend with one tap.</dd>
+      </div>
+      <div class="key__row">
+        <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><g class="key__line"><path d="M12 2.5v19M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/><path transform="rotate(60 12 12)" d="M12 2.5v19M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/><path transform="rotate(120 12 12)" d="M12 2.5v19M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></g></svg>Conditions</dt>
+        <dd>The weather, the snow, what has been groomed and the wind at the summit.</dd>
+      </div>
+      <div class="key__row">
+        <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><path class="key__line" d="M2 19.5 9 6.5l4.5 7.5 2.5-3.5 6 9Z"/></svg>Three looks</dt>
+        <dd>Lidar terrain in Winter, Summer or a painted Trail map, with every run and lift.</dd>
+      </div>
+      <div class="key__row">
+        <dt><svg class="key__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><rect class="key__line" x="2" y="2" width="20" height="20" rx="4"/><path class="key__line key__line--heavy" d="M12 7v10M7 12h10"/></svg>Ski patrol</dt>
+        <dd>At Mammoth, tap the Ski Patrol sign if someone is hurt. Cornice shows where you are, with the nearest run and lift, your elevation and GPS coordinates, what to tell patrol and their number to call. Your location stays on your phone.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
 
-<!-- Where it runs: one row for each way in, with who can get it and how,
-     in one white panel built like the map key: a symbol in a tile, a
-     name, a status and what it means. The status mark is the same one
-     the resort list uses: solid ink is open now, a ring is not open to
-     everyone yet. The Apple beta covers iPhone, iPad and Mac, so it is
-     always named by those three or as "the Apple beta". The empty span
-     keeps the old page's #versions links landing here. -->
-<section id="apps" class="band wrap">
-  <h2 class="band__name"><span id="versions"></span>Where it runs</h2>
-  <p class="band__note">In any browser, or as an app while it is in beta.</p>
-  <div class="ways">
-    <div class="way">
-      <div class="way__name">
-        <svg class="way__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><rect class="key__paper" x="2" y="4" width="20" height="16" rx="3"/><path class="key__line" d="M2 9h20M5.5 6.5h.01M8.5 6.5h.01"/></svg>
-        <h3>Any browser</h3>
-        <p class="status">Open to everyone</p>
-      </div>
-      <p class="way__what">Mammoth and June Mountain, on a laptop, a tablet or a phone. A big screen is the place to plan the day the night before.</p>
-      <div class="way__get">
-        <a class="btn" href="https://app.getcornice.com"><svg class="btn__route" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M2 14C6 4 11 14 16 4"/></svg>Open the map</a>
-      </div>
+<!-- Where it runs: one row for each way in, with who can get it and how.
+     The status mark is the same one the resort cards use: solid is open
+     now, a ring is not open to everyone yet. The Apple beta covers
+     iPhone, iPad and Mac, so it is always named by those three or as
+     "the Apple beta". The empty span keeps the old page's #versions
+     links landing here. -->
+<section id="apps" class="part part--ink part--apps">
+  <div class="wrap">
+    <div class="part__head">
+      <h2><span id="versions"></span>Where it runs</h2>
+      <p class="part__lede">In any browser, or as an app while it is in beta.</p>
     </div>
-    <div class="way">
-      <div class="way__name">
-        <svg class="way__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><rect class="key__paper" x="1.5" y="5" width="16" height="12" rx="2.5"/><rect class="key__paper" x="13" y="8" width="9.5" height="14" rx="2.5"/><path class="key__line" d="M16.5 18.5h2.5"/></svg>
-        <h3>iPhone, iPad and Mac</h3>
-        <p class="status">Open beta, on TestFlight</p>
+    <div class="ways">
+      <div class="way">
+        <div class="way__name">
+          <h3>Any browser</h3>
+          <p class="status">Open to everyone</p>
+        </div>
+        <p class="way__what">Mammoth and June Mountain, on a laptop, a tablet or a phone. A big screen is the place to plan the day the night before.</p>
+        <div class="way__get">
+          <a class="btn" href="https://app.getcornice.com"><svg class="btn__route" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path class="btn__casing" d="M2 14C6 4 11 14 16 4"/><path class="btn__marker" d="M2 14C6 4 11 14 16 4"/></svg>Open the map</a>
+        </div>
       </div>
-      <p class="way__what">Works with no signal on the lift, with your blue dot on the 3D mountain. Record my day keeps the runs you skied on your phone, and a recorded day opens on your Mac or the website. The Mac version needs Apple silicon.</p>
-      <div class="way__get">
-        <!-- The TestFlight public link. -->
-        <a class="btn btn--plain" href="https://testflight.apple.com/join/MHu7Kes2">Get the Apple beta</a>
+      <div class="way">
+        <div class="way__name">
+          <h3>iPhone, iPad and Mac</h3>
+          <p class="status">Open beta, on TestFlight</p>
+        </div>
+        <p class="way__what">Works with no signal on the lift, with your blue dot on the 3D mountain. Record my day keeps the runs you skied on your phone, and a recorded day opens on your Mac or the website. The Mac version needs Apple silicon.</p>
+        <div class="way__get">
+          <!-- The TestFlight public link. -->
+          <a class="btn btn--plain" href="https://testflight.apple.com/join/MHu7Kes2">Get the Apple beta</a>
+        </div>
       </div>
-    </div>
-    <!-- Android is a Play internal test: only Google accounts on the
-         tester list can install it, so the button writes to us instead of
-         linking to the store. The id is kept for links to #android that
-         are already out in the world. What the two phone apps share (no
-         signal, the blue dot) is said in full in the row above. -->
-    <div id="android" class="way" tabindex="-1">
-      <div class="way__name">
-        <svg class="way__symbol" viewBox="-6 -6 36 36" width="44" height="44" aria-hidden="true"><rect class="key__paper" x="6" y="2" width="12" height="20" rx="3"/><path class="key__line" d="M10.5 18h3"/></svg>
-        <h3>Android</h3>
-        <p class="status status--ring">Invite only</p>
-      </div>
-      <div class="way__what">
-        <p>The same map with no signal, on an Android phone. Record my day works with the screen locked. Needs Android 10 or later.</p>
-        <p>To join, email us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.</p>
-      </div>
-      <div class="way__get">
-        <a class="btn btn--plain" href="mailto:support@getcornice.com?subject=Cornice%20Android%20beta&amp;body=Please%20add%20me%20to%20the%20Android%20beta.%0A%0AThe%20Google%20account%20my%20Play%20Store%20uses%3A%20">Ask for an Android invite</a>
-        <p class="caption">Or write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
+      <!-- Android is a Play internal test: only Google accounts on the
+           tester list can install it, so the button writes to us instead
+           of linking to the store. The id is kept for links to #android
+           that are already out in the world. What the two phone apps
+           share (no signal, the blue dot) is said in full in the row
+           above. -->
+      <div id="android" class="way" tabindex="-1">
+        <div class="way__name">
+          <h3>Android</h3>
+          <p class="status status--ring">Invite only</p>
+        </div>
+        <div class="way__what">
+          <p>The same map with no signal, on an Android phone. Record my day works with the screen locked. Needs Android 10 or later.</p>
+          <p>To join, email us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.</p>
+        </div>
+        <div class="way__get">
+          <a class="btn btn--plain" href="mailto:support@getcornice.com?subject=Cornice%20Android%20beta&amp;body=Please%20add%20me%20to%20the%20Android%20beta.%0A%0AThe%20Google%20account%20my%20Play%20Store%20uses%3A%20">Ask for an Android invite</a>
+          <p class="caption">Or write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Resorts: one white panel, what is on the map now beside what comes
-     next. Solid ink is open now; a ring is not there yet. -->
-<section id="resorts" class="band wrap">
-  <h2 class="band__name">Resorts</h2>
-  <p class="band__note">Two mountains so far.</p>
-  <div class="resorts">
-    <div class="resorts__group">
-      <h3>In Cornice now</h3>
-      <ul class="resorts__list">
-        <li>Mammoth</li>
-        <li>June Mountain</li>
-      </ul>
-      <!-- Under the list, so both lists start on the same line. -->
-      <p class="caption">On the web and in the phone apps.</p>
+<!-- Resorts. Only Mammoth and June are on the public site (publicResorts
+     in the app's resorts.json); move a mountain up from "Coming next"
+     when it is released there. Each card is a real capture of that
+     mountain's map as the app first opens it, and facts the app itself
+     gives: the lodges are the "lodges" of resorts.json, and each summit
+     height is the one on the app's summit sign in the capture (from its
+     lidar terrain, so it can differ by a few feet from the figure a
+     resort prints). -->
+<section id="resorts" class="part part--ink part--resorts">
+  <div class="wrap">
+    <div class="part__head">
+      <h2>Resorts</h2>
+      <p class="part__lede">Two mountains so far.</p>
     </div>
-    <!-- Only these two are on the public site (publicResorts in the app's
-         resorts.json). Move a mountain up when it is released there. -->
-    <div class="resorts__group">
+    <div class="resorts">
+      <article class="resort">
+        <div class="frame frame--desk"><img src="assets/img/app-desk-map.jpg" alt="Cornice in a desktop browser: the winter 3D map of Mammoth as it first opens, with run and lift labels, the four lodges and the summit sign at 11,057 ft" width="1280" height="800" loading="lazy"></div>
+        <div class="resort__say">
+          <h3>Mammoth</h3>
+          <p class="status">In Cornice now</p>
+          <ul class="resort__facts">
+            <li>Summit at 11,057 ft</li>
+            <li>Main Lodge, Canyon Lodge, Eagle Lodge and The Mill</li>
+            <li>360 photos and the Ski Patrol sign</li>
+            <li>On the web and in the phone apps</li>
+          </ul>
+        </div>
+      </article>
+      <article class="resort">
+        <div class="frame frame--desk"><img src="assets/img/app-desk-june.jpg" alt="Cornice in a desktop browser: the winter 3D map of June Mountain as it first opens, with its runs, its lift labels (J1, J2, J3, J4, J6 and J7), June Mountain Lodge, June Meadows Chalet and the summit sign at 10,137 ft" width="1280" height="800" loading="lazy"></div>
+        <div class="resort__say">
+          <h3>June Mountain</h3>
+          <p class="status">In Cornice now</p>
+          <ul class="resort__facts">
+            <li>Summit at 10,137 ft</li>
+            <li>June Mountain Lodge and June Meadows Chalet</li>
+            <li>On the web and in the phone apps</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+    <div class="next">
       <h3>Coming next</h3>
-      <ul class="resorts__list resorts__list--next">
+      <ul class="next__list">
         <li>Palisades Tahoe</li>
         <li>Telluride</li>
         <li>Snow Valley</li>
@@ -312,14 +398,39 @@
     </div>
   </div>
 </section>
+
+<!-- The closing action. The mountain again, this time before any light
+     is on it: only the lidar lines, and the route already marked. The
+     route is the hero's own (the one yellow path of runs.svg, copied
+     here so it can be drawn), from the top of Chair 22 to Eagle Lodge.
+     It draws once as the band comes into view, where the browser can do
+     that without a script. -->
+<section id="open" class="part part--deep closing">
+  <div class="wrap closing__in">
+    <h2>Know your first run before the lifts open</h2>
+    <p class="part__lede">A big screen is the place to plan the day the night before. The map opens in any browser.</p>
+    <div class="hero__actions">
+      <a class="btn" href="https://app.getcornice.com"><svg class="btn__route" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path class="btn__casing" d="M2 14C6 4 11 14 16 4"/><path class="btn__marker" d="M2 14C6 4 11 14 16 4"/></svg>Open the map</a>
+      <a href="#apps">Apple and Android betas</a>
+    </div>
+  </div>
+  <div class="range" role="img" aria-label="Mammoth and the Ritter Range drawn in lidar lines, with the route from the top of Chair 22 to Eagle Lodge marked in yellow">
+    <div class="range__box">
+      <img class="range__lines" src="assets/img/hero/lines.svg" alt="" width="1440" height="620" loading="lazy">
+      <svg class="range__route" viewBox="0 0 1440 620" aria-hidden="true"><path pathLength="1" d="M860.1 298 L858.4 297.7 L856.6 298.5 L854.8 298.6 L853.2 298.1 L851.4 299.1 L849.6 298.5 L847.9 300.2 L843.1 300.9 L841.5 302.1 L838.4 302.2 L836.7 303.3 L835.3 303 L832.2 303.5 L830.8 304.5 L827.7 304.2 L826.3 305.6 L824.9 305.7 L823.4 307.3 L820.4 307.3 L819 306.3 L817.5 306.3 L816 305.1 L814.5 305.6 L813.1 307.3 L811.6 307.3 L810.4 309.4 L809 309.4 L804.9 313.6 L803.7 313.6 L802.4 315.8 L801 315.8 L799.7 318.6 L798.2 318.6 L796.9 320.6 L795.4 320.6 L794.1 322.2 L791.4 322.2 L790.2 325.2 L789.2 325.2 L786.2 330.6 L784.2 330.6 L781.9 339.5 L781.8 344.8 L782.5 352.8 L785.2 364.2 L786.1 373.1 L786.5 373.1 L788.8 383.2 L788.8 394.5 L787.5 407.4 L787.9 407.4 L788.5 410.4 L789.1 410.5 L789.6 413.4 L790.2 413.5 L790.8 415.8 L791.8 415.9 L792.9 417.6 L793.9 417.7 L795.1 419.2 L796 419.3 L796.9 420.7 L798.1 420.8 L799.1 422.2 L800.2 422.2 L801 423.8 L804.3 423.6 L806.8 425.1 L809.9 424.7 L812.7 427.9 L813.7 428 L814.5 429.6 L815.5 429.7 L816.5 431.1 L817.4 431.2 L824.4 440.3 L825.1 440.4 L825.8 441.8 L827.5 443 L829.6 445.8 L830.3 445.8 L832 448.4 L832.7 448.5 L833.4 449.7 L835.4 451 L836.1 452.4 L839 453.7 L840.8 453.8 L844.3 455.4 L857.4 456 L863 457.7 L866.8 458.1 L868.6 459.2 L870.3 459.3 L875.6 461.3 L881.5 461.6 L885.9 463.2 L890 462.8 L892.2 464.5 L896.3 464.9 L904.4 466.6 L908.4 466.6 L910.3 467.5 L912.4 466.9 L914.3 468.3 L918.2 468.5 L924 470.4 L927.8 470.8 L929.9 472.1 L931.7 472.2 L933.6 473.8 L935.4 473.9 L937.3 475.1 L941 475 L942.9 477 L944.8 477.1 L950.4 480.1 L954.5 480.3 L956.3 482.1 L962.1 483.2 L964 485 L967.9 485.2 L973.5 488.4 L975.5 488.5 L977.5 490.5 L980.9 490.4 L982.5 491.7 L984.2 491.8 L985.8 493.4 L987.5 493.5 L989.2 495.1 L990.9 494.9 L992.5 496.1 L998.7 495.6 L1001.9 497.2 L1003.2 496.6 L1004.4 498.1 L1005.8 498.2 L1007.6 499.7 L1009.2 499.8 L1011.2 500.9 L1012.1 502 L1013.1 502.1 L1014 503.7 L1015 503.8 L1016.2 505.8 L1017.4 505.9 L1018.5 507.6 L1019.9 507.7 L1021.1 509.2 L1022.3 509.3 L1023.7 510.6 L1024.9 510.7 L1026.1 512.1 L1027.5 512.2 L1028.7 513.6 L1029.9 513.7 L1031.1 514.9 L1032.6 515 L1033.8 516.6 L1037.7 517.6 L1038.9 518.6 L1040.3 518.7 L1041.6 519.8 L1042.8 519.9 L1043.9 521.3 L1045.2 521.4 L1046.2 522.8 L1047.4 523 L1048.7 524.4 L1049.9 524.5 L1051 525.9 L1052.2 526 L1053.5 527.5 L1054.8 527.6 L1055.8 529 L1057.1 529.1 L1058.4 530.5 L1059.7 530.6 L1061.4 532 L1063.1 532.1 L1064.7 533.5 L1066.4 533.6 L1068.2 535 L1069.9 535.1 L1071.9 536.3 L1087.6 538.1 L1081 538.1"/><circle class="range__here" cx="860.1" cy="298" r="6.5"/></svg>
+    </div>
+  </div>
+</section>
 </main>
 
-<footer class="site-footer wrap">
-  <p>Cornice is an independent hobby project. It is not made, endorsed or supported by any ski resort or its owner. Lift and run status is unofficial.</p>
-  <nav aria-label="Footer">
-    <a href="privacy/">Privacy</a>
-    <a href="mailto:support@getcornice.com">support@getcornice.com</a>
-  </nav>
+<footer class="site-footer">
+  <div class="wrap site-footer__in">
+    <p>Cornice is an independent hobby project. It is not made, endorsed or supported by any ski resort or its owner. Lift and run status is unofficial.</p>
+    <nav aria-label="Footer">
+      <a href="privacy/">Privacy</a>
+      <a href="mailto:support@getcornice.com">support@getcornice.com</a>
+    </nav>
+  </div>
 </footer>
 <script type="module" src="assets/js/look.js"></script>
 </body>
