@@ -208,32 +208,19 @@ for lift in runs_data["lifts"]:
 # keeps the yellow visible on white snow (yellow alone is 1.4:1 on white).
 # Never red, which the app keeps for closed runs.
 #
-# The one motion on the page: a mask draws the route once, from the dot
-# down to the lodge, 0.4 s after the picture loads and over 1.2 s, and
-# then it holds still. Nothing loops. The finished route is the resting
-# state (the animation only runs "from" hidden), so reduced motion, or a
-# browser that does not animate an SVG shown as a picture, shows the
-# whole route at once.
+# The route does not move. It used to draw itself on once, 0.4 s after the
+# picture loaded, which left the page's one highlighter mark missing from
+# the first screen for over a second and broke the look's own rule of no
+# entrance animations (review, 2026-12-17). It is now simply there.
 way = next(w for w in json.load(open(os.path.join(HERE, "ways.json"))) if w["lift"] == "Chair 22")
 # The route may pass behind a shoulder of the mountain: the line is drawn
-# only where it shows (route_segs), while the reveal follows the whole
-# path (full), so the line slips behind the ridge and comes out again.
+# only where it shows.
 route_segs = draped(way["path"])
-full = [screen(meta["e0"] + me, meta["n0"] + mn, elev(meta["e0"] + me, meta["n0"] + mn))[:2] for me, mn in way["path"]]
-d_full = pathd([(x, y - 1) for x, y in full])
 d = " ".join(pathd(s) for s in route_segs)
 (x0, y0), (x1, y1) = route_segs[0][0], route_segs[-1][-1]
 le, ln = way["lodgeAt"]
 lx, ly, _ = screen(meta["e0"] + le, meta["n0"] + ln, elev(meta["e0"] + le, meta["n0"] + ln))
 BLUE = "#2b7de9"
-out.append("""<style>
-.route{mask:url(#reveal)}
-.draw{stroke-dasharray:1 1;stroke-dashoffset:0;animation:draw 1.2s cubic-bezier(.45,0,.55,1) .4s 1 backwards}
-@keyframes draw{from{stroke-dashoffset:1}}
-@media (prefers-reduced-motion:reduce){.draw{animation:none}}
-</style>""")
-out.append(f'<mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
-           f'<path class="draw" d="{d_full}" pathLength="1" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></mask>')
 out.append(f'<g class="route">'
            f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
            f'<path d="{d}" fill="none" stroke="{HIGHLIGHTER}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>')

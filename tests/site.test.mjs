@@ -191,8 +191,9 @@ test('the hero art runs no scripts and loads nothing, so the no-scripts promise 
 });
 
 // The hero has one button (Open the map) and one link down to #apps, where
-// each phone beta gets its sentence of explaining. So the TestFlight public
-// link appears once, in the iPhone row, and no placeholder is left behind.
+// each beta gets its sentence of explaining. So the TestFlight public link
+// appears once, in the iPhone, iPad and Mac row, and no placeholder is
+// left behind.
 test('the TestFlight link is filled in, and sits in the Where it runs rows', () => {
   const html = source(join(ROOT, 'index.html'));
   assert.doesNotMatch(html, /REPLACE_ME/);
@@ -282,7 +283,13 @@ test('trail legend: corners come from the radius hierarchy, and none is a pill',
   // purpose. No lengths written in place, so nothing drifts off the scale.
   const one = String.raw`(?:var\(--radius(?:-\w+)?\)|calc\(var\(--radius(?:-\w+)?\) - 1\.5px\)|0)`;
   const allowed = new RegExp(`^${one}(?: ${one})*$`);
-  const corners = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());
+  // The one exception is round (the spec's 50%), kept to the 10px status
+  // marks: a drawn dot before a word, never a shape with words on it.
+  const round = [...css.matchAll(/([^{}]+)\{([^{}]*border-radius: 50%[^{}]*)\}/g)];
+  assert.equal(round.length, 1, 'one rule draws the round marks');
+  assert.ok(round[0][1].split(',').every((sel) => /::before\s*$/.test(sel.trim())), 'round is for drawn marks only');
+  assert.match(round[0][2], /width: 10px; height: 10px; border-radius: 50%/);
+  const corners = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim()).filter((v) => v !== '50%');
   assert.ok(corners.length >= 10, 'the page is not square');
   for (const value of corners) assert.match(value, allowed, `border-radius ${value}`);
   // The scale itself: five steps that grow, and the largest is a panel's
@@ -295,8 +302,10 @@ test('trail legend: corners come from the radius hierarchy, and none is a pill',
   // A text button takes a button radius, a figure or panel the panel one.
   assert.match(css, /\.btn \{[^}]*border-radius: var\(--radius-btn\)/);
   assert.match(css, /\.btn--small \{[^}]*border-radius: var\(--radius\)/);
-  for (const panel of ['.scene__sheet', '.key']) {
-    assert.match(css, new RegExp(`\\${panel} \\{[^}]*border-radius: var\\(--radius-panel\\)`), `${panel} has the panel corner`);
+  // The hero's sheet, and the one panel rule the key, the ways in and the
+  // resort list share, so the lower half of the page is built like the top.
+  for (const panel of ['.scene__sheet', '.key, .ways, .resorts']) {
+    assert.match(css, new RegExp(`(?:^|\\})\\s*\\${panel} \\{[^}]*border-radius: var\\(--radius-panel\\)`), `${panel} has the panel corner`);
   }
 });
 
@@ -308,8 +317,11 @@ test('trail legend: depth is two soft ink shadows, and nothing has an ink keylin
   // Shadows are the two tokens, or the inset edge a white control keeps.
   // No filter or text shadow, and no shadow written in place.
   assert.doesNotMatch(css, /drop-shadow|text-shadow/);
-  const allowed = ['var(--shadow-float)', 'var(--shadow-btn)', 'none', 'inset 0 0 0 1.5px var(--control-edge)', 'inset 0 0 0 1.5px var(--control-border)'];
+  // One more is not depth at all: the white that fills the gap inside the
+  // focus ring of a sign board over the photo (see the focus test below).
+  const allowed = ['var(--shadow-float)', 'var(--shadow-btn)', 'none', 'inset 0 0 0 1.5px var(--control-edge)', 'inset 0 0 0 1.5px var(--control-border)', '0 0 0 3px var(--card)'];
   for (const m of css.matchAll(/box-shadow:\s*([^;]+);/g)) assert.ok(allowed.includes(m[1].trim()), `box-shadow ${m[1]}`);
+  assert.equal((css.match(/box-shadow: 0 0 0 3px var\(--card\)/g) ?? []).length, 1, 'the focus fill is used once');
   // The shadow color is the ink (27, 36, 48), never brown or pure black,
   // and it stays soft: no layer darker than a quarter ink.
   const ink = token(css, '--ink');
@@ -323,16 +335,22 @@ test('trail legend: depth is two soft ink shadows, and nothing has an ink keylin
     }
   }
   assert.equal((css.match(/--shadow[\w-]*:/g) ?? []).length, 2, 'two levels of depth, no more');
-  // The figure, the key and the note over the map float.
-  for (const panel of ['.scene__sheet', '.key']) {
-    assert.match(css, new RegExp(`\\${panel} \\{[^}]*box-shadow: var\\(--shadow-float\\)`), `${panel} floats`);
+  // The figure and the three panels float, and so do the trip and the
+  // notes where they stand on the map.
+  for (const panel of ['.scene__sheet', '.key, .ways, .resorts', '.scene__route', '.flag']) {
+    assert.match(css, new RegExp(`(?:^|[};])\\s*\\${panel} \\{[^}]*box-shadow: var\\(--shadow-float\\)`), `${panel} floats`);
   }
   // Where forced colors drop shadows and fills, a real border draws the edge.
-  assert.match(css, /@media \(forced-colors: active\) \{\s*\.btn, \.scene__sheet, \.scene__route, \.key, \.look__hint \{ border: 1px solid; \}/);
+  assert.match(css, /@media \(forced-colors: active\) \{\s*\.btn, \.scene__sheet, \.scene__route, \.flag, \.key, \.ways, \.resorts, \.look__hint \{ border: 1px solid; \}/);
 });
 
 test('trail legend: the main button stands off the page, and a press puts it down', () => {
   const css = styles();
+  // The app's primary button, to the approved mock-up: 50px tall, the
+  // 14px corner, a white 16px label on ink.
+  assert.match(css, /\.btn \{[^}]*min-height: 50px;[^}]*border-radius: var\(--radius-btn\); background: var\(--ink\);[^}]*color: var\(--card\); font-size: var\(--s16\); font-weight: 600/);
+  assert.ok(contrast(token(css, '--card'), token(css, '--ink')) >= 4.5, 'white on ink');
+  assert.ok(contrast(token(css, '--card'), token(css, '--ink-hover')) >= 4.5, 'and on a hovered one');
   assert.match(css, /\.btn \{[^}]*box-shadow: var\(--shadow-btn\)/);
   assert.match(css, /\.btn:active \{[^}]*box-shadow: none/, 'pressed: the shadow goes');
   // The quiet button has a drawn edge in place of the shadow, and keeps
@@ -349,15 +367,15 @@ test('trail legend: highlighter marks the route, and is otherwise only a small m
   const css = styles();
   // In the stylesheet: the token, and these uses. Adding one is a
   // decision, not a styling detail, so the list is exact: the route glyph
-  // on the main button, the stroke under a pointed-at menu link, the route
-  // swatch (in the map key and before the trip in the hero), and the bar
-  // beside a skier's note.
+  // on the main button, the stroke under a pointed-at menu link, the bar
+  // beside a skier's note, and the route swatch (in the map key and before
+  // the trip in the hero).
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*var\(--route\)[^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]);
   assert.deepEqual(rules.map((r) => r[0]), [
     '.btn__route',
     '.site-nav a:not(.btn):hover::after, .site-nav a:not(.btn):focus-visible::after',
-    '.key__marker',
     '.note::before',
+    '.key__marker',
   ]);
   // Never text, never a control edge: it is only ever the stroke of a
   // drawn line or the fill of a small bar.
@@ -395,7 +413,7 @@ test('trail legend: drawn symbols have round ends and joins', () => {
   for (const m of css.matchAll(/stroke-linecap:\s*([^;]+);/g)) assert.equal(m[1].trim(), 'round');
 });
 
-test('trail legend: the only motion that plays by itself is the route, drawn once', () => {
+test('trail legend: nothing plays by itself, and the route is there from the first frame', () => {
   // The stylesheet animates nothing, and its transitions (a button
   // answering a press) are off under reduced motion.
   const css = styles();
@@ -403,17 +421,24 @@ test('trail legend: the only motion that plays by itself is the route, drawn onc
   const calm = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
   assert.doesNotMatch(calm, /transition/, 'a transition outside the no-preference block');
   assert.match(css, /prefers-reduced-motion: reduce\) \{ html \{ scroll-behavior: auto/);
-  // The hero route: one run of the draw, no loop. The finished route is
-  // the resting state, so reduced motion (animation: none) and a browser
-  // that does not animate pictures both show the whole route.
+  // The hero route used to draw itself on (a mask animated inside
+  // runs.svg, 0.4 s late and 1.2 s long), so the page's one highlighter
+  // mark was missing from the first screen and from every picture taken
+  // of it at load; the look's rule is no entrance animations. The art
+  // now carries no style, no animation and no mask: the route is just
+  // drawn (review, 2026-12-17).
+  for (const name of ['runs.svg', 'lines.svg']) {
+    const svg = readFileSync(join(ROOT, 'assets', 'img', 'hero', name), 'utf8');
+    assert.doesNotMatch(svg, /<style|animation|@keyframes|<animate|<set\b/i, `${name} moves`);
+  }
   const svg = readFileSync(join(ROOT, 'assets', 'img', 'hero', 'runs.svg'), 'utf8');
-  const style = svg.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert.doesNotMatch(style, /infinite/);
-  assert.equal((style.match(/animation:/g) ?? []).length, 2, 'the draw, and its reduced-motion off switch');
-  assert.match(style, /\.draw\{[^}]*stroke-dashoffset:0;animation:draw [\d.]+s [^;}]* 1 backwards\}/);
-  assert.match(style, /@keyframes draw\{from\{stroke-dashoffset:1\}\}/);
-  assert.match(style, /@media \(prefers-reduced-motion:reduce\)\{\.draw\{animation:none\}\}/);
-  assert.equal((svg.match(/class="draw"/g) ?? []).length, 1);
+  assert.doesNotMatch(svg, /<mask|stroke-dashoffset|class="draw"/, 'nothing hides the route');
+  const route = svg.slice(svg.indexOf('<g class="route">'), svg.indexOf('</g>', svg.indexOf('<g class="route">')));
+  assert.equal((route.match(/<path /g) ?? []).length, 2, 'the casing and the highlighter');
+  assert.doesNotMatch(route, /opacity|visibility|display/);
+  // And the tool that makes the art no longer writes one.
+  const tool = readFileSync(join(ROOT, 'tools', 'hero', 'render.py'), 'utf8');
+  assert.doesNotMatch(tool, /@keyframes|animation:|<mask id="reveal"/);
 });
 
 test('copy: each action has one name wherever it is offered', () => {
@@ -423,12 +448,35 @@ test('copy: each action has one name wherever it is offered', () => {
   const map = named('https://app.getcornice.com');
   assert.ok(map.length >= 2);
   assert.deepEqual(new Set(map), new Set(['Open the map']));
-  assert.deepEqual(named('https://testflight.apple.com'), ['Get the iPhone beta']);
+  assert.deepEqual(named('https://testflight.apple.com'), ['Get the Apple beta']);
   assert.deepEqual(named('mailto:support@getcornice.com?subject='), ['Ask for an Android invite']);
   // One main button in the hero, and one link beside it.
   const hero = section(html, 'top');
   assert.equal((hero.match(/<a\b/g) ?? []).length, 2);
   assert.equal((hero.match(/class="btn"/g) ?? []).length, 1);
+});
+
+// The Apple beta is one TestFlight build for iPhone, iPad and Mac. The
+// page used to call it "the iPhone beta" on its button, "iPhone and Mac"
+// in one description and "iPhone, Mac" in another, so iPad and Mac owners
+// were not told it was for them (review, 2026-12-17).
+test('copy: the Apple beta is named one way, with all three devices', () => {
+  for (const page of pages) {
+    const html = readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    // Wherever the devices are listed, iPad follows iPhone and Mac follows.
+    for (const m of html.matchAll(/iPhone[^.<"]{0,30}/g)) {
+      assert.match(m[0], /^iPhone, iPad(,| and) Mac/, `${relative(ROOT, page)}: "${m[0]}"`);
+    }
+    assert.doesNotMatch(html, /iPhone beta|iOS beta/);
+  }
+  const html = source(join(ROOT, 'index.html'));
+  // The short name, on the hero's link and on the button it leads to.
+  assert.match(section(html, 'top'), /<a href="#apps">Apple and Android betas<\/a>/);
+  const apps = section(html, 'apps');
+  assert.match(apps, /<h3>iPhone, iPad and Mac<\/h3>\s*<p class="status">Open beta, on TestFlight<\/p>/);
+  assert.match(apps, />Get the Apple beta<\/a>/);
+  // What the two phone apps share is said once, in full, not twice in a row.
+  assert.equal((html.match(/with your blue dot on the 3D mountain/g) ?? []).length, 1);
 });
 
 test('the map key gives every entry a symbol, a name and a meaning', () => {
@@ -439,12 +487,36 @@ test('the map key gives every entry a symbol, a name and a meaning', () => {
     // The symbol is inside the dt, so the row stays a valid dt and dd pair.
     assert.match(row, /^\s*<dt><svg class="key__symbol"[^>]*aria-hidden="true"[^>]*>[\s\S]*<\/svg>[^<]+<\/dt>\s*<dd>[^<]+<\/dd>\s*<\/div>/, 'a drawn symbol, a name and what it means');
   }
-  // On a wide page the key runs down two columns, and the stylesheet names
-  // the row that starts the second one. It must be the first row of the
-  // second half, or one column runs long.
-  const starts = styles().match(/\.key__row:nth-child\((\d+)\) \{ break-before: column; border-top: 0; \}/);
-  assert.ok(starts, 'the stylesheet starts the second column');
-  assert.equal(Number(starts[1]), Math.ceil(rows.length / 2) + 1);
+});
+
+test('the map key symbols share one tile and one size', () => {
+  // The symbols were drawn at different sizes on a 40 x 24 box and had no
+  // common center (review, 2026-12-17). Each is now a 44px tile whose
+  // viewBox is 36 wide and 36 tall, 6 above the 24px grid it is drawn on.
+  const html = source(join(ROOT, 'index.html'));
+  const tiles = html.match(/<svg class="(?:key|way)__symbol"[^>]*>/g) ?? [];
+  assert.equal(tiles.length, 13, 'ten key entries and three ways in');
+  for (const tile of tiles) {
+    assert.match(tile, /viewBox="-[\d.]+ -6 36 36" width="44" height="44" aria-hidden="true"/, tile);
+  }
+  const css = styles();
+  assert.match(css, /\.key__symbol, \.way__symbol \{[^}]*width: 44px; height: 44px; border-radius: var\(--radius\); background: var\(--inset\)/);
+});
+
+test('the map key runs down two columns without CSS column breaks', () => {
+  // The key used "columns: 2" with "break-before: column" on its fifth
+  // row, which Firefox ignores, so there the split fell wherever the
+  // heights balanced. Now it is two lists side by side in a grid.
+  const key = section(source(join(ROOT, 'index.html')), 'key');
+  const cols = key.split(/<dl class="key__col" aria-label="[^"]+">/).slice(1);
+  assert.equal(cols.length, 2, 'two lists');
+  const counts = cols.map((c) => (c.match(/<div class="key__row">/g) ?? []).length);
+  assert.equal(counts[0], counts[1], 'the columns are the same length');
+  assert.equal((key.match(/<\/dl>/g) ?? []).length, 2);
+  const css = styles();
+  assert.doesNotMatch(css, /break-before|break-inside|column-rule|(?:^|[\s;{])columns:/);
+  assert.match(css, /@media \(min-width: 641px\) \{\s*\.key \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.key__col \+ \.key__col \{ border-top: 0; border-left: 1px solid var\(--rule\); \}/);
 });
 
 // The five screenshots show the app's old look, so the page leaves them
@@ -459,7 +531,145 @@ test('the old-look screenshots are kept but not shown, and their facts stay on t
   }
   const key = section(html, 'key');
   assert.match(key, /Suggest my next run picks laps from where you are\./);
-  assert.match(key, /<p class="note"><b>A note on Solitude<\/b> "Soft groomers on skier's left until about 11\./);
+  // The Solitude note was a screenshot's caption. It is now one of the
+  // notes on the hero map (see the notes test).
+  assert.match(section(html, 'top'), /<p class="note">Soft groomers on skier's left until about 11\./);
+  // Facts the old page gave in its feature blurbs, which went missing
+  // with them (review, 2026-12-17). Each is back in the key or the lists.
+  assert.match(key, /Lidar terrain in Winter, Summer or a painted Trail map, with every run and lift\./);
+  assert.match(key, /shows the ways down from any chair\./);
+  assert.match(key, /It knows what is open right now\./);
+  assert.match(key, /Anyone can post, and a note shows once it has been reviewed\./);
+  assert.match(section(html, 'apps'), /The Mac version needs Apple silicon\./);
+  assert.match(section(html, 'resorts'), /<li>Mammoth<\/li>\s*<li>June Mountain<\/li>[\s\S]*On the web and in the phone apps\./);
+});
+
+// Links to the old page's sections are out in the world (#versions was
+// its "Web or app" menu link). Each id lives on in the section that took
+// its place, so an old link still lands on the right part of the page.
+test('the old section anchors still land', () => {
+  const html = source(join(ROOT, 'index.html'));
+  for (const [old, now] of [['features', 'key'], ['who', 'key'], ['versions', 'apps'], ['android', 'apps']]) {
+    assert.equal((html.match(new RegExp(`id="${old}"`, 'g')) ?? []).length, 1, `one #${old}`);
+    assert.match(section(html, now), new RegExp(`id="${old}"`), `#${old} is in #${now}`);
+  }
+  // No id is used twice anywhere on a page.
+  for (const page of pages) {
+    const ids = [...source(page).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length, `${relative(ROOT, page)} repeats an id`);
+  }
+});
+
+// The headline promises notes from skiers, and the page used to show one,
+// at caption size in a margin (review, 2026-12-17). Three now sit on the
+// hero map. They are examples, and must stay honest ones.
+test('the hero map carries three example notes, each with its pin', () => {
+  const html = source(join(ROOT, 'index.html'));
+  const hero = section(html, 'top');
+  const notes = [...hero.matchAll(/<li class="flag flag--(\w+)">\s*<p class="flag__on">(?:<svg[\s\S]*?<\/svg>)([^<]+)<\/p>\s*<p class="note">([\s\S]*?)<\/p>\s*<\/li>/g)];
+  assert.deepEqual(notes.map((n) => n[1]), ['solitude', 'trees', 'hollow']);
+  assert.match(hero, /<ul class="scene__notes" aria-label="Example notes from skiers">/);
+  assert.match(hero, /<figcaption class="caption">[^<]*The three notes are examples of what skiers leave on the map\./);
+  for (const [, , on, words] of notes) {
+    assert.ok(on.trim().length > 0);
+    // Written as a skier writes: short, and nothing made up about who
+    // wrote it or how it was rated. No names, dates, stars or counts.
+    const text = words.replace(/<[^>]*>/g, '');
+    assert.ok(text.length >= 30 && text.length <= 110, `"${text}" is ${text.length} characters`);
+    assert.doesNotMatch(text, /\b(20\d\d|stars?|ratings?|reviews?|%|\d+ (skiers|people))\b/i);
+  }
+  // The pinned spot uses one of the app's own verdicts (spots.js RATINGS).
+  assert.match(notes[1][3], /^<b>Skis well\.<\/b> /);
+  // Every note has a pin on the map and stands on it: the pin's place (a
+  // percentage of the 1440 x 620 art) and the note's --px and --py (the
+  // art's pixels) are the same spot.
+  const css = styles();
+  for (const [, name] of notes) {
+    assert.equal((hero.match(new RegExp(`class="scene__pin scene__pin--${name}"`, 'g')) ?? []).length, 1, `a pin for ${name}`);
+    const pin = css.match(new RegExp(`\\.scene__pin--${name} \\{ left: ([\\d.]+)%; top: ([\\d.]+)%; \\}`));
+    const flag = css.match(new RegExp(`\\.flag--${name} \\{ --px: (\\d+); --py: (\\d+);`));
+    assert.ok(pin && flag, `${name} is placed`);
+    assert.ok(Math.abs(Number(pin[1]) - (Number(flag[1]) / 1440) * 100) < 0.01, `${name}: x`);
+    assert.ok(Math.abs(Number(pin[2]) - (Number(flag[2]) / 620) * 100) < 0.01, `${name}: y`);
+  }
+  // At reading size, in ink: the note takes the body size, not a caption's.
+  const note = css.match(/\.note \{([^}]*)\}/)[1];
+  assert.doesNotMatch(note, /font-size|color/);
+});
+
+test('the hero trip gives its three numbers as a facts block', () => {
+  const hero = section(source(join(ROOT, 'index.html')), 'top');
+  const facts = [...hero.matchAll(/<li><b>([^<]+)<\/b> <span>([^<]+)<\/span><\/li>/g)].map((m) => `${m[1]} ${m[2]}`);
+  assert.deepEqual(facts, ['12 min in all', '1.8 mi of skiing', '1,997 ft down']);
+  // The same minutes as the lodge's sign board on the map.
+  assert.match(hero, /Eagle Lodge, 12 min</);
+  const css = styles();
+  assert.match(css, /\.facts \{[^}]*border-radius: var\(--radius\); background: var\(--inset\)/);
+  assert.match(css, /\.facts b \{[^}]*font-size: var\(--s18\); font-weight: 800/);
+  assert.match(css, /\.facts span \{[^}]*font-size: var\(--s14\);[^}]*color: var\(--ink-soft\)/);
+});
+
+test('on a phone the map is in the first screen', () => {
+  // The header's three in-page links took a second row and the action row
+  // came before the map, so the map started below the fold (review,
+  // 2026-12-17). Up to 720px the links go, and the map follows the lede.
+  const css = styles();
+  assert.match(css, /@media \(max-width: 720px\) \{ \.site-nav a:not\(\.btn\) \{ display: none; \} \}/);
+  assert.doesNotMatch(css, /\.site-nav__open \{ display: none/, 'the header keeps the button');
+  const phone = css.match(/@media \(max-width: 720px\) \{\s*\.hero \{[\s\S]*?\n\}/)[0];
+  assert.match(phone, /\.hero__text, \.hero__say \{ display: contents; \}/);
+  assert.match(phone, /\.scene \{ order: 1;/);
+  assert.match(phone, /\.hero__actions \{ order: 2; \}/);
+  // The header's button is the map's, on both pages.
+  for (const page of pages) {
+    assert.match(source(page), /<nav class="site-nav" aria-label="Main">[\s\S]*?<a class="btn btn--small[^"]*" href="https:\/\/app\.getcornice\.com">Open the map<\/a>\s*<\/nav>/);
+  }
+});
+
+test('the lower panels use the key\'s construction and one status mark', () => {
+  const html = source(join(ROOT, 'index.html'));
+  const apps = section(html, 'apps');
+  const ways = apps.split(/<div(?: id="android")? class="way"(?: tabindex="-1")?>/).slice(1);
+  assert.equal(ways.length, 3);
+  for (const way of ways) {
+    assert.match(way, /^\s*<div class="way__name">\s*<svg class="way__symbol"[\s\S]*?<\/svg>\s*<h3>[^<]+<\/h3>\s*<p class="status(?: status--ring)?">[^<]+<\/p>/);
+  }
+  // Solid is open now; the ring is not open to everyone yet.
+  assert.deepEqual([...apps.matchAll(/<p class="(status(?: status--ring)?)">([^<]+)</g)].map((m) => `${m[1]}: ${m[2]}`),
+    ['status: Open to everyone', 'status: Open beta, on TestFlight', 'status status--ring: Invite only']);
+  const css = styles();
+  assert.match(css, /\.status::before, \.resorts__list li::before \{[^}]*background: var\(--ink\); \}/);
+  assert.match(css, /\.status--ring::before, \.resorts__list--next li::before \{ border: 2px solid var\(--control-border\); background: none; \}/);
+  // No dashed rules or boxes: they read as an unticked to-do list.
+  assert.doesNotMatch(css, /dashed/);
+  // Descriptions are one color, the pencil, in the key and in the rows.
+  assert.match(css, /\.key dd \{[^}]*color: var\(--ink-soft\)/);
+  assert.match(css, /\.way__what \{[^}]*color: var\(--ink-soft\)/);
+});
+
+test('the focus ring shows on the photo, and the brand icon keeps its shape', () => {
+  const css = styles();
+  // An ink ring alone is 2.4:1 on the darkest of the photo. White fills
+  // the gap inside it, so one of the two always shows.
+  assert.match(css, /\.look__sign:focus-visible \{ box-shadow: 0 0 0 3px var\(--card\); \}/);
+  assert.match(css, /:focus-visible \{ outline: 3px solid var\(--ink\); outline-offset: 3px; \}/);
+  assert.ok(contrast(token(css, '--card'), '#384870') >= 3, 'white against a dark photo');
+  // The icon's cream half melts into the page without an edge.
+  assert.match(css, /\.brand img \{[^}]*border: 1px solid var\(--control-edge\);/);
+});
+
+test('the privacy page shares the home page\'s left edge', () => {
+  // Its text was a 680px column centered in the window while the header
+  // and footer sat on the 1120px sheet, so nothing lined up.
+  const html = source(join(ROOT, 'privacy', 'index.html'));
+  assert.match(html, /<main id="main" class="prose wrap">/);
+  // Two links now come before the text (the name and the button), so the
+  // page has the home page's skip link.
+  assert.match(html, /<body>\s*<a class="skip" href="#main">Skip to the content<\/a>/);
+  const css = styles();
+  const prose = css.match(/\.prose \{([^}]*)\}/)[1];
+  assert.doesNotMatch(prose, /width|margin/, 'the sheet (.wrap) sets the edge, not .prose');
+  assert.match(css, /\.prose > \* \{ max-width: 680px; \}/);
 });
 
 // The 360 photos (section #look, assets/js/look.js).

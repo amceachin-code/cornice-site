@@ -40,6 +40,34 @@ def edge_fade(me, mn, meta):
     edge = np.minimum.reduce([me, meta["width"] - me, mn, meta["height"] - mn])
     return smooth(edge / FADE_M)
 
+FOOT_SIGMA = 22    # raster pixels; the foot of the painting fades over about twice this
+
+def foot_fade(alpha, sigma=FOOT_SIGMA):
+    """How much of the painting to keep at each pixel so its lower edge
+    fades into the snow under it: 0 on the lowest painted pixel of each
+    column, easing to 1 about two sigma further in.
+
+    The painting stops where nearer ground outside the app's map hides it,
+    and that ground is plain white (the lidar lines stop short of it). Cut
+    hard, the edge read as a missing picture (review, 2026-12-17); faded,
+    it reads as snow. Only the lower edge fades: ridges against the sky
+    keep their line.
+
+    alpha is the layer's alpha, 0..255, rows top to bottom. Returns floats
+    0..1 of the same shape. A column with nothing painted is left alone.
+    """
+    solid = np.asarray(alpha) > 128
+    h = solid.shape[0]
+    # The lowest painted row of each column, or h (below the picture, so
+    # nothing counts as under it) where the column is empty.
+    lowest = np.where(solid.any(axis=0), h - 1 - np.argmax(solid[::-1], axis=0), h)
+    under = np.arange(h)[:, None] > lowest[None, :]
+    # Blurring "under" gives one half on the edge and nothing two sigma
+    # inside, whatever way the edge runs, so the fade follows a slanted
+    # edge as well as a level one.
+    spread = np.asarray(Image.fromarray((under * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(sigma)), float) / 255
+    return smooth(1 - 2 * spread)
+
 def painted_layer(screen, dem, b, cell, meta, W, H, texture_path):
     """Returns an SVG <image> of the painted map area, cropped to what shows."""
     tex = np.asarray(Image.open(texture_path).convert("RGB"))
@@ -94,6 +122,8 @@ def painted_layer(screen, dem, b, cell, meta, W, H, texture_path):
             written[yy[ok], xx[ok]] = True
     soft = np.asarray(Image.fromarray(out[:, :, 3]).filter(ImageFilter.GaussianBlur(2.2)), float)
     out[:, :, 3] = np.where(written, np.clip(soft * 1.15, 0, 255), 0).astype(np.uint8)
+    # The foot of the painting fades into the snow in front of it.
+    out[:, :, 3] = (out[:, :, 3] * foot_fade(out[:, :, 3])).astype(np.uint8)
     ys, xs = np.nonzero(out[:, :, 3] > 3)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     crop = Image.fromarray(out[y0:y1, x0:x1], "RGBA")
@@ -102,3 +132,18 @@ def painted_layer(screen, dem, b, cell, meta, W, H, texture_path):
     print(f"painted layer {crop.size[0]}x{crop.size[1]} px, {len(buf.getvalue())//1024} KB")
     return (f'<image x="{x0/SCALE:.1f}" y="{y0/SCALE:.1f}" width="{(x1-x0)/SCALE:.1f}" height="{(y1-y0)/SCALE:.1f}" '
             f'preserveAspectRatio="none" href="data:image/webp;base64,{data}"/>')
+
+
+if __name__ == "__main__":
+    # python3 painted.py foot <in.webp> <out.webp>: apply foot_fade to a
+    # layer that was rendered before the fade existed. Run it once only: a
+    # second pass would move the edge further in. A fresh render.py run
+    # fades the foot itself and needs none of this.
+    import sys
+    if len(sys.argv) == 4 and sys.argv[1] == "foot":
+        layer = np.array(Image.open(sys.argv[2]).convert("RGBA"))
+        layer[:, :, 3] = (layer[:, :, 3] * foot_fade(layer[:, :, 3])).astype(np.uint8)
+        Image.fromarray(layer, "RGBA").save(sys.argv[3], "WEBP", quality=86, method=6)
+        print("faded the foot of", sys.argv[2], "into", sys.argv[3])
+    else:
+        sys.exit("usage: python3 painted.py foot <in.webp> <out.webp>")
