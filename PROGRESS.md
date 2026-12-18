@@ -156,3 +156,13 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Why.** The public app now offers only Mammoth and June (`publicResorts` in `mammoth-3d`). Move a mountain up here when it is released there.
 
 **Files.** `index.html`, `style.css`, `PROGRESS.md`.
+
+## 2026-12-17: "First chair", a dark home page (branch `claude/trail-legend`, not merged)
+
+**Why.** Feedback that the site and app "look vibe coded". The site was first rebuilt as a printed trail map in the app's new tokens, which the owner found "kinda 1990s". Four built options followed (mountain first, app first, first chair, a day on the mountain); the owner chose First chair.
+
+**What changed.** A dark page in ink with white Overpass type and highlighter yellow as the one accent; the hero scene with the route and example skier's notes; real captures of the redesigned app; the 360 viewer restyled; the privacy page in the same look with its text unchanged; old anchors kept. The hero run label reads "Haven't the Foggiest" (`tools/hero/trip.mjs` has a spelling table; the app's OpenStreetMap data has no apostrophe).
+
+**Checked.** `npm test`: 62 pass. Rendered headless at 360 to 1600 px with no sideways overflow. Not checked in Safari, Firefox or on a device.
+
+**Open.** The header mark versus the app's logo; Palisades Tahoe under "Coming next" is not in the app's resort list; summit heights are the app's figures (11,057 ft and 10,137 ft); the captures are 1280 px wide and show the app before its redesign is released, so retake them at release; new wording for the owner to read (closing heading "Plan tomorrow tonight", menu link "The whole day", captions). The three unchosen options are archived outside the repo. Not pushed, not deployed.

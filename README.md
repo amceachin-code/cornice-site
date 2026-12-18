@@ -36,11 +36,11 @@ It also checks that the stylesheet's fonts exist and come from this site. CI run
 
 | Path | What it is |
 |---|---|
-| `index.html` | The landing page: hero with the Mammoth scene and phone mock, "Whoever you're skiing with today", the 360 photos, five feature rows, web or iPhone, resorts, footer |
+| `index.html` | The home page, "First chair" (dark): the Mammoth scene with the route and skier's notes, your route, runs, Plan my day, the 360 photos, the whole day, where it runs, resorts, a closing band, footer |
 | `privacy/index.html` | Privacy page for this site (it collects nothing); links to the app's own privacy page |
-| `style.css` | All styles. Palette and type match the app: ink `#1e2733`, coral `#c2481f`, Bricolage Grotesque headings, Figtree body |
+| `style.css` | All styles. A dark page (ink `#1B2430` and deep `#121923`, white type), highlighter yellow `#FFD23F` as the one accent, Overpass throughout, the same radius and shadow scales as the app |
 | `assets/fonts/` | Self-hosted fonts (from `@fontsource`), with their SIL Open Font License files |
-| `assets/img/` | App icon sizes and app screenshots |
+| `assets/img/` | App icon sizes and app captures: `app-phone-*.jpg` and `app-desk-*.jpg` are real captures of the redesigned app (2026-12-17); the older screenshots show the earlier look and are not on the page |
 | `assets/js/look.js` | The drag-to-look view for the 360 photos: plain WebGL, no library |
 | `assets/img/look/` | Two pictures per 360 spot: `<spot>-360.jpg` (the whole photo) and `<spot>.jpg` (a still at the starting direction) |
 | `assets/img/hero/` | The hero art as three stacked images: `lines.svg` (lidar lines), `paint.webp` (painted Mammoth) and `runs.svg` (the route, drawn on a 9 s loop) |
@@ -49,6 +49,8 @@ It also checks that the stylesheet's fonts exist and come from this site. CI run
 | `tests/site.test.mjs` | The checks above |
 
 ## The look
+
+Since 2026-12-17 the page is the dark "First chair" design: the hour before the lifts open, with the painted mountain, the yellow route, skier's notes on white cards and real app captures as the only light. Notes sit on the map from 1280 px up and are listed under it below that. Motion is restrained and off under `prefers-reduced-motion`. The paragraphs below describe the hero scene's construction, which is unchanged; the phone mock and the 9 s loop they mention are gone (the route now draws once).
 
 The hero is the "B2" scene. Mammoth Mountain is painted in the app's Trail map look. Mount Ritter, Banner Peak and the Minarets sit behind it in lidar lines. The easiest route the app finds from the top of Chair 22 to Eagle Lodge (12 min, nothing harder than blue) draws itself on a 9 s loop, and is shown still under `prefers-reduced-motion`. A phone mock beside it shows the app's Directions panel for that trip. The design was worked out on a design canvas first: https://claude.ai/artifact/47NWvHcx1AxmMey4yx1JPN
 
