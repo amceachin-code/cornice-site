@@ -1,10 +1,10 @@
 # cornice-site
 
-**Android beta.** It is invite only (a Google Play internal test, up to 100 testers), so the page asks people to email support@getcornice.com with the Google account their Play Store uses. Add the address to the tester list in Play Console and send back the opt-in link.
+**Betas.** Both are by request. The buttons in "Where it runs" open a form that emails support@getcornice.com through a Google Apps Script (`tools/beta-form`, which says how to publish it and what to do with a request). Until the script's address is in the form's `action` in `index.html`, the buttons are plain mail links.
 
-The landing page for Cornice at https://getcornice.com. It introduces the app and sends people to its two versions: the web app at https://app.getcornice.com and the iPhone and iPad beta on TestFlight.
+The landing page for Cornice at https://getcornice.com. It introduces the app and sends people to its two versions: the web app at https://app.getcornice.com and, by request, the iPhone, iPad, Mac and Android betas.
 
-The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step, and it loads nothing from any other site. It has one script, `assets/js/look.js`, which turns the 360 photos; the page reads fine without it.
+The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step, and it loads nothing from any other site. It has two scripts, `assets/js/look.js` (turns the 360 photos) and `assets/js/beta-form.js` (the beta request form); the page reads fine without them.
 
 ## Run it locally
 
@@ -23,12 +23,14 @@ npm test
 Needs Node 20 or newer, no dependencies. `tests/site.test.mjs` checks every page for:
 
 - local links, images and stylesheets that exist, and same-page anchors with a target;
-- nothing loaded from another site (the privacy page promises this), no `<iframe>`, and no script except `assets/js/look.js` on the home page;
+- nothing loaded from another site (the privacy page promises this), no `<iframe>`, and no script except `look.js` and `beta-form.js` on the home page;
 - `look.js` contacts no other site and stores nothing, its turning math is right, and each sign's pictures exist;
 - the "not made, endorsed or supported by any ski resort" line;
 - alt text on every image;
 - the hero art (`assets/img/hero/`) has no scripts, no event handlers and no outside loads;
 - no em dashes, and no wording about lessons or instructors (the owner does not want the site to look tied to a resort or its staff).
+
+`tests/beta-form.test.mjs` checks the request form's checks and sending, and runs `tools/beta-form/Code.gs` with stand-ins for Google's mail service. How the pop-up behaves in a browser is checked by hand.
 
 It also checks that the stylesheet's fonts exist and come from this site. CI runs the same tests on every push (`.github/workflows/test.yml`).
 
@@ -37,11 +39,13 @@ It also checks that the stylesheet's fonts exist and come from this site. CI run
 | Path | What it is |
 |---|---|
 | `index.html` | The home page, "First chair" (dark): the Mammoth scene with the route and skier's notes, your route, runs, Plan my day, the 360 photos, the whole day, where it runs, resorts, a closing band, footer |
-| `privacy/index.html` | Privacy page for this site (it collects nothing); links to the app's own privacy page |
+| `privacy/index.html` | Privacy page for this site (it collects only what the beta form sends); links to the app's own privacy page |
 | `style.css` | All styles. A dark page (ink `#1B2430` and deep `#121923`, white type), highlighter yellow `#FFD23F` as the one accent, Overpass throughout, the same radius and shadow scales as the app |
 | `assets/fonts/` | Self-hosted fonts (from `@fontsource`), with their SIL Open Font License files |
 | `assets/img/` | App icon sizes and app captures: `app-phone-*.jpg` and `app-desk-*.jpg` are real captures of the redesigned app (2026-12-17); the older screenshots show the earlier look and are not on the page |
 | `assets/js/look.js` | The drag-to-look view for the 360 photos: plain WebGL, no library |
+| `assets/js/beta-form.js` | The beta request form: opens the pop-up, checks the fields and sends them to the mail script |
+| `tools/beta-form/` | The Google Apps Script that emails a request to support@getcornice.com, and how to publish it |
 | `assets/img/look/` | Two pictures per 360 spot: `<spot>-360.jpg` (the whole photo) and `<spot>.jpg` (a still at the starting direction) |
 | `assets/img/hero/` | The hero art as three stacked images: `lines.svg` (lidar lines), `paint.webp` (painted Mammoth) and `runs.svg` (the route, drawn on a 9 s loop) |
 | `tools/hero/` | The generator for those layers (see "Regenerate the hero art" below) |

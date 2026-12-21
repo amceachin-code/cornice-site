@@ -166,3 +166,15 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Checked.** `npm test`: 62 pass. Rendered headless at 360 to 1600 px with no sideways overflow. Not checked in Safari, Firefox or on a device.
 
 **Open.** The header mark versus the app's logo; Palisades Tahoe under "Coming next" is not in the app's resort list; summit heights are the app's figures (11,057 ft and 10,137 ft); the captures are 1280 px wide and show the app before its redesign is released, so retake them at release; new wording for the owner to read (closing heading "Plan tomorrow tonight", menu link "The whole day", captions). The three unchosen options are archived outside the repo. Not pushed, not deployed.
+
+## 2026-12-21: both betas by request, with a form (branch `beta-request-form`, not merged)
+
+**What changed.** The TestFlight public link is off the page. Both beta rows have a button that opens a form (name, email, which beta, what interests you). A Google Apps Script in the owner's Workspace emails it to support@getcornice.com with Reply-To set to the sender. The privacy page now says what the form collects.
+
+**Decisions (the owner's).** Mail goes through Google Workspace, not the Cornice server or a form service. A pop-up on the page.
+
+**Checked.** `npm test`: 73 pass. In the browser at desktop and phone width against a stand-in for the script: missing fields, bad email, failure, daily cap, success, Escape and reopening. Not sent to the real script, and no email has arrived yet. Not tried in Safari or on a phone.
+
+**Files.** `index.html`, `assets/js/beta-form.js` (new), `assets/js/look.js` (comment), `style.css`, `privacy/index.html`, `tools/beta-form/` (new), `tests/site.test.mjs`, `tests/beta-form.test.mjs` (new), `README.md`.
+
+**Next.** The owner publishes `tools/beta-form/Code.gs` and gives the `/exec` address; put it in the form's `action`; send one test request; then pull request and merge. The owner also turns off the public link in App Store Connect.

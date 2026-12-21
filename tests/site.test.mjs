@@ -193,17 +193,17 @@ for (const page of pages) {
     }
   });
 
-  test(`${name}: loads nothing from another site, and runs no script but look.js`, () => {
+  test(`${name}: loads nothing from another site, and runs no script but its own two`, () => {
     // The privacy page promises this. Links people click (a href) may leave
     // the site; things the browser fetches on its own may not.
     // rel="canonical" only names the page's address; the browser fetches nothing.
     const linkTags = (html.match(/<link\b[^>]*>/gi) ?? []).filter((t) => !/rel="canonical"/i.test(t));
     const linkHrefs = linkTags.map((t) => t.match(/\shref="([^"]*)"/i)?.[1]).filter(Boolean);
     const fetched = [...linkHrefs, ...attrValues(html, 'img', 'src')];
-    // One script is allowed, on the home page only: the 360 photos. Matching
-    // the whole tag also rules out inline scripts.
+    // Two scripts are allowed, on the home page only: the 360 photos and the
+    // beta request form. Matching the whole tag also rules out inline scripts.
     const scripts = html.match(/<script\b[\s\S]*?<\/script>/gi) ?? [];
-    const allowed = name === 'index.html' ? ['<script type="module" src="assets/js/look.js"></script>'] : [];
+    const allowed = name === 'index.html' ? ['look', 'beta-form'].map((js) => `<script type="module" src="assets/js/${js}.js"></script>`) : [];
     for (const url of fetched) assert.ok(!isExternal(url), `${url} is loaded from another site`);
     assert.deepEqual(scripts, allowed);
     assert.equal((html.match(/<script\b/gi) ?? []).length, allowed.length);
@@ -260,29 +260,29 @@ test('the hero art runs no scripts and loads nothing, so the no-scripts promise 
 });
 
 // The hero has one button (Open the map) and one link down to #apps, where
-// each beta gets its sentence of explaining. So the TestFlight public link
-// appears once, in the iPhone, iPad and Mac row, and no placeholder is
-// left behind.
-test('the TestFlight link is filled in, and sits in the Where it runs rows', () => {
-  const html = source(join(ROOT, 'index.html'));
-  assert.doesNotMatch(html, /REPLACE_ME/);
-  const links = [...html.matchAll(/href="(https:\/\/testflight\.apple\.com\/join\/[^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, ['https://testflight.apple.com/join/MHu7Kes2']);
-  assert.ok(section(html, 'apps').includes(links[0]), 'the link is in #apps');
+// each beta gets its sentence of explaining. Both betas are by request
+// (2026-12-21), so no page gives out the TestFlight link or links to a store.
+test('no page hands out a beta: both are asked for', () => {
+  for (const page of pages) {
+    assert.doesNotMatch(source(page), /testflight\.apple\.com|play\.google\.com|REPLACE_ME/, relative(ROOT, page));
+  }
 });
 
-// Android is invite only (a Play internal test), so the page asks people to
-// write in instead of linking to the store, where they would find nothing.
-test('the Android beta asks for an email, and the hero link reaches it', () => {
+// Without the script each button is an ordinary mail link, so there is
+// always a way to ask (beta-form.test.mjs covers the form itself).
+test('each beta button asks by email, and the hero link reaches them', () => {
   const html = source(join(ROOT, 'index.html'));
   // The hero's text link goes to #apps; the Android row is inside it and
   // keeps its own id, for links to #android that are already out there.
   assert.match(section(html, 'top'), /href="#apps"/);
   const apps = section(html, 'apps');
   assert.match(apps, /id="android"/);
-  assert.match(apps, /href="mailto:support@getcornice\.com\?subject=Cornice%20Android%20beta&amp;body=/);
-  assert.match(apps, /Or write to <a href="mailto:support@getcornice\.com">support@getcornice\.com<\/a>/, 'the address shows where mail links do nothing');
-  assert.doesNotMatch(html, /play\.google\.com/);
+  for (const [beta, label] of [['apple', 'Apple'], ['android', 'Android']]) {
+    assert.match(apps, new RegExp(`<a class="btn btn--plain" data-beta="${beta}" href="mailto:support@getcornice\\.com\\?subject=Cornice%20${label}%20beta&amp;body=`));
+  }
+  assert.equal((apps.match(/Or write to <a href="mailto:support@getcornice\.com">support@getcornice\.com<\/a>/g) ?? []).length, 2, 'the address shows where mail links do nothing');
+  // Cloudflare hides mail links behind its own script unless told not to.
+  assert.match(readFileSync(join(ROOT, 'index.html'), 'utf8'), /<!--email_off-->\s*<div class="ways">[\s\S]*?<!--\/email_off-->/);
 });
 
 // The First chair look (2026-12-17). The page before it was laid out as a
@@ -484,7 +484,7 @@ test('first chair: depth is a scale of five, and light comes off the captures', 
   const haloed = [...without(css, PRINT).matchAll(/([^{}]+)\{[^{}]*drop-shadow[^{}]*\}/g)].map((m) => m[1].trim());
   assert.deepEqual(haloed, ['.scene__paint']);
   // Where forced colors drop shadows and fills, a real border draws the edge.
-  assert.match(css, /@media \(forced-colors: active\) \{\s*\.btn, \.flag, \.scene__route, \.plan__sentence, \.frame, \.key, \.ways, \.look__view, \.look__sign, \.look__hint \{ border: 1px solid; \}/);
+  assert.match(css, /@media \(forced-colors: active\) \{\s*\.btn, \.flag, \.scene__route, \.plan__sentence, \.frame, \.key, \.ways, \.look__view, \.look__sign, \.look__hint, \.beta \{ border: 1px solid; \}/);
 });
 
 test('first chair: the main button is the brightest small thing, and a press puts it down', () => {
@@ -850,8 +850,7 @@ test('copy: each action has one name wherever it is offered', () => {
   const map = named('https://app.getcornice.com');
   assert.ok(map.length >= 2);
   assert.deepEqual(new Set(map), new Set(['Open the map']));
-  assert.deepEqual(named('https://testflight.apple.com'), ['Get the Apple beta']);
-  assert.deepEqual(named('mailto:support@getcornice.com?subject='), ['Ask for an Android invite']);
+  assert.deepEqual(named('mailto:support@getcornice.com?subject='), ['Ask for the Apple beta', 'Ask for the Android beta']);
   // One main button in the hero, and one link beside it.
   const hero = section(html, 'top');
   assert.equal((hero.match(/<a\b/g) ?? []).length, 2);
@@ -875,8 +874,8 @@ test('copy: the Apple beta is named one way, with all three devices', () => {
   // The short name, on the hero's link and on the button it leads to.
   assert.match(section(html, 'top'), /<a href="#apps">Apple and Android betas<\/a>/);
   const apps = section(html, 'apps');
-  assert.match(apps, /<h3>iPhone, iPad and Mac<\/h3>\s*<p class="status">Open beta, on TestFlight<\/p>/);
-  assert.match(apps, />Get the Apple beta<\/a>/);
+  assert.match(apps, /<h3>iPhone, iPad and Mac<\/h3>\s*<p class="status status--wait">By request, on TestFlight<\/p>/);
+  assert.match(apps, />Ask for the Apple beta<\/a>/);
   // What the two phone apps share is said once, in full, not twice in a row.
   assert.equal((html.match(/with your blue dot on the 3D mountain/g) ?? []).length, 1);
 });
@@ -970,7 +969,8 @@ test('the old-look screenshots are kept but not shown, and the old page\'s facts
       'Mammoth and June Mountain, on a laptop, a tablet or a phone.',
       'Works with no signal on the lift, with your blue dot on the 3D mountain. Record my day keeps the runs you skied on your phone, and a recorded day opens on your Mac or the website. The Mac version needs Apple silicon.',
       'The same map with no signal, on an Android phone. Record my day works with the screen locked. Needs Android 10 or later.',
-      'To join, email us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.',
+      'To join, send us your email address. We reply with an invite to install Cornice through TestFlight, Apple\'s app for betas.',
+      'To join, send us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.',
     ],
     resorts: ['Two mountains so far.'],
     open: ['A big screen is the place to plan the day the night before. The map opens in any browser.'],
@@ -1237,7 +1237,7 @@ test('where it runs: three ways in, each with a name, one status mark and what t
   // was a hollow ring, which read as an unticked radio button (review,
   // 2026-12-18), so no mark on the page is a ring.
   assert.deepEqual([...apps.matchAll(/<p class="(status(?: status--wait)?)">([^<]+)</g)].map((m) => `${m[1]}: ${m[2]}`),
-    ['status: Open to everyone', 'status: Open beta, on TestFlight', 'status status--wait: Invite only']);
+    ['status: Open to everyone', 'status status--wait: By request, on TestFlight', 'status status--wait: By request, on Google Play']);
   const css = styles();
   assert.match(rule(css, '.status::before'), /width: 10px; height: 10px; border-radius: 50%; background: var\(--white\);/);
   assert.equal(rule(css, '.status--wait::before').trim(), 'background: var(--edge);');
@@ -1275,7 +1275,7 @@ test('the focus ring shows on every ground, and over the photos', () => {
   assert.match(rule(css, '.brand img'), /width: 36px; height: 36px; border-radius: var\(--radius-sm\);/);
 });
 
-test('the privacy page wears the same look and says what it said', () => {
+test('the privacy page wears the same look and says what the site collects', () => {
   // Its text sits on the same sheet (.wrap) as the header and footer.
   const html = source(join(ROOT, 'privacy', 'index.html'));
   assert.match(html, /<main id="main" class="prose wrap">/);
@@ -1292,19 +1292,21 @@ test('the privacy page wears the same look and says what it said', () => {
   // Headings white, running text pencil: both pass AA on the ground (see
   // the contrast test), and neither is set in a color of its own.
   assert.match(css, /\.prose p:not\(\.caption\) \{ color: var\(--soft\); \}/);
-  // Every statement is as it was before the page changed its look.
+  // Every statement, so a change to what the site collects is made on purpose.
   const text = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   assert.equal(text, [
     'Privacy',
-    'This page covers getcornice.com, the page that introduces Cornice. Last changed 17 December 2026.',
-    'This website collects nothing',
-    'No accounts, no forms, no cookies, no analytics and no advertising. The page loads its fonts and pictures from this site only, and nothing from anyone else.',
+    'This page covers getcornice.com, the page that introduces Cornice. Last changed 21 December 2026.',
+    'What this website collects',
+    'Only what you type into the beta request form, and only when you press Send. No accounts, no cookies, no analytics and no advertising. The page loads its fonts and pictures from this site only, and nothing from anyone else.',
     'The host\'s logs',
     'Like any website, the company that serves it may keep short-lived technical logs of requests, such as the time and the address a request came from, to keep the site running and safe. We do not use them to follow anyone.',
     'The Cornice app',
     'The map itself, on the web, iPhone, iPad, Mac and Android, has its own privacy page, which says what it keeps and why: app.getcornice.com/privacy.',
-    'Asking to join the Android beta',
-    'If you email us for an invite, we use the Google account address you send only to add you to the Android testers in Google Play and to reply to you. Write to us to be taken off.',
+    'Asking to join a beta',
+    'The form asks for your name, your email address, which beta you want and what interests you about Cornice. When you press Send, it goes to a small program we run on Google Workspace, which emails it to our support mailbox. Google carries it for us and, like any host, may log the address it came from.',
+    'We use it only to answer you and to add you to the testers. That means giving your email address to Apple for TestFlight, or to Google for Google Play. If you email us instead of using the form, we use what you send in the same way.',
+    'Write to us to be taken off the testers, or to have your request deleted.',
     'Contact',
     'Write to support@getcornice.com.',
   ].join(' '));
@@ -1326,11 +1328,12 @@ test('the 360 viewer is wired in, and a still stands in without the script', () 
     assert.ok(js.includes(`'${hook}'`), `look.js no longer looks for ${hook}`);
   }
   // The script comes last, as a module, so the page is read before it runs.
-  assert.match(html, /<\/footer>\s*<script type="module" src="assets\/js\/look\.js"><\/script>\s*<\/body>/);
+  assert.match(html, /<\/footer>\s*<script type="module" src="assets\/js\/look\.js"><\/script>\s*<script type="module" src="assets\/js\/beta-form\.js"><\/script>\s*<\/body>/);
   // Without it: the signs and the hint stay hidden (they are the only
-  // hidden things on the page), the still fills the view, and the
-  // sentence about dragging has a way to the app beside it.
-  assert.equal((html.match(/\shidden[\s>]/g) ?? []).length, 2);
+  // hidden things outside the beta request form, which is closed anyway),
+  // the still fills the view, and the sentence about dragging has a way to
+  // the app beside it.
+  assert.equal((html.replace(/<dialog\b[\s\S]*?<\/dialog>/, '').match(/\shidden[\s>]/g) ?? []).length, 2);
   const css = styles();
   assert.match(css, /\[hidden\] \{ display: none !important; \}/);
   assert.match(rule(css, '.look__view img, .look__view canvas'), /position: absolute; inset: 0; width: 100%; height: 100%;/);

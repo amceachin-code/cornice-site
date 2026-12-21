@@ -1,8 +1,8 @@
 /*
  * The 360 photos on the landing page (section #look in index.html).
  *
- * This is the only script on getcornice.com, and tests/site.test.mjs keeps it
- * that way. It sends nothing, stores nothing, and loads only the pictures in
+ * One of the two scripts on getcornice.com (the other is beta-form.js), and
+ * tests/site.test.mjs keeps it to those two. It sends nothing, stores nothing, and loads only the pictures in
  * assets/img/look. Without it (or without WebGL) the section shows a still of
  * the same view, so nothing here is needed to read the page.
  *

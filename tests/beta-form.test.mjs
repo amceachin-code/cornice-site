@@ -1,0 +1,180 @@
+/**
+ * The beta request form: its markup, the page script's checks and sending
+ * (assets/js/beta-form.js), and the mail script (tools/beta-form/Code.gs),
+ * which runs here with stand-ins for Google's services.
+ *
+ * How the pop-up behaves in a browser (opening, focus, Escape) is not
+ * covered here; check it by hand with `npm run serve`.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { LIMITS, FAILED, checkRequest, sendRequest } from '../assets/js/beta-form.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+const html = read('index.html');
+
+const GOOD = { beta: 'android', name: 'Sam Skier', email: 'sam@example.com', interest: 'Crew map', extra: '' };
+
+test('the form in the page has what the script reaches for', () => {
+  assert.match(html, /<dialog id="beta-dialog" class="beta" aria-labelledby="beta-title">/);
+  assert.match(html, /<form id="beta-form" class="beta__form" action="[^"]*" method="post" novalidate>/);
+  for (const name of ['beta', 'name', 'email', 'interest', 'extra']) assert.match(html, new RegExp(`name="${name}"`), name);
+  for (const id of ['beta-name-error', 'beta-email-error', 'beta-interest-error', 'beta-email-hint', 'beta-failed', 'beta-done', 'beta-done-email']) {
+    assert.ok(html.includes(`id="${id}"`), `no #${id}`);
+  }
+  for (const name of Object.keys(LIMITS)) assert.match(html, new RegExp(`name="${name}"[^>]*maxlength="${LIMITS[name]}"`), name);
+});
+
+test('the form sends to Google Apps Script or nowhere, and nothing secret is in the page', () => {
+  const action = html.match(/<form id="beta-form"[^>]*\saction="([^"]*)"/)[1];
+  assert.match(action, /^(|https:\/\/script\.google\.com\/(a\/)?(macros\/)?[^"]*\/exec)$/);
+  assert.doesNotMatch(read('assets/js/beta-form.js'), /localStorage|sessionStorage|indexedDB|document\.cookie/);
+});
+
+test('a request is tidied, and what is wrong with it is said by field', () => {
+  const { request, errors } = checkRequest({ ...GOOD, name: '  Sam Skier ', email: ' sam@example.com ' });
+  assert.deepEqual(errors, {});
+  assert.deepEqual(request, GOOD);
+  assert.deepEqual(Object.keys(checkRequest({}).errors), ['name', 'email', 'interest']);
+  for (const email of ['sam', 'sam@example', 'sam @example.com', 'a@example.com, b@example.com', '<a@example.com>']) {
+    assert.ok(checkRequest({ ...GOOD, email }).errors.email, email);
+  }
+  for (const [field, limit] of Object.entries(LIMITS)) {
+    const long = field === 'email' ? `${'a'.repeat(limit)}@example.com` : 'a'.repeat(limit + 1);
+    assert.ok(checkRequest({ ...GOOD, [field]: long }).errors[field], field);
+  }
+  assert.equal(checkRequest({ ...GOOD, beta: 'windows' }).request.beta, 'apple');
+});
+
+/** A fetch that answers with `body`, and remembers what it was asked. */
+function fetchAnswering(body) {
+  const calls = [];
+  const send = async (url, options) => {
+    calls.push({ url, ...options });
+    return { json: async () => JSON.parse(body) };
+  };
+  return { send, calls };
+}
+
+test('sending posts plain-text JSON without cookies, and only "ok" counts as sent', async () => {
+  const ok = fetchAnswering('{"ok":true}');
+  assert.equal(await sendRequest('https://example.test/exec', GOOD, { fetch: ok.send }), 'sent');
+  const [call] = ok.calls;
+  assert.equal(call.method, 'POST');
+  // Anything but a simple content type would need a preflight, which Apps Script cannot answer.
+  assert.deepEqual(call.headers, { 'Content-Type': 'text/plain;charset=utf-8' });
+  assert.equal(call.credentials, 'omit');
+  assert.deepEqual(JSON.parse(call.body), GOOD);
+
+  const answers = { '{"ok":false,"code":"full"}': 'full', '{"ok":false,"code":"send"}': 'other', '<html>Sign in</html>': 'other' };
+  for (const [body, result] of Object.entries(answers)) {
+    assert.equal(await sendRequest('u', GOOD, { fetch: fetchAnswering(body).send }), result, body);
+    assert.ok(result === 'sent' || FAILED[result]);
+  }
+  const offline = async () => { throw new TypeError('Failed to fetch'); };
+  assert.equal(await sendRequest('u', GOOD, { fetch: offline }), 'other');
+  const never = (url, { signal }) => new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
+  assert.equal(await sendRequest('u', GOOD, { fetch: never, timeoutMs: 5 }), 'other');
+});
+
+/**
+ * Code.gs loaded with stand-ins for Google's mail, lock and storage.
+ * @param {{stored?: object, locked?: boolean, mailFails?: boolean}} [options]
+ */
+function mailScript({ stored = {}, locked = false, mailFails = false } = {}) {
+  const mail = [];
+  const properties = { ...stored };
+  let released = 0;
+  const context = vm.createContext({
+    console: { error() {} },
+    MailApp: {
+      sendEmail(message) {
+        if (mailFails) throw new Error('quota');
+        mail.push(message);
+      },
+    },
+    LockService: { getScriptLock: () => ({ tryLock: () => !locked, releaseLock: () => { released += 1; } }) },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (key) => properties[key] ?? null,
+        setProperties: (values) => Object.assign(properties, values),
+      }),
+    },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (text) => ({ setMimeType: () => text }) },
+  });
+  vm.runInContext(read('tools/beta-form/Code.gs'), context);
+  const post = (body) => JSON.parse(context.doPost({ postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } }));
+  return { context, post, mail, properties, released: () => released };
+}
+
+test('the mail script emails support, with Reply-To the person asking', () => {
+  const script = mailScript();
+  assert.deepEqual(script.post({ ...GOOD, to: 'someone@example.com' }), { ok: true });
+  assert.equal(script.mail.length, 1);
+  const [message] = script.mail;
+  assert.equal(message.to, 'support@getcornice.com', 'whatever the request says');
+  assert.equal(message.replyTo, 'sam@example.com');
+  assert.equal(message.subject, 'Beta request (Android): Sam Skier');
+  for (const part of ['Android (Google Play)', 'Name: Sam Skier', 'Email: sam@example.com', 'Crew map']) assert.ok(message.body.includes(part), part);
+  assert.equal(message.htmlBody, undefined);
+  assert.equal(script.properties.sent, '1');
+  assert.equal(script.released(), 1);
+});
+
+test('the page and the mail script agree on what a good request is', () => {
+  const script = mailScript();
+  for (const email of ['sam@example.com', 'sam', 'sam@example', 'a@example.com,b@example.com', `${'a'.repeat(250)}@example.com`]) {
+    const values = { ...GOOD, email };
+    assert.equal(script.post(values).ok, !checkRequest(values).errors.email, email);
+  }
+  for (const [field, limit] of Object.entries(LIMITS)) {
+    if (field !== 'email') assert.equal(script.post({ ...GOOD, [field]: 'a'.repeat(limit + 1) }).ok, false, field);
+  }
+});
+
+test('the mail script sends nothing for junk, a filled trap or a missing field', () => {
+  const script = mailScript();
+  for (const body of ['not json', 'null', { ...GOOD, beta: 'constructor' }, { ...GOOD, name: ' ' }, { ...GOOD, interest: undefined }, { ...GOOD, email: 5 }]) {
+    assert.deepEqual(script.post(body), { ok: false, code: 'bad' });
+  }
+  // A bot is told it worked.
+  assert.deepEqual(script.post({ ...GOOD, extra: 'http://spam.example' }), { ok: true });
+  assert.equal(script.mail.length, 0);
+});
+
+test('line breaks cannot add to the email\'s headers', () => {
+  const script = mailScript();
+  script.post({ ...GOOD, name: 'Sam\r\nBcc: other@example.com' });
+  assert.doesNotMatch(script.mail[0].subject, /[\r\n]/);
+  assert.equal(script.post({ ...GOOD, email: 'sam@example.com\nBcc: other@example.com' }).ok, false);
+});
+
+test('the daily cap stops the mail, and a new day starts again', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const full = mailScript({ stored: { day: today, sent: '50' } });
+  assert.deepEqual(full.post(GOOD), { ok: false, code: 'full' });
+  assert.equal(full.mail.length, 0);
+  assert.equal(full.released(), 1);
+  const yesterday = mailScript({ stored: { day: '2000-01-01', sent: '50' } });
+  assert.deepEqual(yesterday.post(GOOD), { ok: true });
+  assert.equal(yesterday.properties.sent, '1');
+});
+
+test('a busy or failing mail service says so, and a failure is not counted', () => {
+  assert.deepEqual(mailScript({ locked: true }).post(GOOD), { ok: false, code: 'busy' });
+  const failing = mailScript({ mailFails: true });
+  assert.deepEqual(failing.post(GOOD), { ok: false, code: 'send' });
+  assert.equal(failing.properties.sent, undefined);
+  assert.equal(failing.released(), 1);
+});
+
+test('opening the script in a browser answers and sends nothing', () => {
+  const script = mailScript();
+  assert.equal(JSON.parse(script.context.doGet()).ok, true);
+  assert.equal(script.mail.length, 0);
+});

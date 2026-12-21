@@ -32,8 +32,9 @@
  *   route and the notes are on it from the first frame), and the route on
  *   the closing range draws as it scrolls into view. Both are CSS only,
  *   both are off under prefers-reduced-motion, and the finished page is
- *   what shows without them. The one script (assets/js/look.js) turns the
- *   360 photos; without it a still shows.
+ *   what shows without them. A script (assets/js/look.js) turns the 360
+ *   photos; without it a still shows. The other (assets/js/beta-form.js)
+ *   opens the beta request form; without it the buttons are mail links.
  *
  * Fonts are self-hosted (assets/fonts, SIL Open Font License) because the
  * page promises to load nothing from any other site.
@@ -704,6 +705,38 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
   .way__get .caption { text-align: right; }
 }
 
+/* The beta request form, over the page: one lifted panel, as the rows it is
+   opened from, with fields sunk into it. A field's edge is the pencil, as a
+   quiet button's is. An error is white and heavy, not red: red is not one
+   of the page's colors, and the words say what to do. */
+.beta { width: min(100% - 32px, 520px); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--radius-panel); background: var(--lift); color: var(--white); box-shadow: var(--shadow-float); overflow-y: auto; overscroll-behavior: contain; color-scheme: dark; }
+.beta::backdrop { background: var(--glass); }
+/* The page behind does not scroll while the form is open. */
+html:has(.beta[open]) { overflow: hidden; }
+.beta__form { display: grid; gap: 16px; padding: 24px 20px; }
+.beta__head { display: grid; gap: 8px; }
+.beta__head h2 { font-size: 1.75rem; }
+.beta__head p { color: var(--soft); font-size: 1rem; overflow-wrap: anywhere; }
+.beta__head b { color: var(--white); font-weight: 600; }
+.beta__field { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; font-size: 1rem; }
+.beta__field > label, .beta__field legend { padding: 0; font-weight: 600; }
+/* 16px type or larger: under that, Safari on iPhone zooms in on a field. */
+.beta__field input:not([type="radio"]), .beta__field textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--edge); border-radius: var(--radius); background: var(--inset); color: var(--white); font: inherit; line-height: 1.4; }
+.beta__field textarea { resize: vertical; }
+.beta__field [aria-invalid="true"] { border-color: var(--white); }
+.beta__picks { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.beta__pick { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.beta__pick input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--white); }
+.beta__error { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+/* Out of sight rather than display: none, which some bots know to skip. */
+.beta__trap { position: absolute; left: -9999px; }
+.beta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.beta .btn { font-family: inherit; cursor: pointer; }
+.beta .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+@media (min-width: 720px) {
+  .beta__form { padding: 28px 32px; }
+}
+
 /* Resorts: each mountain as a real capture of its map, close up (.crop)
    in the same frame as the other desktop capture, over its name and
    facts; then the mountains still to come as a quiet row of names, with
@@ -802,7 +835,7 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
    are what draw the edge of a panel or a button here. A real border puts
    the edge back. */
 @media (forced-colors: active) {
-  .btn, .flag, .scene__route, .plan__sentence, .frame, .key, .ways, .look__view, .look__sign, .look__hint { border: 1px solid; }
+  .btn, .flag, .scene__route, .plan__sentence, .frame, .key, .ways, .look__view, .look__sign, .look__hint, .beta { border: 1px solid; }
 }
 
 /* On paper the page turns over: white ground, ink type, the art's ridge
