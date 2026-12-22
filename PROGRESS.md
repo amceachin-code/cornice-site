@@ -177,4 +177,6 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Files.** `index.html`, `assets/js/beta-form.js` (new), `assets/js/look.js` (comment), `style.css`, `privacy/index.html`, `tools/beta-form/` (new), `tests/site.test.mjs`, `tests/beta-form.test.mjs` (new), `README.md`.
 
-**Next.** The owner publishes `tools/beta-form/Code.gs` and gives the `/exec` address; put it in the form's `action`; send one test request; then pull request and merge. The owner also turns off the public link in App Store Connect.
+**Script published.** Its address is in the form's `action`. From a browser on localhost, an empty request got the script's refusal back, so visitors can reach it; no email was sent. The `/a/macros/getcornice.com/` form of the address asks for a sign-in, and it answered 403 until `doGet` had been run once in the editor.
+
+**Next.** Send one test request and see that it reaches support@; then pull request and merge. The owner also turns off the public link in App Store Connect.
