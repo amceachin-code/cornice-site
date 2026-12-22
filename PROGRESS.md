@@ -167,7 +167,7 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Open.** The header mark versus the app's logo; Palisades Tahoe under "Coming next" is not in the app's resort list; summit heights are the app's figures (11,057 ft and 10,137 ft); the captures are 1280 px wide and show the app before its redesign is released, so retake them at release; new wording for the owner to read (closing heading "Plan tomorrow tonight", menu link "The whole day", captions). The three unchosen options are archived outside the repo. Not pushed, not deployed.
 
-## 2026-12-21: both betas by request, with a form (branch `beta-request-form`, not merged)
+## 2026-12-21: both betas by request, with a form (PR 2, merged on the owner's word)
 
 **What changed.** The TestFlight public link is off the page. Both beta rows have a button that opens a form (name, email, which beta, what interests you). A Google Apps Script in the owner's Workspace emails it to support@getcornice.com with Reply-To set to the sender. The privacy page now says what the form collects.
 
@@ -181,6 +181,6 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Test.** One request sent to the live script on 2026-12-21 arrived at support@ (confirmed by the owner).
 
-**Next.** Merge the pull request on the owner's word (merging goes live), then check getcornice.com. The owner turns off the public TestFlight link in App Store Connect. The owner also turns off the public link in App Store Connect.
+**Next.** The owner turns off the public TestFlight link in App Store Connect, and tries the form on an iPhone. The owner also turns off the public link in App Store Connect.
 
 **Review pass (2026-12-21).** Nothing to remove. Fixed: a thank-you that arrived after the pop-up was closed was thrown away at the next opening (now kept until seen); the script's setup notes now cover running `doGet` once and which address to use, and a test refuses the sign-in-only address.
