@@ -179,4 +179,6 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Script published.** Its address is in the form's `action`. From a browser on localhost, an empty request got the script's refusal back, so visitors can reach it; no email was sent. The `/a/macros/getcornice.com/` form of the address asks for a sign-in, and it answered 403 until `doGet` had been run once in the editor.
 
-**Next.** Send one test request and see that it reaches support@; then pull request and merge. The owner also turns off the public link in App Store Connect.
+**Test.** One request sent to the live script on 2026-12-21 arrived at support@ (confirmed by the owner).
+
+**Next.** Merge the pull request on the owner's word (merging goes live), then check getcornice.com. The owner turns off the public TestFlight link in App Store Connect. The owner also turns off the public link in App Store Connect.
