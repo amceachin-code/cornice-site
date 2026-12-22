@@ -4,7 +4,8 @@
  * which runs here with stand-ins for Google's services.
  *
  * How the pop-up behaves in a browser (opening, focus, Escape) is not
- * covered here; check it by hand with `npm run serve`.
+ * covered here, apart from keeping the thank-you until it has been seen;
+ * check the rest by hand with `npm run serve`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +33,8 @@ test('the form in the page has what the script reaches for', () => {
 
 test('the form sends to Google Apps Script or nowhere, and nothing secret is in the page', () => {
   const action = html.match(/<form id="beta-form"[^>]*\saction="([^"]*)"/)[1];
-  assert.match(action, /^(|https:\/\/script\.google\.com\/(a\/)?(macros\/)?[^"]*\/exec)$/);
+  // Not the /a/macros/<domain>/ form of the address: it asks visitors to sign in.
+  assert.match(action, /^(|https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)$/);
   assert.doesNotMatch(read('assets/js/beta-form.js'), /localStorage|sessionStorage|indexedDB|document\.cookie/);
 });
 
@@ -177,4 +179,82 @@ test('opening the script in a browser answers and sends nothing', () => {
   const script = mailScript();
   assert.equal(JSON.parse(script.context.doGet()).ok, true);
   assert.equal(script.mail.length, 0);
+});
+
+/** An element with only what the pop-up script uses. */
+function element(extra = {}) {
+  const listeners = {};
+  const attributes = {};
+  return {
+    hidden: false,
+    textContent: '',
+    focus() {},
+    addEventListener: (type, listener) => { (listeners[type] ??= []).push(listener); },
+    fire: (type) => Promise.all((listeners[type] ?? []).map((listener) => listener({ preventDefault() {}, target: element() }))),
+    setAttribute: (name, value) => { attributes[name] = value; },
+    getAttribute: (name) => attributes[name] ?? null,
+    removeAttribute: (name) => { delete attributes[name]; },
+    ...extra,
+  };
+}
+
+/**
+ * The page script wired to stand-in elements, with a filled-in form and a
+ * send that waits for `answer()`.
+ */
+async function popUp() {
+  const parts = new Map();
+  const part = (selector) => parts.get(selector) ?? parts.set(selector, element()).get(selector);
+  const link = element({ dataset: { beta: 'apple' } });
+  const close = element();
+  const dialog = element({
+    open: false,
+    showModal() { this.open = true; },
+    close() { this.open = false; return this.fire('close'); },
+    querySelectorAll: () => [close],
+  });
+  const done = element({ hidden: true });
+  let resets = 0;
+  const form = element({
+    elements: { beta: { value: 'apple' }, name: element(), email: element(), interest: element() },
+    querySelector: part,
+    reset: () => { resets += 1; },
+  });
+  form.setAttribute('action', 'https://example.test/exec');
+  const page = { '#beta-dialog': dialog, '#beta-form': form, '#beta-done': done };
+
+  let answer;
+  const real = { fetch: globalThis.fetch, FormData: globalThis.FormData };
+  globalThis.document = { querySelector: (s) => page[s] ?? part(s), querySelectorAll: () => [link] };
+  globalThis.FormData = class { [Symbol.iterator]() { return Object.entries(GOOD)[Symbol.iterator](); } };
+  globalThis.fetch = () => new Promise((resolve) => { answer = () => resolve({ json: async () => ({ ok: true }) }); });
+  // A fresh copy of the script, which wires itself to the stand-ins as it loads.
+  await import(`../assets/js/beta-form.js?pop-up=${Math.random()}`);
+  const restore = () => { Object.assign(globalThis, real); delete globalThis.document; };
+  return { link, close, dialog, done, form, answer: () => answer(), resets: () => resets, restore };
+}
+
+test('a thank-you that arrives after the pop-up is closed is shown when it is opened again', async () => {
+  const page = await popUp();
+  try {
+    await page.link.fire('click');
+    const submitted = page.form.fire('submit');
+    await page.dialog.close();
+    page.answer();
+    await submitted;
+
+    await page.link.fire('click');
+    assert.equal(page.done.hidden, false, 'the thank-you has not been seen yet');
+    assert.equal(page.form.hidden, true);
+    assert.equal(page.resets(), 0);
+
+    // Once it has been seen and closed, the next opening is a fresh form.
+    await page.close.fire('click');
+    await page.link.fire('click');
+    assert.equal(page.done.hidden, true);
+    assert.equal(page.form.hidden, false);
+    assert.equal(page.resets(), 1);
+  } finally {
+    page.restore();
+  }
 });

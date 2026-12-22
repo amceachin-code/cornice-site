@@ -101,6 +101,9 @@ function start() {
   const submit = form.querySelector('button[type="submit"]');
   const submitLabel = submit.textContent;
   let sending = false;
+  // The thank-you has been on screen and closed. A send can finish after the
+  // pop-up is closed, so "sent" alone does not mean it was seen.
+  let thanked = false;
 
   /** Show or clear the message under a field. */
   function mark(name, message = '') {
@@ -117,17 +120,19 @@ function start() {
   }
 
   function open(beta) {
-    // A request already sent makes way for a new one. One half written, or
-    // still on its way, is left as it was.
-    if (!done.hidden) {
+    // A thank-you already seen makes way for a new request. A form half
+    // written, or still on its way, is left as it was.
+    if (thanked) {
       form.reset();
       done.hidden = true;
       form.hidden = false;
+      thanked = false;
     }
     if (!sending) form.elements.beta.value = beta;
     showHint();
     dialog.showModal();
-    if (!form.hidden) form.elements.name.focus();
+    if (form.hidden) done.focus();
+    else form.elements.name.focus();
   }
 
   for (const link of document.querySelectorAll('a[data-beta]')) {
@@ -147,6 +152,10 @@ function start() {
   for (const button of dialog.querySelectorAll('[data-beta-close]')) {
     button.addEventListener('click', () => dialog.close());
   }
+  // However it is closed (a button or Escape).
+  dialog.addEventListener('close', () => {
+    if (!done.hidden) thanked = true;
+  });
   form.addEventListener('change', showHint);
   // A message goes as soon as its field is being put right.
   form.addEventListener('input', (event) => {

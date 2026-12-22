@@ -10,7 +10,8 @@ Signed in to the Google Workspace account that should send the mail:
 2. Replace the contents of `Code.gs` with this folder's `Code.gs`, and save.
 3. **Deploy > New deployment**. Type: **Web app**. Execute as: **Me**. Who has access: **Anyone**.
 4. Approve the permission it asks for (sending email as you).
-5. Copy the web app address, which ends in `/exec`, and put it in the `action` of `#beta-form` in `index.html`.
+5. In the editor, choose `doGet` in the function menu and press **Run** once. Until this was done, the public address answered "403, You need access" although the settings were right.
+6. Copy the web app address and put it in the `action` of `#beta-form` in `index.html`. It must look like `https://script.google.com/macros/s/.../exec`. An address with `/a/macros/yourdomain/` in it asks visitors to sign in; replace that part with `/macros/`.
 
 Opening that address in a private window should show `{"ok":true,"service":"Cornice beta form"}`. A sign-in page instead means "Who has access" is not "Anyone". If that choice is missing, your Workspace admin settings block it.
 

@@ -30,7 +30,7 @@ Needs Node 20 or newer, no dependencies. `tests/site.test.mjs` checks every page
 - the hero art (`assets/img/hero/`) has no scripts, no event handlers and no outside loads;
 - no em dashes, and no wording about lessons or instructors (the owner does not want the site to look tied to a resort or its staff).
 
-`tests/beta-form.test.mjs` checks the request form's checks and sending, and runs `tools/beta-form/Code.gs` with stand-ins for Google's mail service. How the pop-up behaves in a browser is checked by hand.
+`tests/beta-form.test.mjs` checks the request form's checks and sending, and runs `tools/beta-form/Code.gs` with stand-ins for Google's mail service. It also checks that a thank-you is kept until it has been seen; the rest of how the pop-up behaves in a browser is checked by hand.
 
 It also checks that the stylesheet's fonts exist and come from this site. CI runs the same tests on every push (`.github/workflows/test.yml`).
 

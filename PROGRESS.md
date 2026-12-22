@@ -173,7 +173,7 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Decisions (the owner's).** Mail goes through Google Workspace, not the Cornice server or a form service. A pop-up on the page.
 
-**Checked.** `npm test`: 73 pass. In the browser at desktop and phone width against a stand-in for the script: missing fields, bad email, failure, daily cap, success, Escape and reopening. Not sent to the real script, and no email has arrived yet. Not tried in Safari or on a phone.
+**Checked.** `npm test`: 73 pass. In the browser at desktop and phone width against a stand-in for the script: missing fields, bad email, failure, daily cap, success, Escape and reopening. Not tried in Safari or on a phone.
 
 **Files.** `index.html`, `assets/js/beta-form.js` (new), `assets/js/look.js` (comment), `style.css`, `privacy/index.html`, `tools/beta-form/` (new), `tests/site.test.mjs`, `tests/beta-form.test.mjs` (new), `README.md`.
 
@@ -182,3 +182,5 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Test.** One request sent to the live script on 2026-12-21 arrived at support@ (confirmed by the owner).
 
 **Next.** Merge the pull request on the owner's word (merging goes live), then check getcornice.com. The owner turns off the public TestFlight link in App Store Connect. The owner also turns off the public link in App Store Connect.
+
+**Review pass (2026-12-21).** Nothing to remove. Fixed: a thank-you that arrived after the pop-up was closed was thrown away at the next opening (now kept until seen); the script's setup notes now cover running `doGet` once and which address to use, and a test refuses the sign-in-only address.
