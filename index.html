@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cornice: a 3D ski map for your whole day on the mountain</title>
-<meta name="description" content="A 3D ski map for every level, with your route drawn on it and notes from skiers who know the runs. Starting with Mammoth and June Mountain. In any browser, with an open beta for iPhone, iPad and Mac, and an invite-only Android beta.">
+<meta name="description" content="A 3D ski map for every level, with your route drawn on it and notes from skiers who know the runs. Starting with Mammoth and June Mountain. In any browser, with betas by request for iPhone, iPad, Mac and Android.">
 <link rel="canonical" href="https://getcornice.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cornice: a 3D ski map for your whole day on the mountain">
-<meta property="og:description" content="A 3D ski map with your route drawn on it and notes from the people who ski there. On the web, with betas for iPhone, iPad and Mac, and an invite-only Android beta.">
+<meta property="og:description" content="A 3D ski map with your route drawn on it and notes from the people who ski there. On the web, with betas by request for iPhone, iPad, Mac and Android.">
 <meta property="og:url" content="https://getcornice.com/">
 <meta property="og:image" content="https://getcornice.com/assets/img/icon-512.png">
 <!-- The page's ground (--deep in style.css), so the browser's own bars
@@ -223,7 +223,7 @@
 </section>
 
 <!-- Three of the app's 360 photos. The still shows first, and is all that
-     shows without scripts; assets/js/look.js (the site's only script) puts
+     shows without scripts; assets/js/look.js puts
      the drag-to-look view over it and reveals the sign boards that switch
      between the three. Pictures: see "The 360 photos" in README.md. Run
      facts are from the app's runs.json. -->
@@ -309,13 +309,21 @@
      ring, which read as an unticked radio button). The Apple beta covers
      iPhone, iPad and Mac, so it is always named by those three or as
      "the Apple beta". The empty span keeps the old page's #versions
-     links landing here. -->
+     links landing here.
+     Both betas are by request (2026-12-21; the TestFlight public link was
+     here before). Their buttons are mail links, so they work with no
+     script; assets/js/beta-form.js makes them open the form in
+     #beta-dialog instead. -->
 <section id="apps" class="part part--ink part--apps">
   <div class="wrap">
     <div class="part__head">
       <h2><span id="versions"></span>Where it runs</h2>
       <p class="part__lede">In any browser, or as an app while it is in beta.</p>
     </div>
+    <!-- Cloudflare rewrites mail links so that only its own script can read
+         them back. email_off keeps these as written, for a browser with no
+         script. -->
+    <!--email_off-->
     <div class="ways">
       <div class="way">
         <div class="way__name">
@@ -330,35 +338,39 @@
       <div class="way">
         <div class="way__name">
           <h3>iPhone, iPad and Mac</h3>
-          <p class="status">Open beta, on TestFlight</p>
+          <p class="status status--wait">By request, on TestFlight</p>
         </div>
-        <p class="way__what">Works with no signal on the lift, with your blue dot on the 3D mountain. Record my day keeps the runs you skied on your phone, and a recorded day opens on your Mac or the website. The Mac version needs Apple silicon.</p>
+        <div class="way__what">
+          <p>Works with no signal on the lift, with your blue dot on the 3D mountain. Record my day keeps the runs you skied on your phone, and a recorded day opens on your Mac or the website. The Mac version needs Apple silicon.</p>
+          <p>To join, send us your email address. We reply with an invite to install Cornice through TestFlight, Apple's app for betas.</p>
+        </div>
         <div class="way__get">
-          <!-- The TestFlight public link. -->
-          <a class="btn btn--plain" href="https://testflight.apple.com/join/MHu7Kes2">Get the Apple beta</a>
+          <a class="btn btn--plain" data-beta="apple" href="mailto:support@getcornice.com?subject=Cornice%20Apple%20beta&amp;body=Please%20add%20me%20to%20the%20Apple%20beta.%0A%0AMy%20name%3A%20%0AWhat%20interests%20me%20about%20Cornice%3A%20">Ask for the Apple beta</a>
+          <p class="caption">Or write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
         </div>
       </div>
       <!-- Android is a Play internal test: only Google accounts on the
-           tester list can install it, so the button writes to us instead
-           of linking to the store. The id is kept for links to #android
+           tester list can install it, so the button asks us instead of
+           linking to the store. The id is kept for links to #android
            that are already out in the world. What the two phone apps
            share (no signal, the blue dot) is said in full in the row
            above. -->
       <div id="android" class="way" tabindex="-1">
         <div class="way__name">
           <h3>Android</h3>
-          <p class="status status--wait">Invite only</p>
+          <p class="status status--wait">By request, on Google Play</p>
         </div>
         <div class="way__what">
           <p>The same map with no signal, on an Android phone. Record my day works with the screen locked. Needs Android 10 or later.</p>
-          <p>To join, email us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.</p>
+          <p>To join, send us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.</p>
         </div>
         <div class="way__get">
-          <a class="btn btn--plain" href="mailto:support@getcornice.com?subject=Cornice%20Android%20beta&amp;body=Please%20add%20me%20to%20the%20Android%20beta.%0A%0AThe%20Google%20account%20my%20Play%20Store%20uses%3A%20">Ask for an Android invite</a>
+          <a class="btn btn--plain" data-beta="android" href="mailto:support@getcornice.com?subject=Cornice%20Android%20beta&amp;body=Please%20add%20me%20to%20the%20Android%20beta.%0A%0AMy%20name%3A%20%0AThe%20Google%20account%20my%20Play%20Store%20uses%3A%20%0AWhat%20interests%20me%20about%20Cornice%3A%20">Ask for the Android beta</a>
           <p class="caption">Or write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
         </div>
       </div>
     </div>
+    <!--/email_off-->
   </div>
 </section>
 
@@ -451,6 +463,63 @@
 </section>
 </main>
 
+<!-- The beta request form. Closed, and so not shown, until
+     assets/js/beta-form.js opens it from a button in #apps. The form's
+     action is the web address of the mail script (tools/beta-form), which
+     emails support@getcornice.com. While the action is empty the buttons
+     stay plain mail links. #beta-extra is a trap for bots: people never
+     see it, and a request that fills it in is dropped. -->
+<dialog id="beta-dialog" class="beta" aria-labelledby="beta-title">
+  <form id="beta-form" class="beta__form" action="https://script.google.com/macros/s/AKfycbwZwXHopCpSGLjQGAIKS6hFjTGHgW5lnYRXVYLIBo22E9qsggt0FGAgiQ5KGSlGCfRNJA/exec" method="post" novalidate>
+    <div class="beta__head">
+      <h2 id="beta-title">Ask for the beta</h2>
+      <p>Tell us a little about you, and we'll email you how to join.</p>
+    </div>
+    <fieldset class="beta__field">
+      <legend>Which beta?</legend>
+      <div class="beta__picks">
+        <label class="beta__pick"><input type="radio" name="beta" value="apple" checked>iPhone, iPad and Mac</label>
+        <label class="beta__pick"><input type="radio" name="beta" value="android">Android</label>
+      </div>
+    </fieldset>
+    <div class="beta__field">
+      <label for="beta-name">Name</label>
+      <input id="beta-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="beta-name-error">
+      <p id="beta-name-error" class="beta__error" hidden></p>
+    </div>
+    <div class="beta__field">
+      <label for="beta-email">Email</label>
+      <input id="beta-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="beta-email-hint beta-email-error">
+      <p id="beta-email-hint" class="caption" hidden>Use the Google account your Play Store uses.</p>
+      <p id="beta-email-error" class="beta__error" hidden></p>
+    </div>
+    <div class="beta__field">
+      <label for="beta-interest">What interests you about Cornice?</label>
+      <textarea id="beta-interest" name="interest" rows="3" maxlength="1000" required aria-describedby="beta-interest-error"></textarea>
+      <p id="beta-interest-error" class="beta__error" hidden></p>
+    </div>
+    <div class="beta__trap" aria-hidden="true">
+      <label for="beta-extra">Leave this empty</label>
+      <input id="beta-extra" name="extra" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <p class="caption">We use this only to answer you and add you to the testers. <a href="privacy/#beta">Privacy</a></p>
+    <p id="beta-failed" class="beta__error" role="alert" hidden><span></span> Or write to <a href="mailto:support@getcornice.com">support@getcornice.com</a>.</p>
+    <div class="beta__actions">
+      <button class="btn" type="submit">Send request</button>
+      <button class="btn btn--plain" type="button" data-beta-close>Close</button>
+    </div>
+  </form>
+  <div id="beta-done" class="beta__form" tabindex="-1" hidden>
+    <div class="beta__head">
+      <h2>Thanks, we have your request</h2>
+      <p>We'll write to <b id="beta-done-email"></b>.</p>
+    </div>
+    <div class="beta__actions">
+      <button class="btn" type="button" data-beta-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
 <footer class="site-footer">
   <div class="wrap site-footer__in">
     <p>Cornice is an independent hobby project. It is not made, endorsed or supported by any ski resort or its owner. Lift and run status is unofficial.</p>
@@ -461,5 +530,6 @@
   </div>
 </footer>
 <script type="module" src="assets/js/look.js"></script>
+<script type="module" src="assets/js/beta-form.js"></script>
 </body>
 </html>
