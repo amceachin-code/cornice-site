@@ -503,6 +503,7 @@ a:not(.btn):focus-visible { border-radius: var(--radius-sm); }
 .crop { position: relative; overflow: hidden; aspect-ratio: 7 / 5; border-radius: calc(var(--radius-desk) - var(--bezel-desk)); }
 .crop--mammoth { --cx: 450px; --cy: 279px; }
 .crop--june { --cx: 488px; --cy: 307px; }
+.crop--brianhead { --cx: 428px; --cy: 320px; }
 .crop img { position: absolute; left: clamp(100% - 960px, 50% - var(--cx), 0px); top: clamp(100% - 600px, 50% - var(--cy), 0px); width: 960px; max-width: none; border-radius: 0; }
 /* On a phone the window is taller than wide, to take in the mountain
    from its summit sign down to its base. */
@@ -750,6 +751,11 @@ html:has(.beta[open]) { overflow: hidden; }
 @media (min-width: 860px) {
   .resorts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .resort { gap: 32px; }
+  /* An odd mountain out has the row to itself. Its capture keeps the size
+     of the ones above it, and its words stand beside the capture, level
+     with its foot, instead of under it. With a fourth mountain the row
+     fills and this rule no longer applies. */
+  .resort:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; align-items: end; }
 }
 .next { display: grid; gap: 12px 40px; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--rule); }
 .next h3 { font-size: 1.125rem; }

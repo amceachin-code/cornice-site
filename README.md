@@ -42,7 +42,7 @@ It also checks that the stylesheet's fonts exist and come from this site. CI run
 | `privacy/index.html` | Privacy page for this site (it collects only what the beta form sends); links to the app's own privacy page |
 | `style.css` | All styles. A dark page (ink `#1B2430` and deep `#121923`, white type), highlighter yellow `#FFD23F` as the one accent, Overpass throughout, the same radius and shadow scales as the app |
 | `assets/fonts/` | Self-hosted fonts (from `@fontsource`), with their SIL Open Font License files |
-| `assets/img/` | App icon sizes and app captures: `app-phone-*.jpg` and `app-desk-*.jpg` are real captures of the redesigned app (2026-12-17); the older screenshots show the earlier look and are not on the page |
+| `assets/img/` | App icon sizes and app captures: `app-phone-*.jpg` and `app-desk-*.jpg` are real captures of the redesigned app (2026-12-17; `app-desk-brianhead.jpg` is from 2026-12-24, at 1280 x 800 with the map as it first opens); the older screenshots show the earlier look and are not on the page |
 | `assets/js/look.js` | The drag-to-look view for the 360 photos: plain WebGL, no library |
 | `assets/js/beta-form.js` | The beta request form: opens the pop-up, checks the fields and sends them to the mail script |
 | `tools/beta-form/` | The Google Apps Script that emails a request to support@getcornice.com, and how to publish it |

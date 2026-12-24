@@ -184,3 +184,19 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Next.** The owner turns off the public TestFlight link in App Store Connect, and tries the form on an iPhone. The owner also turns off the public link in App Store Connect.
 
 **Review pass (2026-12-21).** Nothing to remove. Fixed: a thank-you that arrived after the pop-up was closed was thrown away at the next opening (now kept until seen); the script's setup notes now cover running `doGet` once and which address to use, and a test refuses the sign-in-only address.
+
+## 2026-12-24: Brian Head as a third mountain (local branch `brian-head`, not pushed)
+
+**Why.** Brian Head is being made public in the app today (`publicResorts` and `appResorts` in the app's `resorts.json`). The page said two mountains and listed Brian Head under "Coming next".
+
+**What changed.** The first paragraph, the page description and the "Any browser" line list Mammoth, June Mountain and Brian Head. The Resorts lede says "Three mountains so far." Brian Head has a card and is gone from "Coming next". Its card says what the app has there and what it does not: Summit at 10,989 ft (the app's summit sign), Navajo Lodge and Giant Steps Lodge, no live lift status (the resort does not allow its status page to be read for skiers, so the app links to it), and on the web now with the phone apps to follow in the next beta build. It names no photos, because none are on its map.
+
+**Layout.** From 860 px, Mammoth and June stand side by side as before. Brian Head takes the next row: its capture is the same size as theirs and its words stand beside it (`.resort:last-child:nth-child(odd)` in `style.css`). With a fourth mountain the row fills and the rule stops applying. Stacked on a phone.
+
+**The capture.** `assets/img/app-desk-brianhead.jpg` is a first take from a local run of the app's code, at 1280 x 800 with the map as it first opens. It is to be retaken from app.getcornice.com once Brian Head is public there, and the close-up spot (`.crop--brianhead`) measured again.
+
+**Checked.** `npm test`: 74 pass. In the browser at laptop, tablet and phone widths: three cards, the three capture windows the same size, no broken pictures, no overflow, no console errors. The 360 photos and the beta form are untouched.
+
+**Not done.** Nothing is pushed or published. Before publishing: Brian Head public in the app, the capture retaken, and each fact on the card confirmed in the live app. Mammoth's card still says "Summit at 11,057 ft" under a capture whose sign reads 11,057; the app now shows 11,053, so that card needs a new capture and figure in a change of its own. When the next phone build ships, Brian Head's last line becomes "On the web and in the phone apps".
+
+**Files.** `index.html`, `style.css`, `assets/img/app-desk-brianhead.jpg` (new), `tests/site.test.mjs`, `README.md`.

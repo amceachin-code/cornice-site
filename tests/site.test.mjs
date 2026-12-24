@@ -747,7 +747,7 @@ test('the captures of the app are present, framed and described', () => {
   // one (see the test after this).
   assert.deepEqual(shots.map((m) => m[3]), [
     'app-desk-directions.jpg', 'app-phone-directions.jpg', 'app-phone-map.jpg', 'app-phone-run.jpg', 'app-phone-plan.jpg',
-    'app-phone-directions.jpg', 'app-desk-map.jpg', 'app-desk-june.jpg',
+    'app-phone-directions.jpg', 'app-desk-map.jpg', 'app-desk-june.jpg', 'app-desk-brianhead.jpg',
   ]);
   // Every capture on the page is in a frame, and every capture in the
   // repo is on the page, so one that shows an offline line cannot sit
@@ -829,7 +829,7 @@ test('a desktop capture is never a thumbnail: the phone stands in, or the frame 
   // The window stops at the picture's edges (960 x 600 as drawn).
   assert.match(img, /left: clamp\(100% - 960px, 50% - var\(--cx\), 0px\); top: clamp\(100% - 600px, 50% - var\(--cy\), 0px\);/);
   const crops = [...html.matchAll(/<div class="crop crop--([\w-]+)"><img src="assets\/img\/(app-desk-[\w-]+\.jpg)"/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(crops, [['mammoth', 'app-desk-map.jpg'], ['june', 'app-desk-june.jpg']]);
+  assert.deepEqual(crops, [['mammoth', 'app-desk-map.jpg'], ['june', 'app-desk-june.jpg'], ['brianhead', 'app-desk-brianhead.jpg']]);
   for (const [name] of crops) {
     const spot = rule(css, `.crop--${name}`).match(/--cx: (\d+)px; --cy: (\d+)px;/);
     assert.ok(spot, `${name} has a spot to keep in the middle`);
@@ -945,7 +945,7 @@ test('the old-look screenshots are kept but not shown, and the old page\'s facts
   }
   const facts = {
     top: [
-      'Cornice is a 3D ski map for every level. It finds the easiest way down, the nearest lunch or restroom, and shows notes from skiers who know the runs. Starting with Mammoth and June Mountain.',
+      'Cornice is a 3D ski map for every level. It finds the easiest way down, the nearest lunch or restroom, and shows notes from skiers who know the runs. Starting with Mammoth, June Mountain and Brian Head.',
       '<p class="note">Soft groomers on skier\'s left until about 11.',
       'Terrain from USGS 3DEP lidar elevation; runs and lifts &copy; OpenStreetMap contributors.',
     ],
@@ -966,13 +966,13 @@ test('the old-look screenshots are kept but not shown, and the old page\'s facts
     ],
     apps: [
       'In any browser, or as an app while it is in beta.',
-      'Mammoth and June Mountain, on a laptop, a tablet or a phone.',
+      'Mammoth, June Mountain and Brian Head, on a laptop, a tablet or a phone.',
       'Works with no signal on the lift, with your blue dot on the 3D mountain. Record my day keeps the runs you skied on your phone, and a recorded day opens on your Mac or the website. The Mac version needs Apple silicon.',
       'The same map with no signal, on an Android phone. Record my day works with the screen locked. Needs Android 10 or later.',
       'To join, send us your email address. We reply with an invite to install Cornice through TestFlight, Apple\'s app for betas.',
       'To join, send us the Google account your Play Store uses. We add it to the testers and send you a link. Open it on your phone, tap Become a tester, then install Cornice from Google Play.',
     ],
-    resorts: ['Two mountains so far.'],
+    resorts: ['Three mountains so far.'],
     open: ['A big screen is the place to plan the day the night before. The map opens in any browser.'],
   };
   for (const [id, sentences] of Object.entries(facts)) {
@@ -987,14 +987,15 @@ test('the old-look screenshots are kept but not shown, and the old page\'s facts
   assert.match(html, /<footer[\s\S]*Cornice is an independent hobby project\. It is not made, endorsed or supported by any ski resort or its owner\. Lift and run status is unofficial\./);
 });
 
-// Only Mammoth and June are on the public site (publicResorts in the
-// app's resorts.json), so only they are "In Cornice now". What each card
+// Mammoth, June and Brian Head are on the public site (publicResorts in
+// the app's resorts.json; Brian Head joined on 2026-12-24), so only they
+// are "In Cornice now". What each card
 // says is what the app's own table and its capture give; see the comment
 // over the section in index.html.
-test('resorts: two mountains with a capture each, and the rest as coming next', () => {
+test('resorts: three mountains with a capture each, and the rest as coming next', () => {
   const resorts = section(source(join(ROOT, 'index.html')), 'resorts');
   const cards = resorts.split('<article class="resort">').slice(1).map((c) => c.slice(0, c.indexOf('</article>')));
-  assert.equal(cards.length, 2);
+  assert.equal(cards.length, 3);
   const read = (card) => ({
     shot: card.match(/<div class="frame frame--desk"><div class="crop crop--[\w-]+"><img src="assets\/img\/([\w-]+\.jpg)"/)?.[1],
     name: card.match(/<h3>([^<]+)<\/h3>\s*<p class="status">In Cornice now<\/p>/)?.[1],
@@ -1010,13 +1011,44 @@ test('resorts: two mountains with a capture each, and the rest as coming next', 
     name: 'June Mountain',
     facts: ['Summit at 10,137 ft', 'June Mountain Lodge and June Meadows Chalet', 'On the web and in the phone apps'],
   });
+  // Brian Head's card says what the app does not have there, as well as
+  // what it has: no live status (the resort does not allow its page to be
+  // read for skiers, so the app links to it), and no phone build yet.
+  assert.deepEqual(read(cards[2]), {
+    shot: 'app-desk-brianhead.jpg',
+    name: 'Brian Head',
+    facts: ['Summit at 10,989 ft', 'Navajo Lodge and Giant Steps Lodge', "No live lift status. Cornice links to the resort's report instead.", 'On the web now, in the phone apps with the next beta build'],
+  });
+  // It has no photos on its map, so the card names none.
+  assert.doesNotMatch(cards[2], /photo|360/i);
   // Each summit height is the one on the app's sign in that card's capture.
-  for (const [card, height] of [[cards[0], '11,057 ft'], [cards[1], '10,137 ft']]) {
+  for (const [card, height] of [[cards[0], '11,057 ft'], [cards[1], '10,137 ft'], [cards[2], '10,989 ft']]) {
     assert.match(card, new RegExp(`alt="[^"]*the summit sign at ${height}"`));
   }
   const next = [...resorts.match(/<ul class="next__list">[\s\S]*?<\/ul>/)[0].matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(next, ['Palisades Tahoe', 'Telluride', 'Snow Valley', 'Sun Valley', 'Big Sky', 'Big Bear', 'Brian Head']);
+  assert.deepEqual(next, ['Palisades Tahoe', 'Telluride', 'Snow Valley', 'Sun Valley', 'Big Sky', 'Big Bear']);
   assert.match(resorts, /<h3>Coming next<\/h3>/);
+  // A mountain with a card is not also one still to come.
+  for (const card of cards) assert.ok(!next.includes(read(card).name), `${read(card).name} is on a card and under Coming next`);
+  // The sentences that list the mountains name the ones with cards, in
+  // the cards' order.
+  const names = cards.map((card) => read(card).name);
+  const listed = `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  const page = source(join(ROOT, 'index.html'));
+  assert.ok(page.includes(`Starting with ${listed}.</p>`), 'the first paragraph lists the mountains with cards');
+  assert.ok(page.includes(`<p class="way__what">${listed}, on a laptop, a tablet or a phone.</p>`), 'the Any browser line lists them too');
+  assert.match(page, new RegExp(`<meta name="description" content="[^"]*Starting with ${listed}\\. `));
+  assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ''), /Mammoth and June/);
+  // Three cards in two columns: the odd one out has the row to itself,
+  // with its capture the size of the ones above (the same column gap as
+  // .resorts) and its words beside it.
+  const css = styles();
+  assert.match(rule(css, '.resorts'), /gap: 48px 40px;/);
+  // The rule must sit inside the 860px block: on a phone it would stand a
+  // capture and its words side by side. Every line of a block is indented
+  // and the block's own closing brace is not, so matching only indented
+  // lines from the block's opening keeps the search inside it.
+  assert.match(css, /@media \(min-width: 860px\) \{\n(?: {2}.*\n)*? {2}\.resort:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 32px 40px; align-items: end; \}\n/);
   // The mountains to come are a plain row of names. Each had a hollow ring
   // before it, and seven of those in a row read as radio buttons nobody
   // had picked (review, 2026-12-18).

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cornice: a 3D ski map for your whole day on the mountain</title>
-<meta name="description" content="A 3D ski map for every level, with your route drawn on it and notes from skiers who know the runs. Starting with Mammoth and June Mountain. In any browser, with betas by request for iPhone, iPad, Mac and Android.">
+<meta name="description" content="A 3D ski map for every level, with your route drawn on it and notes from skiers who know the runs. Starting with Mammoth, June Mountain and Brian Head. In any browser, with betas by request for iPhone, iPad, Mac and Android.">
 <link rel="canonical" href="https://getcornice.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cornice: a 3D ski map for your whole day on the mountain">
@@ -46,7 +46,7 @@
   <div class="wrap hero__text">
     <h1>Get more out of your day on the mountain</h1>
     <div class="hero__say">
-      <p class="lede">Cornice is a 3D ski map for every level. It finds the easiest way down, the nearest lunch or restroom, and shows notes from skiers who know the runs. Starting with Mammoth and June Mountain.</p>
+      <p class="lede">Cornice is a 3D ski map for every level. It finds the easiest way down, the nearest lunch or restroom, and shows notes from skiers who know the runs. Starting with Mammoth, June Mountain and Brian Head.</p>
       <!-- One action, and one way to the others: the phone betas each need
            a sentence of explaining (TestFlight, an invite), which #apps
            gives. The glyph on the button is the route's own stroke on its
@@ -330,7 +330,7 @@
           <h3>Any browser</h3>
           <p class="status">Open to everyone</p>
         </div>
-        <p class="way__what">Mammoth and June Mountain, on a laptop, a tablet or a phone.</p>
+        <p class="way__what">Mammoth, June Mountain and Brian Head, on a laptop, a tablet or a phone.</p>
         <div class="way__get">
           <a class="btn" href="https://app.getcornice.com"><svg class="btn__route" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path class="btn__casing" d="M2 14C6 4 11 14 16 4"/><path class="btn__marker" d="M2 14C6 4 11 14 16 4"/></svg>Open the map</a>
         </div>
@@ -374,9 +374,10 @@
   </div>
 </section>
 
-<!-- Resorts. Only Mammoth and June are on the public site (publicResorts
-     in the app's resorts.json); move a mountain up from "Coming next"
-     when it is released there. The list is resorts.json's order, with
+<!-- Resorts. Mammoth, June and Brian Head are on the public site
+     (publicResorts in the app's resorts.json; Brian Head joined on
+     2026-12-24); move a mountain up from "Coming next" when it is
+     released there. The list is resorts.json's order, with
      one name more: Palisades Tahoe is carried over from the old page and
      has no entry in resorts.json yet, so the owner should say whether it
      is still planned (asked 2026-12-18). Each card is a real capture of that
@@ -386,12 +387,19 @@
      names only what every window shows. The facts are the app's own: the lodges are the "lodges" of resorts.json, and each summit
      height is the one on the app's summit sign in the capture (from its
      lidar terrain, so it can differ by a few feet from the figure a
-     resort prints). -->
+     resort prints). Brian Head's card also says what the app does not
+     have there: the resort does not allow its status page to be read
+     for skiers, so the app links to it instead of showing what is
+     open; and phones get the mountain with the build after 42, so its
+     last line does not yet say "in the phone apps". It has no photos
+     on its map, so the card names none. An odd mountain out has the
+     row to itself, its words beside its capture (style.css,
+     .resort:last-child:nth-child(odd)). -->
 <section id="resorts" class="part part--ink part--resorts">
   <div class="wrap">
     <div class="part__head">
       <h2>Resorts</h2>
-      <p class="part__lede">Two mountains so far.</p>
+      <p class="part__lede">Three mountains so far.</p>
     </div>
     <div class="resorts">
       <article class="resort">
@@ -419,6 +427,19 @@
           </ul>
         </div>
       </article>
+      <article class="resort">
+        <div class="frame frame--desk"><div class="crop crop--brianhead"><img src="assets/img/app-desk-brianhead.jpg" alt="Cornice in a desktop browser: the winter 3D map of Brian Head, close up, with its run and lift labels, Giant Steps Lodge and the summit sign at 10,989 ft" width="1280" height="800" loading="lazy"></div></div>
+        <div class="resort__say">
+          <h3>Brian Head</h3>
+          <p class="status">In Cornice now</p>
+          <ul class="resort__facts">
+            <li>Summit at 10,989 ft</li>
+            <li>Navajo Lodge and Giant Steps Lodge</li>
+            <li>No live lift status. Cornice links to the resort's report instead.</li>
+            <li>On the web now, in the phone apps with the next beta build</li>
+          </ul>
+        </div>
+      </article>
     </div>
     <div class="next">
       <h3>Coming next</h3>
@@ -429,7 +450,6 @@
         <li>Sun Valley</li>
         <li>Big Sky</li>
         <li>Big Bear</li>
-        <li>Brian Head</li>
       </ul>
     </div>
   </div>
