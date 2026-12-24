@@ -106,6 +106,15 @@ export function swingAt(t) {
   return SWING.degrees * Math.sin(Math.PI * eased);
 }
 
+/**
+ * The sign board for a spot (its data-spot), or undefined when no board has
+ * that name. A round photo on the map names its spot the same way
+ * (data-look), and this is how its link finds the board to press for it.
+ */
+export function boardFor(signs, spot) {
+  return signs.find((sign) => sign.dataset.spot === spot);
+}
+
 const VERTEX = `
 attribute vec2 corner;
 varying vec2 at;
@@ -249,6 +258,7 @@ function start(section) {
     live = false;
     canvas.hidden = true;
     for (const name of ['tabindex', 'role', 'aria-label']) view.removeAttribute(name);
+    still.removeAttribute('aria-hidden');
     still.src = `assets/img/look/${sign.dataset.spot}.jpg`;
     still.alt = sign.dataset.alt;
     say('');
@@ -272,6 +282,10 @@ function start(section) {
     look = { yaw: Number(sign.dataset.yaw), pitch: Number(sign.dataset.pitch) };
     live = true;
     canvas.hidden = false;
+    // The still stays under the canvas with the description of the photo
+    // the page opened on. The view's own label describes the photo that is
+    // showing, so the still is kept from being read out beside it.
+    still.setAttribute('aria-hidden', 'true');
     view.tabIndex = 0;
     // "application" so screen readers pass the arrow keys through, as in the app.
     view.setAttribute('role', 'application');
@@ -358,11 +372,21 @@ function start(section) {
     draw();
   });
 
-  for (const sign of signs) {
-    sign.addEventListener('click', () => {
-      caption.textContent = sign.dataset.caption;
-      choose(sign);
-    });
+  /** Show a spot's photo and say which it is under the view. */
+  const pick = (sign) => {
+    caption.textContent = sign.dataset.caption;
+    choose(sign);
+  };
+  for (const sign of signs) sign.addEventListener('click', () => pick(sign));
+  // A round photo on the map of the mountain (a[data-look], in the part of
+  // the page above this one) opens its own spot, as pressing that spot's
+  // board would. The link's own address still brings this section into
+  // view; here only the photo is chosen. This sits before the check for
+  // WebGL below, so without it the link still changes the still. A link
+  // naming a spot with no board stays a plain link to the section.
+  for (const link of document.querySelectorAll('a[data-look]')) {
+    const sign = boardFor(signs, link.dataset.look);
+    if (sign) link.addEventListener('click', () => pick(sign));
   }
   section.querySelector('.look__signs').hidden = false;
   if (!painter) return;

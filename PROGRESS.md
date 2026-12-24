@@ -200,3 +200,31 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Not done.** Nothing is pushed or published. Before publishing: Brian Head public in the app, the capture retaken, and each fact on the card confirmed in the live app. Mammoth's card still says "Summit at 11,057 ft" under a capture whose sign reads 11,057; the app now shows 11,053, so that card needs a new capture and figure in a change of its own. When the next phone build ships, Brian Head's last line becomes "On the web and in the phone apps".
 
 **Files.** `index.html`, `style.css`, `assets/img/app-desk-brianhead.jpg` (new), `tests/site.test.mjs`, `README.md`.
+
+## 2026-12-24: "Snowline", the light redesign (local branch `redesign`, not pushed)
+
+**Why.** The owner asked for a thorough redesign based on the current app, without the look of a generated page. Three options were built in the app repository (`design/site-redesign`); the owner picked "B with A's map", then the headline "Ways down from any chair" (no mountain named in a headline), the header photo "Looking up", and the posted 11,053 ft for Mammoth's summit. A demo of the page was approved, and then a plan to build it for real.
+
+**What changed.** `index.html` and `style.css` are rewritten by hand to match the demo, in this site's own form: one headline, one menu, every color, corner and shadow named once. The 360 viewer and the beta request form are carried over and work as before; `look.js` gained one thing, so a round photo pin on the map opens its own 360 photo. The privacy page has the same words in the new look. Section addresses are unchanged and the older ones still land.
+
+**Different from the demo, on purpose.** "Look around" is the working viewer (it opens on Cornice Bowl) where the demo had a still; the pins and the "360 photos" link open it; the beta links open the form; menu links are 44 px tall and the smallest text is 13 px; the two trip names are headings; on a phone the menu sits on one row from 360 px.
+
+**Faces.** Bystanders' faces are blurred in the three 360 photos and their stills (`tools/look/blur_faces.py`, commit 673ce4a), so no stranger's face is clear when the view is turned. The unblurred photos are still in the public repository's history and on the live site until this page replaces it.
+
+**Captures.** Retaken from app.getcornice.com on 2026-12-24: Mammoth with Directions open (its sign now reads 11,053 ft), June, Brian Head (now public in the app), the phone map and Broadway's card (the app's tab bar now has six tabs, and the card says whether the run is open). The Plan my day form is the capture of 2026-12-17, cut to the form: it looked the same in the live app, and filling it in again would have meant sending a sentence to the live service. The README's "The pictures" says how each was made.
+
+**Tests.** `tests/site.test.mjs` is rewritten for the light look: the look's rules ("snowline" tests), the content, the viewer and the pins, and the checks that never depended on the look. The tests for the painted hero and the old legend are gone with those parts, and so is "a desktop capture is never a thumbnail", because the approved design shows the laptop captures small on a phone.
+
+**Checked.** `npm test`: 71 pass. The blur tool's tests: 14 pass. 71 ways of breaking the page's promises were tried in a copy, one at a time, and each was caught by its test; four more on the blur tool. Side by side with the demo at 360, 390, 768, 1000, 1440 and 1920 px. In headless Chrome: the viewer by drag and by arrow keys and all three boards, the pins, the form against a stand-in (no request was sent), keyboard only, reduced motion, scripts off, print (13 sheets, every picture), no console errors, no request to any other site, and a visitor's own text spacing from 320 to 1440 px. Every figure on the page was read in the live app the same day. Not checked: Safari, Firefox, a real phone, a screen reader.
+
+**Independent check.** Six readers (accessibility, code, layout from pictures at six widths, the photos, the words, the tests), with a second reader trying to refute each finding. Fixed from it:
+
+- The still under the live 360 view kept the first photo's description while another photo showed; `look.js` now keeps it from being read out while the view is live. (Also on the live site today.)
+- The email field read out the Android-only hint to someone asking for the Apple beta; `beta-form.js` now names the hint only while it shows. (Also on the live site today.)
+- With a visitor's own wider text spacing the trip figures printed over each other, and ran off a 320 px window; they now wrap.
+- The blur tool could write some photos and then stop saying nothing was changed. It now checks every spot before writing any, leaves alone a spot that is blurred already, and checks the stills as well as the 360s.
+- Eight gaps in the tests: attributes in single quotes, `srcset`, `image-set()`, a date broken by a line break, movement on focus, a caption worded another way, a section never closed, and a sum that did not read the stylesheet.
+
+Looked at and left: the Mammoth card standing wider than the other two, the headline sign reaching past the text column, and the two phones standing left of an empty space at about 1000 px are all as in the approved demo; `width` and `height` on `<source>` are valid inside `<picture>`; the request form does not say its fields are all needed, and says nothing aloud while it sends (both as on the live site, and new wording is the owner's to choose); Palisades Tahoe under "Coming next" is carried over unconfirmed.
+
+**Files.** `index.html`, `style.css`, `privacy/index.html`, `assets/js/look.js`, `assets/js/beta-form.js`, `tests/site.test.mjs`, `tests/beta-form.test.mjs`, `tools/look/` (new), `assets/img/` (new: `snow-summit-up.jpg`, `snow-summit-up-tall.jpg`, `air-hero-quiet.jpg`, `pin-bowl.jpg`, `pin-avi.jpg`, `snow-roundabout.jpg`, `app-desk-brianhead-near.jpg`, `app-phone-plan-form.jpg`; retaken: `app-desk-directions.jpg`, `app-desk-june.jpg`, `app-phone-map.jpg`, `app-phone-run.jpg`; blurred: the six in `look/`), `README.md`.

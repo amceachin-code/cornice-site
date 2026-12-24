@@ -31,6 +31,18 @@ test('the form in the page has what the script reaches for', () => {
   for (const name of Object.keys(LIMITS)) assert.match(html, new RegExp(`name="${name}"[^>]*maxlength="${LIMITS[name]}"`), name);
 });
 
+test('the email field reads out the Android hint only while the hint shows', () => {
+  // A field reads out whatever its aria-describedby names, hidden or not.
+  // The hint is for Android only, so the field names it only then: not in
+  // the page as it loads (the hint is hidden there), and in the script
+  // whenever the hint is shown or put away.
+  assert.match(html, /<input id="beta-email"[^>]* aria-describedby="beta-email-error">\s*<p id="beta-email-hint" class="caption" hidden>/);
+  const script = read('assets/js/beta-form.js');
+  const showHint = script.slice(script.indexOf('function showHint()'), script.indexOf('function open('));
+  assert.match(showHint, /hint\.hidden = form\.elements\.beta\.value !== 'android';/);
+  assert.match(showHint, /form\.elements\.email\.setAttribute\('aria-describedby', hint\.hidden \? 'beta-email-error' : 'beta-email-hint beta-email-error'\);/);
+});
+
 test('the form sends to Google Apps Script or nowhere, and nothing secret is in the page', () => {
   const action = html.match(/<form id="beta-form"[^>]*\saction="([^"]*)"/)[1];
   // Not the /a/macros/<domain>/ form of the address: it asks visitors to sign in.
