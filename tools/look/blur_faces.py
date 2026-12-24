@@ -20,19 +20,23 @@ blurred, in the same places:
   remade from the 360, because the 360 on the page is smaller than the frame
   the still was first cut from, and a remade still would be softer all over.
 
-Run it once on photos that have not been blurred (needs Pillow and ffmpeg):
+Run it on photos that have not been blurred (needs Pillow and ffmpeg):
 
     python3 tools/look/blur_faces.py
 
 It rewrites the pictures in place with the JPEG settings they already have.
-Running it again is harmless but saves the files once more, so do not make a
-habit of it. To add a spot: add its two pictures (the README says how), look
-over the whole frame, add its ovals to FACES, and run this.
+A spot whose listed heads are all blurred already, in the 360 and in the
+still, is left alone, so running it again saves nothing. Every spot it is
+about to change is checked first, and if one cannot be done safely it stops
+before any picture is written. To add a spot: add its two pictures (the
+README says how), look over the whole frame, add its ovals to FACES, and run
+this.
 
     python3 tools/look/blur_faces.py --check
 
 reports whether every listed head is blurred in the pictures as they stand,
-and changes nothing. test_blur_faces.py runs the same check.
+the 360s and the stills, and changes nothing. test_blur_faces.py runs the
+same check.
 """
 import os
 import re
@@ -162,17 +166,20 @@ def framing_gap(sphere_path, still_path, yaw, pitch, work):
     return ImageStat.Stat(ImageChops.difference(a, b)).mean[0]
 
 
-def still_masks(size, faces, yaw, pitch, work):
-    """Each oval as it falls on the still: a list of grey masks, one per head that is in the still's view."""
+def still_masks(size, faces, yaw, pitch, work, scale=1.0):
+    """Each oval as it falls on the still: (face, grey mask) for every head that is in the still's view.
+
+    size is the whole-sphere picture's, which the ovals are measured on.
+    scale shrinks each oval about its centre, as in oval_mask."""
     masks = []
     for n, face in enumerate(faces):
         whole = os.path.join(work, f'oval-{n}.png')
         seen = os.path.join(work, f'oval-{n}-still.png')
-        oval_mask(size, face).save(whole)
+        oval_mask(size, face, scale).save(whole)
         to_still(whole, seen, yaw, pitch)
         mask = Image.open(seen).convert('L').point(lambda v: 255 if v > 96 else 0)
         if mask.getbbox():
-            masks.append(mask)
+            masks.append((face, mask))
     return masks
 
 
@@ -187,7 +194,8 @@ def detail(picture, mask):
 
 
 # Measured on these photos: the listed heads read from 16 to 58 before the
-# blur and from 1.3 to 3.4 after it. The line between is set clear of both.
+# blur and from 1.3 to 3.4 after it, and in the stills from 24 to 51 before
+# and from 1.3 to 2.5 after. The line between is set clear of both.
 BLURRED_BELOW = 7
 
 
@@ -201,6 +209,27 @@ def unblurred(look=LOOK, faces=FACES):
             amount = detail(sphere, oval_mask(sphere.size, face, scale=0.6))
             if amount >= BLURRED_BELOW:
                 left.append((spot, face, round(amount, 1)))
+    return left
+
+
+def unblurred_stills(look=LOOK, faces=FACES, page=PAGE):
+    """The heads that are still sharp in the stills: a list of (spot, face, detail). Needs ffmpeg.
+
+    Each oval is sent through the still's projection, as when it was
+    blurred, and the middle of it is read on the still."""
+    left = []
+    where = directions(page)
+    for spot, ovals in faces.items():
+        if not ovals or spot not in where:
+            continue
+        with Image.open(os.path.join(look, f'{spot}-360.jpg')) as sphere:
+            size = sphere.size
+        still = Image.open(os.path.join(look, f'{spot}.jpg')).convert('RGB')
+        with tempfile.TemporaryDirectory() as work:
+            for face, mask in still_masks(size, ovals, *where[spot], work, scale=0.6):
+                amount = detail(still, mask)
+                if amount >= BLURRED_BELOW:
+                    left.append((spot, face, round(amount, 1)))
     return left
 
 
@@ -221,44 +250,72 @@ def save_as_it_was(picture, path):
     picture.save(path, 'JPEG', qtables=picture.quantization, subsampling=sampling if sampling >= 0 else 0)
 
 
+# The widest framing gap at which a still counts as cut the way this file
+# cuts it. Measured on these photos: 2 to 4 for a still and its own 360.
+WIDEST_GAP = 12
+
+
+def check_framing(spot, yaw, pitch, look=LOOK):
+    """Stop if a spot's still was not cut from its 360 the way this file cuts one. Writes nothing."""
+    with tempfile.TemporaryDirectory() as work:
+        gap = framing_gap(os.path.join(look, f'{spot}-360.jpg'), os.path.join(look, f'{spot}.jpg'), yaw, pitch, work)
+    if gap > WIDEST_GAP:
+        raise SystemExit(f'{spot}: the still does not match the 360 cut at yaw {yaw}, pitch {pitch} (gap {gap:.1f}); no picture was changed')
+
+
 def blur_spot(spot, faces, yaw, pitch, look=LOOK):
-    """Blur one spot's whole-sphere picture and its still. Returns how many heads fell in the still."""
+    """Blur one spot's whole-sphere picture and its still. Returns how many heads fell in the still.
+
+    Call check_framing for the spot first: this trusts that the still is
+    the 360's own view."""
     sphere_path = os.path.join(look, f'{spot}-360.jpg')
     still_path = os.path.join(look, f'{spot}.jpg')
     with tempfile.TemporaryDirectory() as work:
         sphere = Image.open(sphere_path)
         sphere.load()
-        gap = framing_gap(sphere_path, still_path, yaw, pitch, work)
-        if gap > 12:
-            raise SystemExit(f'{spot}: the still does not match the 360 cut at yaw {yaw}, pitch {pitch} (gap {gap:.1f}); nothing was changed')
         masks = still_masks(sphere.size, faces, yaw, pitch, work)
         for face in faces:
             blur_under(sphere, oval_mask(sphere.size, face))
         save_as_it_was(sphere, sphere_path)
         still = Image.open(still_path)
         still.load()
-        for mask in masks:
+        for _, mask in masks:
             blur_under(still, mask)
         save_as_it_was(still, still_path)
     return len(masks)
 
 
-def main(argv):
+def main(argv, faces=FACES, look=LOOK, page=PAGE):
+    """Blur every spot that needs it, or with --check only report. Returns the exit code.
+
+    faces, look and page are the list of heads, the folder of pictures and
+    the page that gives each still its direction; the tests pass their own."""
+    sharp = [(f'{spot}-360.jpg', face, amount) for spot, face, amount in unblurred(look, faces)]
+    sharp += [(f'{spot}.jpg', face, amount) for spot, face, amount in unblurred_stills(look, faces, page)]
     if '--check' in argv:
-        left = unblurred()
-        for spot, face, amount in left:
-            print(f'{spot}: the head at {face[:2]} is still sharp (detail {amount})')
-        print('every listed head is blurred' if not left else f'{len(left)} sharp')
-        return 1 if left else 0
-    where = directions()
-    for spot, faces in FACES.items():
+        for name, face, amount in sharp:
+            print(f'{name}: the head at {face[:2]} is still sharp (detail {amount})')
+        print('every listed head is blurred' if not sharp else f'{len(sharp)} sharp')
+        return 1 if sharp else 0
+    where = directions(page)
+    needs = {name.replace('-360.jpg', '').replace('.jpg', '') for name, _, _ in sharp}
+    todo = []
+    for spot, ovals in faces.items():
         if spot not in where:
-            raise SystemExit(f'{spot} has no sign button with data-yaw and data-pitch in index.html')
-        if not faces:
+            raise SystemExit(f'{spot} has no sign button with data-yaw and data-pitch in index.html; no picture was changed')
+        if not ovals:
             print(f'{spot}: nobody facing the camera, left as it is')
-            continue
-        shown = blur_spot(spot, faces, *where[spot])
-        print(f'{spot}: {len(faces)} heads blurred in the 360, {shown} of them in the still')
+        elif spot not in needs:
+            print(f'{spot}: every listed head is blurred already, left as it is')
+        else:
+            todo.append(spot)
+    # Every spot is checked before any is written, so a refusal leaves all
+    # the pictures as they were.
+    for spot in todo:
+        check_framing(spot, *where[spot], look=look)
+    for spot in todo:
+        shown = blur_spot(spot, faces[spot], *where[spot], look=look)
+        print(f'{spot}: {len(faces[spot])} heads blurred in the 360, {shown} of them in the still')
     return 0
 
 

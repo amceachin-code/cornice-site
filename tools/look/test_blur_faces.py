@@ -1,9 +1,15 @@
 """Tests for blur_faces.py. Run: python3 -m unittest test_blur_faces (from
-tools/look, with Pillow installed). The last class reads the photos the page
-serves, so it fails if a sharp photo is put back or a spot is added without
-its heads being listed."""
+tools/look, with Pillow and ffmpeg installed). ThePagesPhotosTest reads the
+photos the page serves, so it fails if a sharp photo is put back or a spot is
+added without its heads being listed. RunTest runs the whole tool on pictures
+it makes itself, in a folder of its own."""
+import contextlib
+import hashlib
+import io
 import os
 import re
+import shutil
+import tempfile
 import unittest
 
 from PIL import Image, ImageChops, ImageDraw
@@ -92,6 +98,11 @@ class ThePagesPhotosTest(unittest.TestCase):
     def test_every_listed_head_is_blurred_in_the_photos_as_they_stand(self):
         self.assertEqual(b.unblurred(), [])
 
+    def test_every_listed_head_is_blurred_in_the_stills_as_they_stand(self):
+        # The still is what shows before the 360 loads, and all that shows
+        # without scripts, so it is checked as well as the 360.
+        self.assertEqual(b.unblurred_stills(), [])
+
     def test_the_still_and_the_viewer_show_the_same_size_of_view(self):
         # The stills are cut at the size look.js draws the 360, or the swap
         # from still to 360 would jump and the blur would sit off the head.
@@ -102,6 +113,100 @@ class ThePagesPhotosTest(unittest.TestCase):
         for spot in b.FACES:
             with Image.open(os.path.join(b.LOOK, f'{spot}.jpg')) as still:
                 self.assertEqual(still.size, (b.STILL['width'], b.STILL['height']), spot)
+
+
+def files(folder):
+    """Every file in a folder, as {name: a fingerprint of its bytes}.
+
+    A fingerprint and not the bytes themselves: when two of these differ,
+    unittest writes out the difference, and for megabytes of JPEG that takes
+    longer than anyone would wait."""
+    found = {}
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name), 'rb') as file:
+            found[name] = hashlib.sha256(file.read()).hexdigest()[:16]
+    return found
+
+
+def quiet(*args, **kwargs):
+    """Run the tool without its progress lines, and hand back its exit code."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        return b.main(*args, **kwargs)
+
+
+class RunTest(unittest.TestCase):
+    """The whole tool, on made-up photos: noise all over, so every oval starts out full of detail."""
+
+    HEAD = (2048, 1024, 24, 24)  # straight ahead, in the middle of the still
+
+    def setUp(self):
+        self.look = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.look, True)
+        self.page = os.path.join(self.look, 'page.html')
+
+    def spot(self, name, still_matches=True):
+        """Make a spot's two pictures: a noisy 360, and its own still or one cut from nothing."""
+        sphere = os.path.join(self.look, f'{name}-360.jpg')
+        Image.effect_noise((4096, 2048), 70).convert('RGB').save(sphere, 'JPEG', quality=92, subsampling=0)
+        still = os.path.join(self.look, f'{name}.jpg')
+        if still_matches:
+            cut = os.path.join(self.look, f'{name}-cut.png')
+            b.to_still(sphere, cut, 0, 0)
+            Image.open(cut).convert('RGB').save(still, 'JPEG', quality=92, subsampling=0)
+            os.remove(cut)
+        else:
+            Image.new('RGB', (b.STILL['width'], b.STILL['height']), 'white').save(still, 'JPEG', quality=92)
+
+    def write_page(self, names):
+        with open(self.page, 'w', encoding='utf-8') as file:
+            file.write(''.join(f'<button class="look__sign" data-spot="{n}" data-yaw="0" data-pitch="0">' for n in names))
+
+    def test_a_first_run_blurs_the_360_and_the_still_and_a_second_changes_nothing(self):
+        self.spot('a')
+        self.write_page(['a'])
+        heads = {'a': [self.HEAD]}
+        self.assertEqual(len(b.unblurred(self.look, heads)), 1)
+        self.assertEqual(len(b.unblurred_stills(self.look, heads, self.page)), 1)
+        self.assertEqual(quiet(['--check'], heads, self.look, self.page), 1)
+        self.assertEqual(quiet([], heads, self.look, self.page), 0)
+        self.assertEqual(b.unblurred(self.look, heads), [])
+        self.assertEqual(b.unblurred_stills(self.look, heads, self.page), [])
+        self.assertEqual(quiet(['--check'], heads, self.look, self.page), 0)
+        # A second run finds nothing to do and saves nothing: a JPEG saved
+        # again loses a little each time.
+        after_one = files(self.look)
+        self.assertEqual(quiet([], heads, self.look, self.page), 0)
+        self.assertEqual(files(self.look), after_one)
+
+    def test_a_spot_that_cannot_be_done_stops_the_run_before_any_picture_is_written(self):
+        # "a" is fine and comes first; "b" has a still that was not cut from
+        # its 360, so its ovals would land in the wrong place. Nothing may be
+        # written, "a" included, or the message would not be true.
+        self.spot('a')
+        self.spot('b', still_matches=False)
+        self.write_page(['a', 'b'])
+        before = files(self.look)
+        with self.assertRaises(SystemExit) as stopped:
+            quiet([], {'a': [self.HEAD], 'b': [self.HEAD]}, self.look, self.page)
+        self.assertIn('no picture was changed', str(stopped.exception))
+        self.assertEqual(files(self.look), before)
+
+    def test_a_spot_the_page_gives_no_direction_stops_the_run_before_any_picture_is_written(self):
+        self.spot('a')
+        self.spot('b')
+        self.write_page(['a'])
+        before = files(self.look)
+        with self.assertRaises(SystemExit):
+            quiet([], {'a': [self.HEAD], 'b': [self.HEAD]}, self.look, self.page)
+        self.assertEqual(files(self.look), before)
+
+    def test_the_pictures_the_page_serves_are_left_alone_by_another_run(self):
+        # The real photos are blurred already. The tool is run on a copy.
+        for name in os.listdir(b.LOOK):
+            shutil.copyfile(os.path.join(b.LOOK, name), os.path.join(self.look, name))
+        before = files(self.look)
+        self.assertEqual(quiet([], b.FACES, self.look, b.PAGE), 0)
+        self.assertEqual(files(self.look), before)
 
 
 if __name__ == '__main__':
