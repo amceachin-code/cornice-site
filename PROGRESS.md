@@ -239,3 +239,19 @@ Looked at and left: the Mammoth card standing wider than the other two, the head
 **Launch.** The owner reviewed a private copy, then said to push, to open the pull request and to merge, each in turn, on 2026-12-24. Just before the merge Brian Head's card was read against the live app once more: it is in the resort switch, its sign reads "Summit 10,989 ft", Navajo Lodge and Giant Steps Lodge are named, and Conditions links to the resort's own lift and run status.
 
 **Files.** `index.html`, `style.css`, `privacy/index.html`, `assets/js/look.js`, `assets/js/beta-form.js`, `tests/site.test.mjs`, `tests/beta-form.test.mjs`, `tools/look/` (new), `assets/img/` (new: `snow-summit-up.jpg`, `snow-summit-up-tall.jpg`, `air-hero-quiet.jpg`, `pin-bowl.jpg`, `pin-avi.jpg`, `snow-roundabout.jpg`, `app-desk-brianhead-near.jpg`, `app-phone-plan-form.jpg`; retaken: `app-desk-directions.jpg`, `app-desk-june.jpg`, `app-phone-map.jpg`, `app-phone-run.jpg`; blurred: the six in `look/`), `README.md`.
+
+## 2026-12-24: the privacy page says how visits are counted
+
+The check of the live site after the redesign went out found one request to another site: Cloudflare, which delivers getcornice.com, adds its Web Analytics script (`static.cloudflareinsights.com`) to every page a browser loads. No file in this repository holds it, so the tests, which read the files, could not see it. The privacy page said "no analytics" and "nothing from anyone else", and neither was true while the script was on.
+
+**Decision.** Offered both fixes (turn the script off in Cloudflare, or change the words), the owner chose to change the words.
+
+**What changed.** The privacy page's first part now names two things the site collects: the beta request, and a count of visits. A new part, "Counting visits", says who counts them, what the script reports, what we see, and that the site works the same with the script blocked. The date line is 24 December 2026. The README no longer says the site loads nothing from any other site; it says the site's own files do not.
+
+**What the words rest on.** Cloudflare's documentation for Web Analytics: no cookies or local storage; it reports the page, the page that linked to it and how quickly it loaded; country, browser and device come from the request; query strings are not kept. That it does not follow people between sites, and does not tell visitors apart by address or browser, is Cloudflare's own account, so the page says "Cloudflare says". Seen in a browser: the script set no cookie and stored nothing, and it reported the page's address without anything after `?` or `#`.
+
+**Tests.** The test that pins every sentence of the privacy page holds the new words, checks the new heading's `id`, and fails if either page promises "no analytics", "no tracking" or "nothing from anyone else" again. 71 pass.
+
+**Not done.** Cloudflare's dashboard was not opened, so its settings are not confirmed, among them the one that leaves the script off for visitors in Europe. If the script is ever turned off, this part of the privacy page comes out again. The app's own privacy page (app.getcornice.com/privacy) makes the same promise and is a separate change in the app's repository.
+
+**Files.** `privacy/index.html`, `tests/site.test.mjs`, `README.md`, `PROGRESS.md`.
