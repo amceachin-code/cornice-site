@@ -185,7 +185,7 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Review pass (2026-12-21).** Nothing to remove. Fixed: a thank-you that arrived after the pop-up was closed was thrown away at the next opening (now kept until seen); the script's setup notes now cover running `doGet` once and which address to use, and a test refuses the sign-in-only address.
 
-## 2026-12-24: Brian Head as a third mountain (local branch `brian-head`, not pushed)
+## 2026-12-24: Brian Head as a third mountain (went out with the redesign below, pull request 3)
 
 **Why.** Brian Head is being made public in the app today (`publicResorts` and `appResorts` in the app's `resorts.json`). The page said two mountains and listed Brian Head under "Coming next".
 
@@ -199,9 +199,11 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 **Not done.** Nothing is pushed or published. Before publishing: Brian Head public in the app, the capture retaken, and each fact on the card confirmed in the live app. Mammoth's card still says "Summit at 11,057 ft" under a capture whose sign reads 11,057; the app now shows 11,053, so that card needs a new capture and figure in a change of its own. When the next phone build ships, Brian Head's last line becomes "On the web and in the phone apps".
 
+**Later the same day.** This did not go out by itself. It went out inside the redesign (next entry), which gave every card a new capture and Mammoth's the posted figure.
+
 **Files.** `index.html`, `style.css`, `assets/img/app-desk-brianhead.jpg` (new), `tests/site.test.mjs`, `README.md`.
 
-## 2026-12-24: "Snowline", the light redesign (local branch `redesign`, not pushed)
+## 2026-12-24: "Snowline", the light redesign (pull request 3)
 
 **Why.** The owner asked for a thorough redesign based on the current app, without the look of a generated page. Three options were built in the app repository (`design/site-redesign`); the owner picked "B with A's map", then the headline "Ways down from any chair" (no mountain named in a headline), the header photo "Looking up", and the posted 11,053 ft for Mammoth's summit. A demo of the page was approved, and then a plan to build it for real.
 
@@ -233,5 +235,7 @@ Looked at and left: the Mammoth card standing wider than the other two, the head
 - Blur tool: `main()` keeps each spot's name beside its file name and no longer works one back out of the other.
 - Stylesheet: `.sign .mark` is one rule; the pin's focus rule and the header photo's `height: auto` are gone, since both repeated what another rule already gives; the sheet's width is named once (`--sheet`), and the row of photo boards is a `.wrap` like the menu.
 - Removed, on the owner's word: `assets/img/hero/`, `tools/hero/` and eleven pictures only the old look used (22 files, 4.3 MB). Commit 31dd0bb is the last that holds them. The test that listed them now fails on any picture in `assets/img` the page does not show.
+
+**Launch.** The owner reviewed a private copy, then said to push, to open the pull request and to merge, each in turn, on 2026-12-24. Just before the merge Brian Head's card was read against the live app once more: it is in the resort switch, its sign reads "Summit 10,989 ft", Navajo Lodge and Giant Steps Lodge are named, and Conditions links to the resort's own lift and run status.
 
 **Files.** `index.html`, `style.css`, `privacy/index.html`, `assets/js/look.js`, `assets/js/beta-form.js`, `tests/site.test.mjs`, `tests/beta-form.test.mjs`, `tools/look/` (new), `assets/img/` (new: `snow-summit-up.jpg`, `snow-summit-up-tall.jpg`, `air-hero-quiet.jpg`, `pin-bowl.jpg`, `pin-avi.jpg`, `snow-roundabout.jpg`, `app-desk-brianhead-near.jpg`, `app-phone-plan-form.jpg`; retaken: `app-desk-directions.jpg`, `app-desk-june.jpg`, `app-phone-map.jpg`, `app-phone-run.jpg`; blurred: the six in `look/`), `README.md`.

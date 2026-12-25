@@ -112,9 +112,9 @@ Then add a `look__sign` button in `index.html`. Look over the whole frame first:
 
 The painted hero of the earlier designs (`assets/img/hero/`), its generator (`tools/hero/`) and eleven pictures only the old look used were removed on 2026-12-24, on the owner's word. They are in the repository's history: commit 31dd0bb is the last that holds them.
 
-## Before launch
+## Still to do
 
-The Snowline page is on the local branch `redesign` and is not pushed. Before it goes live: the owner reviews it, and Brian Head's last line ("On the web now, in the phone apps with the next beta build") is still true. When the next phone build ships, that line becomes "On the web and in the phone apps".
+Snowline went live on 2026-12-24 (pull request 3). When the next phone build ships, Brian Head's last line ("On the web now, in the phone apps with the next beta build") becomes "On the web and in the phone apps".
 
 The picture for shared links is still the app icon.
 
