@@ -116,7 +116,11 @@ function start() {
 
   /** Android testers are listed by Google account, so the email field says which address to give. */
   function showHint() {
-    form.querySelector('#beta-email-hint').hidden = form.elements.beta.value !== 'android';
+    const hint = form.querySelector('#beta-email-hint');
+    hint.hidden = form.elements.beta.value !== 'android';
+    // A field reads out what it names as its description even when that is
+    // hidden, so the email field names the hint only while the hint shows.
+    form.elements.email.setAttribute('aria-describedby', hint.hidden ? 'beta-email-error' : 'beta-email-hint beta-email-error');
   }
 
   function open(beta) {

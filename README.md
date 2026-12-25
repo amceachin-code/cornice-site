@@ -27,51 +27,71 @@ Needs Node 20 or newer, no dependencies. `tests/site.test.mjs` checks every page
 - `look.js` contacts no other site and stores nothing, its turning math is right, and each sign's pictures exist;
 - the "not made, endorsed or supported by any ski resort" line;
 - alt text on every image;
-- the hero art (`assets/img/hero/`) has no scripts, no event handlers and no outside loads;
 - no em dashes, and no wording about lessons or instructors (the owner does not want the site to look tied to a resort or its staff).
+
+It also holds the home page to its look (the tests named "snowline"): the palette and the corner and shadow scales, every color a token, text contrast on each ground, one typeface in three weights with nothing under 13 px, no gradient, pill, uppercase label or tracked-out text, yellow as the one accent, nothing wider than the window from 360 px, every link and button at least 44 px tall, no motion for a visitor who asks for less, and print. And to its content: one headline and one menu, the sections in order, one name for each action, the two trips' numbers, three mountains with a capture each, dates that never break across two lines, the old section anchors, the 360 viewer and the map pins that open it, and the privacy page in the same look.
 
 `tests/beta-form.test.mjs` checks the request form's checks and sending, and runs `tools/beta-form/Code.gs` with stand-ins for Google's mail service. It also checks that a thank-you is kept until it has been seen; the rest of how the pop-up behaves in a browser is checked by hand.
 
 It also checks that the stylesheet's fonts exist and come from this site. CI runs the same tests on every push (`.github/workflows/test.yml`).
 
+The face blur in the 360 photos has its own check, which CI does not run (needs Python with Pillow, and ffmpeg):
+
+```sh
+python3 -m unittest discover -s tools/look -p "test_*.py"
+```
+
 ## Files
 
 | Path | What it is |
 |---|---|
-| `index.html` | The home page, "First chair" (dark): the Mammoth scene with the route and skier's notes, your route, runs, Plan my day, the 360 photos, the whole day, where it runs, resorts, a closing band, footer |
+| `index.html` | The home page, "Snowline" (light): the header photo with the headline sign on its pole, the way there (Mammoth from the air with a route lit on it, and two trips), the 360 photos, a run's facts and skiers' notes, Plan my day, the rest of the day, where it runs, three mountains, a closing line, footer |
 | `privacy/index.html` | Privacy page for this site (it collects only what the beta form sends); links to the app's own privacy page |
-| `style.css` | All styles. A dark page (ink `#1B2430` and deep `#121923`, white type), highlighter yellow `#FFD23F` as the one accent, Overpass throughout, the same radius and shadow scales as the app |
+| `style.css` | All styles. A light page (paper `#F2F4F1`, ink `#1B2430`), marker yellow `#FFD23F` as the one accent, Overpass in three weights. Every color, corner and shadow is named once at the top, under the rules of the look |
 | `assets/fonts/` | Self-hosted fonts (from `@fontsource`), with their SIL Open Font License files |
-| `assets/img/` | App icon sizes and app captures: `app-phone-*.jpg` and `app-desk-*.jpg` are real captures of the redesigned app (2026-12-17); the older screenshots show the earlier look and are not on the page |
+| `assets/img/` | App icon sizes, photos and app captures. "The pictures" below says which are on the page and how each was made |
 | `assets/js/look.js` | The drag-to-look view for the 360 photos: plain WebGL, no library |
 | `assets/js/beta-form.js` | The beta request form: opens the pop-up, checks the fields and sends them to the mail script |
 | `tools/beta-form/` | The Google Apps Script that emails a request to support@getcornice.com, and how to publish it |
 | `assets/img/look/` | Two pictures per 360 spot: `<spot>-360.jpg` (the whole photo) and `<spot>.jpg` (a still at the starting direction) |
-| `assets/img/hero/` | The hero art as three stacked images: `lines.svg` (lidar lines), `paint.webp` (painted Mammoth) and `runs.svg` (the route, drawn on a 9 s loop) |
-| `tools/hero/` | The generator for those layers (see "Regenerate the hero art" below) |
+| `tools/look/` | `blur_faces.py` blurs bystanders' faces in the 360 photos and their stills, and `test_blur_faces.py` checks that they are blurred |
 | `favicon.png`, `apple-touch-icon.png` | Browser and home-screen icons |
 | `tests/site.test.mjs` | The checks above |
 
 ## The look
 
-Since 2026-12-17 the page is the dark "First chair" design: the hour before the lifts open, with the painted mountain, the yellow route, skier's notes on white cards and real app captures as the only light. Notes sit on the map from 1280 px up and are listed under it below that. Motion is restrained and off under `prefers-reduced-motion`. The paragraphs below describe the hero scene's construction, which is unchanged; the phone mock and the 9 s loop they mention are gone (the route now draws once).
-
-The hero is the "B2" scene. Mammoth Mountain is painted in the app's Trail map look. Mount Ritter, Banner Peak and the Minarets sit behind it in lidar lines. The easiest route the app finds from the top of Chair 22 to Eagle Lodge (12 min, nothing harder than blue) draws itself on a 9 s loop, and is shown still under `prefers-reduced-motion`. A phone mock beside it shows the app's Directions panel for that trip. The design was worked out on a design canvas first: https://claude.ai/artifact/47NWvHcx1AxmMey4yx1JPN
+The page is "Snowline", the light design the owner picked on 2026-12-24 (reading B with A's map, worked out in the app repository under `design/site-redesign`, where a generated demo of it lives). This page was rebuilt from that demo by hand: the generator is a design tool, and nothing it writes is shipped. `style.css` opens with the rules of the look, and `tests/site.test.mjs` holds the page to them. In short: one ground the color of an overcast slope, a few ink signs that point at something real, one yellow for the one thing to press, trail colors only where they mean a run's difficulty, and photographs and app captures as the only pictures.
 
 How it is built:
 
-- The art is three stacked images in a 1440x620 box sized with container queries. Three images, not one, because an SVG shown as an `img` may not load a raster embedded inside it.
-- The phone is hidden at 860 px and below, and the art is shifted at 760 px and below.
-- No red route, because red means closed in the app.
-- Chair 22 to Eagle Lodge, not Cornice Bowl to Main Lodge, because Lincoln Mountain hides Main Lodge from this view.
-- The view is turned 20 degrees clockwise to show Mammoth's face.
-- The painting runs just past the nearest lidar line, so the lodge sits on painted ground.
+- The page opens on a photograph of the trail sign at Mammoth's summit, as one `<picture>` with a tall cut below 1000 px. The headline is the one `h1`, on an ink sign. From 1000 px the sign stands on a pole that runs down the page to the summit of the mountain seen from the air, and the menu hangs on it. Below 1000 px the menu is a row of plain links under the photo. There is one menu in the markup.
+- The headline names no mountain (the owner's rule).
+- The lit route, the names and the round photo pins are drawn over the air picture in the page, not painted into it. A pin opens its own 360 photo (`data-look` on the link, read by `look.js`).
+- The white "Cornice" name sits on the photo's sky. Measured on the pixels behind it at every width from 320 to 2560 px, white is 4.4:1 at the least; at 21 px and weight 800 it is large text, which needs 3:1.
+- Breakpoints are 740, 821 and 1000 px. Nothing runs past the window from 360 px up, and every link and button is at least 44 px tall.
+- Nothing moves by itself except the 360 view, which swings once unless the visitor asks for less motion. In-page links glide only for visitors who have not asked for less.
+- Dates are held together with non-breaking spaces so one never breaks across two lines.
+- The sections keep the addresses people already have (`#route`, `#look`, `#runs`, `#plan`, `#key`, `#apps`, `#resorts`, `#open`), and the older ones (`#features`, `#who`, `#versions`, `#android`) still land in the right place.
+
+## The pictures
+
+| Picture | What it is and how it was made |
+|---|---|
+| `snow-summit-up.jpg`, `snow-summit-up-tall.jpg` | The header photo, "Looking up": the Summit trail sign against the sky, cut from the Summit 360 photo so that nobody is in it. A wide cut (2880 x 1704) and a tall one (1170 x 1290) |
+| `air-hero-quiet.jpg` | Mammoth from the air in the app's Winter look, made by the design tools in the app repository |
+| `pin-bowl.jpg`, `pin-avi.jpg` | Round cuts of the Cornice Bowl and Avi 2 photos for the pins on the map |
+| `snow-roundabout.jpg` | Round About, a flat photo, cut to 4:5, with the faces in it blurred |
+| `app-desk-directions.jpg`, `app-desk-june.jpg`, `app-desk-brianhead-near.jpg` | Captures of app.getcornice.com taken on 2026-12-24 in a 1440 x 900 window at 2x and scaled to 1280 x 800. Mammoth has Directions open from Main Lodge to Canyon Lodge. June is the map as it opens. Brian Head is moved in three wheel steps toward the middle of the map, because as it opens the map fills only the lower half of the window |
+| `app-phone-map.jpg`, `app-phone-run.jpg` | Captures of the same day in a 390 x 844 window at 3x, scaled to 900 x 1948 (the map as it opens) and 693 x 1500 (Broadway's card) |
+| `app-phone-plan-form.jpg` | The Plan my day form with a sentence filled in, cut from a capture of 2026-12-17. The form looked the same in the live app on 2026-12-24, so it was not retaken |
+
+The other screenshots in `assets/img/` show earlier looks of the app and are not on the page. Retake a capture when the app changes what it shows: the page's figures (summit heights, the two trips' times and distances, Broadway's numbers) are the ones the captures show.
 
 ## The 360 photos
 
 The `#look` section shows three of the app's 360 photos: the Summit trail sign, the top of Cornice Bowl and the top of Avi 2. The originals are single-frame Insta360 videos in the owner's shared Drive folder.
 
-- **The signs** are buttons shaped like the arrow boards on the real Summit sign. On phones and small tablets (900 px and below) they sit under the view instead of in it.
+- **The signs** are buttons shaped like the arrow boards on the real Summit sign. Below 1000 px they sit in a row under the view instead of in it. The view opens on the first sign in the markup, Cornice Bowl.
 - **The still** shows until the 360 loads, and is all that shows without scripts or WebGL. It has the same direction and size of view, so the swap does not jump. If you change a sign's `data-yaw` or `data-pitch` in `index.html`, remake its still.
 - **Moving it:** drag, or use the arrow keys. A swipe that starts up or down scrolls the page. One that sets off sideways or at a slant takes hold of the view, and from then on turns and tilts it: the script claims it before Safari on iPhone starts a scroll and cancels the drag. After a flick the view coasts, so about three swipes go all the way round (not with reduced motion). It swings out and back once, when half of it is on screen, unless the visitor asks for reduced motion.
 - **Uploading is not mentioned** on the page, because the app cannot take a 360 from a run card yet (2026-12-13).
@@ -86,13 +106,17 @@ ffmpeg -i frame.png -vf "v360=e:rectilinear:h_fov=100:v_fov=59.15:yaw=20:pitch=-
 
 Then add a `look__sign` button in `index.html`. Look over the whole frame first: a 360 shows everyone around the camera.
 
-## Regenerate the hero art
+**Faces.** Bystanders' faces are blurred in all three photos and their stills (2026-12-24), so no stranger's face is clear when a visitor turns the view. `tools/look/blur_faces.py` lists each head by hand as an oval on the whole photo and blurs the same heads in the still; its opening comment says how to add a spot. It leaves alone a spot that is blurred already, and `python3 tools/look/blur_faces.py --check` says whether every listed head is blurred in the 360s and the stills as they stand. There is no face detector on purpose: a detector misses faces behind goggles and hoods. Photos pushed before that date are still in this public repository's history unblurred.
 
-`tools/hero/` holds the generator: `fetch_dem.py` (USGS 3DEP `wide.tif`), `ways.mjs`, `trip.mjs`, `render.py`, `painted.py` and `test_painted.py`, with its own README. It reads the app's data and routing code from a `mammoth-3d` checkout: set `MAMMOTH_3D`, or leave it to default to `../mammoth-3d` beside this repository. It rebuilds the layers byte for byte. `wide.tif` and `ways.json` are gitignored.
+## Removed with the old look
 
-## Before launch
+The painted hero of the earlier designs (`assets/img/hero/`), its generator (`tools/hero/`) and eleven pictures only the old look used were removed on 2026-12-24, on the owner's word. They are in the repository's history: commit 31dd0bb is the last that holds them.
 
-Nothing left on the list. `assets/img/trailmap.jpg` and `assets/img/winter.jpg` are no longer used on the page.
+## Still to do
+
+Snowline went live on 2026-12-24 (pull request 3). When the next phone build ships, Brian Head's last line ("On the web now, in the phone apps with the next beta build") becomes "On the web and in the phone apps".
+
+The picture for shared links is still the app icon.
 
 ## Deploy
 

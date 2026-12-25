@@ -184,3 +184,58 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 **Next.** The owner turns off the public TestFlight link in App Store Connect, and tries the form on an iPhone. The owner also turns off the public link in App Store Connect.
 
 **Review pass (2026-12-21).** Nothing to remove. Fixed: a thank-you that arrived after the pop-up was closed was thrown away at the next opening (now kept until seen); the script's setup notes now cover running `doGet` once and which address to use, and a test refuses the sign-in-only address.
+
+## 2026-12-24: Brian Head as a third mountain (went out with the redesign below, pull request 3)
+
+**Why.** Brian Head is being made public in the app today (`publicResorts` and `appResorts` in the app's `resorts.json`). The page said two mountains and listed Brian Head under "Coming next".
+
+**What changed.** The first paragraph, the page description and the "Any browser" line list Mammoth, June Mountain and Brian Head. The Resorts lede says "Three mountains so far." Brian Head has a card and is gone from "Coming next". Its card says what the app has there and what it does not: Summit at 10,989 ft (the app's summit sign), Navajo Lodge and Giant Steps Lodge, no live lift status (the resort does not allow its status page to be read for skiers, so the app links to it), and on the web now with the phone apps to follow in the next beta build. It names no photos, because none are on its map.
+
+**Layout.** From 860 px, Mammoth and June stand side by side as before. Brian Head takes the next row: its capture is the same size as theirs and its words stand beside it (`.resort:last-child:nth-child(odd)` in `style.css`). With a fourth mountain the row fills and the rule stops applying. Stacked on a phone.
+
+**The capture.** `assets/img/app-desk-brianhead.jpg` is a first take from a local run of the app's code, at 1280 x 800 with the map as it first opens. It is to be retaken from app.getcornice.com once Brian Head is public there, and the close-up spot (`.crop--brianhead`) measured again.
+
+**Checked.** `npm test`: 74 pass. In the browser at laptop, tablet and phone widths: three cards, the three capture windows the same size, no broken pictures, no overflow, no console errors. The 360 photos and the beta form are untouched.
+
+**Not done.** Nothing is pushed or published. Before publishing: Brian Head public in the app, the capture retaken, and each fact on the card confirmed in the live app. Mammoth's card still says "Summit at 11,057 ft" under a capture whose sign reads 11,057; the app now shows 11,053, so that card needs a new capture and figure in a change of its own. When the next phone build ships, Brian Head's last line becomes "On the web and in the phone apps".
+
+**Later the same day.** This did not go out by itself. It went out inside the redesign (next entry), which gave every card a new capture and Mammoth's the posted figure.
+
+**Files.** `index.html`, `style.css`, `assets/img/app-desk-brianhead.jpg` (new), `tests/site.test.mjs`, `README.md`.
+
+## 2026-12-24: "Snowline", the light redesign (pull request 3)
+
+**Why.** The owner asked for a thorough redesign based on the current app, without the look of a generated page. Three options were built in the app repository (`design/site-redesign`); the owner picked "B with A's map", then the headline "Ways down from any chair" (no mountain named in a headline), the header photo "Looking up", and the posted 11,053 ft for Mammoth's summit. A demo of the page was approved, and then a plan to build it for real.
+
+**What changed.** `index.html` and `style.css` are rewritten by hand to match the demo, in this site's own form: one headline, one menu, every color, corner and shadow named once. The 360 viewer and the beta request form are carried over and work as before; `look.js` gained one thing, so a round photo pin on the map opens its own 360 photo. The privacy page has the same words in the new look. Section addresses are unchanged and the older ones still land.
+
+**Different from the demo, on purpose.** "Look around" is the working viewer (it opens on Cornice Bowl) where the demo had a still; the pins and the "360 photos" link open it; the beta links open the form; menu links are 44 px tall and the smallest text is 13 px; the two trip names are headings; on a phone the menu sits on one row from 360 px.
+
+**Faces.** Bystanders' faces are blurred in the three 360 photos and their stills (`tools/look/blur_faces.py`, commit 673ce4a), so no stranger's face is clear when the view is turned. The unblurred photos are still in the public repository's history and on the live site until this page replaces it.
+
+**Captures.** Retaken from app.getcornice.com on 2026-12-24: Mammoth with Directions open (its sign now reads 11,053 ft), June, Brian Head (now public in the app), the phone map and Broadway's card (the app's tab bar now has six tabs, and the card says whether the run is open). The Plan my day form is the capture of 2026-12-17, cut to the form: it looked the same in the live app, and filling it in again would have meant sending a sentence to the live service. The README's "The pictures" says how each was made.
+
+**Tests.** `tests/site.test.mjs` is rewritten for the light look: the look's rules ("snowline" tests), the content, the viewer and the pins, and the checks that never depended on the look. The tests for the painted hero and the old legend are gone with those parts, and so is "a desktop capture is never a thumbnail", because the approved design shows the laptop captures small on a phone.
+
+**Checked.** `npm test`: 71 pass. The blur tool's tests: 14 pass. 71 ways of breaking the page's promises were tried in a copy, one at a time, and each was caught by its test; four more on the blur tool. Side by side with the demo at 360, 390, 768, 1000, 1440 and 1920 px. In headless Chrome: the viewer by drag and by arrow keys and all three boards, the pins, the form against a stand-in (no request was sent), keyboard only, reduced motion, scripts off, print (13 sheets, every picture), no console errors, no request to any other site, and a visitor's own text spacing from 320 to 1440 px. Every figure on the page was read in the live app the same day. Not checked: Safari, Firefox, a real phone, a screen reader.
+
+**Independent check.** Six readers (accessibility, code, layout from pictures at six widths, the photos, the words, the tests), with a second reader trying to refute each finding. Fixed from it:
+
+- The still under the live 360 view kept the first photo's description while another photo showed; `look.js` now keeps it from being read out while the view is live. (Also on the live site today.)
+- The email field read out the Android-only hint to someone asking for the Apple beta; `beta-form.js` now names the hint only while it shows. (Also on the live site today.)
+- With a visitor's own wider text spacing the trip figures printed over each other, and ran off a 320 px window; they now wrap.
+- The blur tool could write some photos and then stop saying nothing was changed. It now checks every spot before writing any, leaves alone a spot that is blurred already, and checks the stills as well as the 360s.
+- Eight gaps in the tests: attributes in single quotes, `srcset`, `image-set()`, a date broken by a line break, movement on focus, a caption worded another way, a section never closed, and a sum that did not read the stylesheet.
+
+Looked at and left: the Mammoth card standing wider than the other two, the headline sign reaching past the text column, and the two phones standing left of an empty space at about 1000 px are all as in the approved demo; `width` and `height` on `<source>` are valid inside `<picture>`; the request form does not say its fields are all needed, and says nothing aloud while it sends (both as on the live site, and new wording is the owner's to choose); Palisades Tahoe under "Coming next" is carried over unconfirmed.
+
+**Review pass** (the owner asked for it, then chose items 1 to 7 and the removal). No visible change:
+
+- Tests: one helper reads `look.js` (it was read five times, twice in one test), three repeated lines are gone, and `rule()` no longer strips comments its callers have already stripped.
+- Blur tool: `main()` keeps each spot's name beside its file name and no longer works one back out of the other.
+- Stylesheet: `.sign .mark` is one rule; the pin's focus rule and the header photo's `height: auto` are gone, since both repeated what another rule already gives; the sheet's width is named once (`--sheet`), and the row of photo boards is a `.wrap` like the menu.
+- Removed, on the owner's word: `assets/img/hero/`, `tools/hero/` and eleven pictures only the old look used (22 files, 4.3 MB). Commit 31dd0bb is the last that holds them. The test that listed them now fails on any picture in `assets/img` the page does not show.
+
+**Launch.** The owner reviewed a private copy, then said to push, to open the pull request and to merge, each in turn, on 2026-12-24. Just before the merge Brian Head's card was read against the live app once more: it is in the resort switch, its sign reads "Summit 10,989 ft", Navajo Lodge and Giant Steps Lodge are named, and Conditions links to the resort's own lift and run status.
+
+**Files.** `index.html`, `style.css`, `privacy/index.html`, `assets/js/look.js`, `assets/js/beta-form.js`, `tests/site.test.mjs`, `tests/beta-form.test.mjs`, `tools/look/` (new), `assets/img/` (new: `snow-summit-up.jpg`, `snow-summit-up-tall.jpg`, `air-hero-quiet.jpg`, `pin-bowl.jpg`, `pin-avi.jpg`, `snow-roundabout.jpg`, `app-desk-brianhead-near.jpg`, `app-phone-plan-form.jpg`; retaken: `app-desk-directions.jpg`, `app-desk-june.jpg`, `app-phone-map.jpg`, `app-phone-run.jpg`; blurred: the six in `look/`), `README.md`.
