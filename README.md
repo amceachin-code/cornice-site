@@ -4,7 +4,7 @@
 
 The landing page for Cornice at https://getcornice.com. It introduces the app and sends people to its two versions: the web app at https://app.getcornice.com and, by request, the iPhone, iPad, Mac and Android betas.
 
-The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step, and it loads nothing from any other site. It has two scripts, `assets/js/look.js` (turns the 360 photos) and `assets/js/beta-form.js` (the beta request form); the page reads fine without them.
+The app itself lives in a separate repository (`mammoth-3d`). This site is static files with no build step, and its files load nothing from any other site. Cloudflare, which delivers the site, adds its Web Analytics script to each page as it goes out; the privacy page says so. It has two scripts, `assets/js/look.js` (turns the 360 photos) and `assets/js/beta-form.js` (the beta request form); the page reads fine without them.
 
 ## Run it locally
 
@@ -23,7 +23,7 @@ npm test
 Needs Node 20 or newer, no dependencies. `tests/site.test.mjs` checks every page for:
 
 - local links, images and stylesheets that exist, and same-page anchors with a target;
-- nothing loaded from another site (the privacy page promises this), no `<iframe>`, and no script except `look.js` and `beta-form.js` on the home page;
+- nothing loaded from another site by the site's own files, no `<iframe>`, and no script except `look.js` and `beta-form.js` on the home page;
 - `look.js` contacts no other site and stores nothing, its turning math is right, and each sign's pictures exist;
 - the "not made, endorsed or supported by any ski resort" line;
 - alt text on every image;

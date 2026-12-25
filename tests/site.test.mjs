@@ -242,8 +242,10 @@ for (const page of pages) {
   });
 
   test(`${name}: loads nothing from another site, and runs no script but its own two`, () => {
-    // The privacy page promises this. Links people click (a href) may leave
-    // the site; things the browser fetches on its own may not.
+    // The site's own files fetch nothing from anywhere else (the privacy
+    // page names the one outside script, which Cloudflare adds as the page
+    // goes out). Links people click (a href) may leave the site; things
+    // the browser fetches on its own may not.
     const fetched = fetchedBy(html);
     assert.ok(fetched.length >= 3, 'a stylesheet, an icon and a picture at the least');
     // The patterns in this file read attributes written with double quotes.
@@ -1055,9 +1057,13 @@ test('the privacy page wears the same look and says what the site collects', () 
   const text = html.slice(html.indexOf('<main'), html.indexOf('</main>')).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   assert.equal(text, [
     'Privacy',
-    'This page covers getcornice.com, the page that introduces Cornice. Last changed 21 December 2026.',
+    'This page covers getcornice.com, the page that introduces Cornice. Last changed 24 December 2026.',
     'What this website collects',
-    'Only what you type into the beta request form, and only when you press Send. No accounts, no cookies, no analytics and no advertising. The page loads its fonts and pictures from this site only, and nothing from anyone else.',
+    'Two things. What you type into the beta request form, and only when you press Send. And a count of visits, described next. There are no accounts, no cookies and no advertising. The page loads its fonts and pictures from this site only.',
+    'Counting visits',
+    'Cloudflare, the company that delivers this site, counts visits for us with its Web Analytics. To do that it adds one small script of its own to each page, the only thing here that comes from anyone else. The script sets no cookie and keeps nothing on your device.',
+    'When you open a page, the script tells Cloudflare which page it was, the address of the page that linked to it, and how quickly it loaded. From the request itself Cloudflare also notes the country, and the kind of browser and device.',
+    'We see totals only, such as how many visits each page had and which countries and sites they came from. Nothing in them tells us who you are. Cloudflare says it does not follow anyone from one website to another, and does not use an internet address or a browser\'s details to tell one visitor from another. If your browser blocks the script, the site works just the same.',
     'The host\'s logs',
     'Like any website, the company that serves it may keep short-lived technical logs of requests, such as the time and the address a request came from, to keep the site running and safe. We do not use them to follow anyone.',
     'The Cornice app',
@@ -1070,6 +1076,14 @@ test('the privacy page wears the same look and says what the site collects', () 
     'Write to support@getcornice.com.',
   ].join(' '));
   assert.match(html, /<a href="https:\/\/app\.getcornice\.com\/privacy\/">app\.getcornice\.com\/privacy<\/a>/);
+  // Cloudflare delivers the site and adds its visit counter to each page
+  // as it goes out. No file here holds that script, so the tests above
+  // cannot see it. While it is on, the page must say so, and must not
+  // promise the opposite, here or on the home page.
+  assert.match(html, /<h2 id="visits">Counting visits<\/h2>/);
+  for (const page of pages) {
+    assert.doesNotMatch(source(page), /no analytics|no tracking|nothing from anyone else/i, relative(ROOT, page));
+  }
   // The request form's own link to this page lands on the right heading.
   assert.match(html, /<h2 id="beta">Asking to join a beta<\/h2>/);
   assert.match(home(), /href="privacy\/#beta"/);
