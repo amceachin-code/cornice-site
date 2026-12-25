@@ -227,4 +227,11 @@ The "Plan the day" pillar now has a screenshot (`assets/img/plan.jpg`, 1200 x 90
 
 Looked at and left: the Mammoth card standing wider than the other two, the headline sign reaching past the text column, and the two phones standing left of an empty space at about 1000 px are all as in the approved demo; `width` and `height` on `<source>` are valid inside `<picture>`; the request form does not say its fields are all needed, and says nothing aloud while it sends (both as on the live site, and new wording is the owner's to choose); Palisades Tahoe under "Coming next" is carried over unconfirmed.
 
+**Review pass** (the owner asked for it, then chose items 1 to 7 and the removal). No visible change:
+
+- Tests: one helper reads `look.js` (it was read five times, twice in one test), three repeated lines are gone, and `rule()` no longer strips comments its callers have already stripped.
+- Blur tool: `main()` keeps each spot's name beside its file name and no longer works one back out of the other.
+- Stylesheet: `.sign .mark` is one rule; the pin's focus rule and the header photo's `height: auto` are gone, since both repeated what another rule already gives; the sheet's width is named once (`--sheet`), and the row of photo boards is a `.wrap` like the menu.
+- Removed, on the owner's word: `assets/img/hero/`, `tools/hero/` and eleven pictures only the old look used (22 files, 4.3 MB). Commit 31dd0bb is the last that holds them. The test that listed them now fails on any picture in `assets/img` the page does not show.
+
 **Files.** `index.html`, `style.css`, `privacy/index.html`, `assets/js/look.js`, `assets/js/beta-form.js`, `tests/site.test.mjs`, `tests/beta-form.test.mjs`, `tools/look/` (new), `assets/img/` (new: `snow-summit-up.jpg`, `snow-summit-up-tall.jpg`, `air-hero-quiet.jpg`, `pin-bowl.jpg`, `pin-avi.jpg`, `snow-roundabout.jpg`, `app-desk-brianhead-near.jpg`, `app-phone-plan-form.jpg`; retaken: `app-desk-directions.jpg`, `app-desk-june.jpg`, `app-phone-map.jpg`, `app-phone-run.jpg`; blurred: the six in `look/`), `README.md`.

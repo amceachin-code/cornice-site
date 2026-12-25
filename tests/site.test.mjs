@@ -90,6 +90,11 @@ function section(html, id) {
   return html.slice(start, end);
 }
 
+/** The 360 viewer's script, as text. */
+function lookScript() {
+  return readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8');
+}
+
 /** The stylesheet without its comments, which name the things it avoids. */
 function styles() {
   return readFileSync(join(ROOT, 'style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -103,14 +108,14 @@ function token(css, name) {
 }
 
 /**
- * The body of the first rule whose whole selector is `selector`. Comments
- * are taken out first, so a rule that follows one is still found (and a
- * later rule of the same name, in a media query, is not found in its place).
+ * The body of the first rule whose whole selector is `selector`, in a
+ * stylesheet with its comments out (styles() gives one): a rule that
+ * follows a comment is then still found, and a later rule of the same
+ * name, in a media query, is not found in its place.
  */
 function rule(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const body = plain.match(new RegExp(`(?:^|[{};])\\s*${escaped} \\{([^}]*)\\}`))?.[1];
+  const body = css.match(new RegExp(`(?:^|[{};])\\s*${escaped} \\{([^}]*)\\}`))?.[1];
   assert.ok(body !== undefined, `no rule for ${selector}`);
   return body;
 }
@@ -417,7 +422,7 @@ test('snowline: text passes AA on every ground it is set on', () => {
   for (const ground of ['--paper', '--white', '--well']) {
     for (const mark of ['--green', '--blue']) assert.ok(contrast(t(mark), t(ground)) >= 3, `the ${mark} mark on ${ground}`);
   }
-  assert.equal(rule(css, '.sign .mark').trim(), 'box-shadow: 0 0 0 1.5px var(--white);');
+  assert.equal(rule(css, '.sign .mark').trim(), 'width: 13px; height: 13px; box-shadow: 0 0 0 1.5px var(--white);');
   assert.ok(contrast(t('--white'), t('--ink')) >= 3 && contrast(t('--white'), t('--blue')) >= 3 && contrast(t('--white'), t('--green')) >= 3);
   // Text is ink, soft ink, white (on ink) or blue under the pointer.
   // Nothing else is a text color: not the yellow, and not the green.
@@ -478,9 +483,11 @@ test('snowline: corners come from the radius scale, and none is a pill', () => {
   assert.ok(corners.length >= 15, 'the page is not square');
   for (const value of corners) assert.match(value, allowed, `border-radius ${value}`);
   // Round is kept for two drawn things: the green circle of a trail mark,
-  // and a photo pin on the map (with the ring it shows when it has focus).
+  // and a photo pin on the map. The pin's focus ring is round too, because
+  // the pin's rule comes after the one that gives a ring its small corner.
   const round = [...css.matchAll(/([^{}]+)\{[^{}]*border-radius: 50%[^{}]*\}/g)].map((m) => m[1].trim()).sort();
-  assert.deepEqual(round, ['.mark--green', '.pin', '.pin img', '.pin:focus-visible']);
+  assert.deepEqual(round, ['.mark--green', '.pin', '.pin img']);
+  assert.ok(css.indexOf('\n.pin {') > css.indexOf('\n:focus-visible {') && css.indexOf('\n:focus-visible {') > 0, 'the pin comes after the focus ring');
   // The scale grows, and it is six steps.
   const px = (name) => parseFloat(token(css, name));
   const steps = ['--radius-mark', '--radius-sm', '--radius', '--radius-lg', '--radius-phone', '--radius-photo'].map(px);
@@ -578,10 +585,10 @@ test('snowline: nothing moves but the page itself, and not for a visitor who ask
   // The one motion is the page gliding to a section, and it is inside a
   // no-preference block. (look.js asks the same question for its swing.)
   const calm = without(css, NO_PREFERENCE);
-  assert.doesNotMatch(calm, /transition|animation|@keyframes|(?<!over)scroll-behavior/, 'motion outside the no-preference block');
+  assert.doesNotMatch(calm, /(?<!over)scroll-behavior/, 'the page glides outside the no-preference block');
   assert.deepEqual(blocks(css, NO_PREFERENCE).map((b) => b.text.replace(/\s+/g, ' ')), ['@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }']);
   assert.doesNotMatch(css, /@keyframes|infinite|animation|transition/);
-  assert.match(readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8'), /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(lookScript(), /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
   // No fade-and-slide on each section, and nothing waits to be revealed:
   // the page is finished in its first frame.
   assert.doesNotMatch(css, /opacity: 0(?:\.0+)?;|visibility: hidden/);
@@ -601,7 +608,8 @@ test('snowline: nothing runs past the window from 360px up', () => {
   assert.match(rule(css, '.look__view'), /overflow: hidden;/);
   // The sheet is a share of the page, not of the window: with a classic
   // scrollbar 100vw is wider than the page.
-  assert.equal(rule(css, '.wrap').trim(), 'max-width: 1296px; margin-inline: auto; padding-inline: var(--gutter);');
+  assert.equal(rule(css, '.wrap').trim(), 'max-width: var(--sheet); margin-inline: auto; padding-inline: var(--gutter);');
+  assert.equal(token(css, '--sheet'), '1296px');
   assert.equal(token(css, '--gutter'), 'clamp(20px, 5vw, 72px)');
   assert.doesNotMatch(css, /100vw/);
   // Images never push their box wider, and what shares a row may shrink.
@@ -742,7 +750,7 @@ test('every picture is given its own size, and all but the first are put off unt
   }
 });
 
-test('the captures of the app are real, described, and the old look\'s are kept but not shown', () => {
+test('the captures of the app are real and described, and no picture is kept that the page does not show', () => {
   const html = home();
   const shown = attrValues(html, 'img', 'src').filter((src) => /\/app-[\w-]+\.jpg$/.test(src)).map((src) => src.replace('assets/img/', ''));
   assert.deepEqual(shown, ['app-phone-map.jpg', 'app-phone-run.jpg', 'app-phone-plan-form.jpg', 'app-desk-directions.jpg', 'app-desk-june.jpg', 'app-desk-brianhead-near.jpg']);
@@ -757,15 +765,13 @@ test('the captures of the app are real, described, and the old look\'s are kept 
   const css = styles();
   assert.match(rule(css, '.phone'), /aspect-ratio: 390 \/ 844;[^}]*object-fit: cover; object-position: top;/);
   assert.match(rule(css, '.capture'), /aspect-ratio: 1280 \/ 800;/);
-  // What only the old look used stays in the repository until the owner
-  // says to delete it (2026-12-24), and is not on the page. A new file
-  // that nothing shows fails here, so it is noticed.
+  // Every picture in assets/img is on the page. What only the old look
+  // used was removed on 2026-12-24, on the owner's word, and is in the
+  // repository's history. A new file that nothing shows fails here, so
+  // it is noticed.
   const onDisk = readdirSync(join(ROOT, 'assets', 'img')).filter((n) => n.endsWith('.jpg'));
   const all = attrValues(html, 'img', 'src').concat(attrValues(html, 'source', 'srcset')).map((src) => src.replace('assets/img/', ''));
-  assert.deepEqual(onDisk.filter((n) => !all.includes(n)).sort(), [
-    'app-desk-brianhead.jpg', 'app-desk-map.jpg', 'app-phone-directions.jpg', 'app-phone-plan.jpg',
-    'directions.jpg', 'plan.jpg', 'restrooms.jpg', 'runcard.jpg', 'together.jpg', 'trailmap.jpg', 'winter.jpg',
-  ]);
+  assert.deepEqual(onDisk.filter((n) => !all.includes(n)), []);
 });
 
 test('copy: each action has one name wherever it is offered', () => {
@@ -788,7 +794,7 @@ test('copy: each action has one name wherever it is offered', () => {
 // (review, 2026-12-17).
 test('copy: the Apple beta is named one way, with all three devices', () => {
   for (const page of pages) {
-    const html = readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const html = source(page);
     // Wherever the devices are listed, iPad follows iPhone and Mac follows.
     for (const m of html.matchAll(/iPhone[^.<"]{0,30}/g)) {
       assert.match(m[0], /^iPhone, iPad(,| and) Mac/, `${relative(ROOT, page)}: "${m[0]}"`);
@@ -839,7 +845,7 @@ test('the two trips give their numbers as facts, each under a real heading', () 
   const css = styles();
   assert.match(rule(css, '.figs'), /display: flex; flex-wrap: wrap;/);
   assert.match(rule(css, '.fig'), /flex: 1 1 28%; min-width: max-content;/);
-  assert.match(rule(styles(), '.fig'), /display: flex; flex-direction: column-reverse;/);
+  assert.match(rule(css, '.fig'), /display: flex; flex-direction: column-reverse;/);
   // The sign at the foot of the lit route gives the same time, and the
   // summit's sign the height the resort posts (owner, 2026-12-24).
   assert.match(route, /Eagle Lodge <small>11 min<\/small>/);
@@ -1096,9 +1102,9 @@ test('the 360 viewer is wired in, and a still stands in without the script', () 
   // What look.js reaches for: the view with its still and its hint, the
   // signs, and the caption it rewrites.
   assert.match(look, /<div class="look__view"><img src="assets\/img\/look\/cornice-bowl\.jpg" alt="[^"]+" width="1680" height="800" loading="lazy" draggable="false"><p class="look__hint" aria-hidden="true" hidden><\/p><\/div>/);
-  assert.match(look, /<div class="look__signs" role="group" aria-label="Choose a 360 photo" hidden>/);
+  assert.match(look, /<div class="look__signs wrap" role="group" aria-label="Choose a 360 photo" hidden>/);
   assert.match(look, /<p class="look__caption caption" aria-live="polite">/);
-  const js = readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8');
+  const js = lookScript();
   for (const hook of ['#look', '.look__view', '.look__hint', '.look__caption', '.look__sign', '.look__signs']) {
     assert.ok(js.includes(`'${hook}'`), `look.js no longer looks for ${hook}`);
   }
@@ -1124,9 +1130,8 @@ test('the 360 viewer is wired in, and a still stands in without the script', () 
   // While a 360 photo is showing, the view's own label describes it. The
   // still under it keeps the first photo's description, so the script keeps
   // it from being read out, and gives it back when a still is all there is.
-  const script = readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8');
-  const showStill = script.slice(script.indexOf('const showStill ='), script.indexOf('const choose ='));
-  const choose = script.slice(script.indexOf('const choose ='), script.indexOf('const takeOver ='));
+  const showStill = js.slice(js.indexOf('const showStill ='), js.indexOf('const choose ='));
+  const choose = js.slice(js.indexOf('const choose ='), js.indexOf('const takeOver ='));
   assert.match(showStill, /still\.removeAttribute\('aria-hidden'\);\s*still\.src = [^\n]+\n\s*still\.alt = sign\.dataset\.alt;/);
   assert.match(choose, /canvas\.hidden = false;[\s\S]*still\.setAttribute\('aria-hidden', 'true'\);[\s\S]*view\.setAttribute\('aria-label', `360 photo\. \$\{sign\.dataset\.alt\}\./);
   // The view can be turned by touch without taking the page's scroll.
@@ -1163,7 +1168,7 @@ test('each round photo on the map opens its own 360 photo', () => {
   // It listens on every such link, and does so before it finds out
   // whether the browser can draw the turning view, so that without WebGL
   // a pin still changes the still. It leaves the link's own jump alone.
-  const js = readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8');
+  const js = lookScript();
   const wiring = js.indexOf("document.querySelectorAll('a[data-look]')");
   assert.ok(wiring > 0);
   assert.ok(wiring < js.indexOf('if (!painter) return;'), 'the pins are wired before the check for WebGL');
@@ -1173,7 +1178,7 @@ test('each round photo on the map opens its own 360 photo', () => {
 });
 
 test('look.js contacts no other site, stores nothing and pulls in no other code', () => {
-  const js = readFileSync(join(ROOT, 'assets', 'js', 'look.js'), 'utf8');
+  const js = lookScript();
   assert.doesNotMatch(js, /https?:|["'`]\/\//, 'names another site');
   assert.doesNotMatch(js, /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval|Function)\s*\(/);
   assert.doesNotMatch(js, /\b(cookie|localStorage|sessionStorage|indexedDB)\b/);

@@ -290,15 +290,16 @@ def main(argv, faces=FACES, look=LOOK, page=PAGE):
 
     faces, look and page are the list of heads, the folder of pictures and
     the page that gives each still its direction; the tests pass their own."""
-    sharp = [(f'{spot}-360.jpg', face, amount) for spot, face, amount in unblurred(look, faces)]
-    sharp += [(f'{spot}.jpg', face, amount) for spot, face, amount in unblurred_stills(look, faces, page)]
+    # Each sharp head, with its spot and the picture it is sharp in.
+    sharp = [(spot, f'{spot}-360.jpg', face, amount) for spot, face, amount in unblurred(look, faces)]
+    sharp += [(spot, f'{spot}.jpg', face, amount) for spot, face, amount in unblurred_stills(look, faces, page)]
     if '--check' in argv:
-        for name, face, amount in sharp:
+        for _, name, face, amount in sharp:
             print(f'{name}: the head at {face[:2]} is still sharp (detail {amount})')
         print('every listed head is blurred' if not sharp else f'{len(sharp)} sharp')
         return 1 if sharp else 0
     where = directions(page)
-    needs = {name.replace('-360.jpg', '').replace('.jpg', '') for name, _, _ in sharp}
+    needs = {spot for spot, *_ in sharp}
     todo = []
     for spot, ovals in faces.items():
         if spot not in where:

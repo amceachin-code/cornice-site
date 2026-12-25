@@ -115,7 +115,10 @@
      nothing it could do without. */
   --point: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 74' preserveAspectRatio='none'%3E%3Cpath d='M0 0C5 0 8 1 11 5L32 32Q36 37 32 42L11 69C8 73 5 74 0 74Z'/%3E%3C/svg%3E");
   --font: "Overpass", system-ui, sans-serif;
-  /* The page's side margin, and the air above a part of the page. */
+  /* The sheet the page is set on: 1152px of words at most, between the
+     side margins. Then the side margin, and the air above a part of the
+     page. */
+  --sheet: 1296px;
   --gutter: clamp(20px, 5vw, 72px);
   --pad: clamp(64px, 7.4vw, 106px);
   /* Where the pole stands, as a share of the page's width. The map of
@@ -165,8 +168,8 @@ a:hover { color: var(--blue); }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 10; padding: 10px 14px 8px; border-radius: var(--radius-sm); background: var(--ink); color: var(--white); font-weight: 600; }
 .skip:focus { top: 12px; color: var(--white); }
 
-/* The sheet's width: 1152px of words at most, between the side margins. */
-.wrap { max-width: 1296px; margin-inline: auto; padding-inline: var(--gutter); }
+/* The sheet: as wide as --sheet at most, between the side margins. */
+.wrap { max-width: var(--sheet); margin-inline: auto; padding-inline: var(--gutter); }
 .part { padding-top: var(--pad); }
 .lede { max-width: 34em; font-size: 1.1875rem; color: var(--soft); text-wrap: pretty; }
 .caption { font-size: 0.9375rem; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
@@ -176,11 +179,12 @@ a:hover { color: var(--blue); }
 
 /* A difficulty mark: a green circle, a blue square. Its name is in its
    aria-label, so the color is never the only thing that says it. On an
-   ink sign it gets a white edge, as the app's own signs have. */
+   ink sign it is a little larger and gets a white edge, as the app's own
+   signs have. */
 .mark { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: var(--radius-mark); }
 .mark--green { border-radius: 50%; background: var(--green); }
 .mark--blue { background: var(--blue); }
-.sign .mark { box-shadow: 0 0 0 1.5px var(--white); }
+.sign .mark { width: 13px; height: 13px; box-shadow: 0 0 0 1.5px var(--white); }
 
 /*
  * A sign: a slab with one pointed end. The slab and the point are two
@@ -196,7 +200,6 @@ a:hover { color: var(--blue); }
    between them at some zoom levels. */
 .sign::before, .look__sign::before { left: 0; right: calc(var(--tip) - 1px); border-radius: inherit; }
 .sign::after, .look__sign::after { right: 0; width: var(--tip); -webkit-mask: var(--point) center / 100% 100% no-repeat; mask: var(--point) center / 100% 100% no-repeat; }
-.sign .mark { width: 13px; height: 13px; }
 a.sign:hover { color: var(--sign-ink, var(--white)); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a.sign:active { transform: translateY(1px); }
 /* The one thing to press. */
@@ -237,7 +240,7 @@ a.sign:active { transform: translateY(1px); }
 .hero { position: relative; }
 /* Both cuts keep the wooden sign's foot at the lower edge, so they are
    fitted from the bottom up. */
-.hero__photo { width: 100%; height: auto; aspect-ratio: 390 / 430; max-height: max(640px, 68vw); object-fit: cover; object-position: 50% 100%; }
+.hero__photo { width: 100%; aspect-ratio: 390 / 430; max-height: max(640px, 68vw); object-fit: cover; object-position: 50% 100%; }
 .hero__sign { margin-top: 14px; }
 .board { border-radius: var(--radius-lg); background: var(--ink); color: var(--white); filter: var(--drop-board); padding: clamp(24px, 2.4vw, 36px) clamp(24px, 2.6vw, 38px) clamp(22px, 2.2vw, 32px); }
 .board h1 { font-size: clamp(2.125rem, 3.7vw, 3.375rem); line-height: 1; letter-spacing: -0.028em; }
@@ -334,12 +337,12 @@ a.sign:active { transform: translateY(1px); }
 
 /* A round photo on the map: a link to its 360 photo, with its name over
    it. The name is part of the link, so it is what a screen reader says
-   and it can be pressed too. */
+   and it can be pressed too. Its focus ring is round as well: this rule
+   comes after the one that gives a ring its small corner. */
 .pin { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; text-decoration: none; }
 .pin img { width: 100%; height: 100%; border: 4px solid var(--mark); border-radius: 50%; background: var(--well); box-shadow: var(--shadow-stand); object-fit: cover; }
 .pin__name { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 4px 9px 1px; border-radius: var(--radius-sm); background: var(--white); box-shadow: var(--shadow-rest); color: var(--ink); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
 .pin:hover .pin__name { color: var(--blue); text-decoration: underline; }
-.pin:focus-visible { border-radius: 50%; }
 .pin--bowl { left: 73.5%; top: 46%; }
 .pin--avi { left: 26%; top: 52%; }
 /* Under 740px Cornice Bowl's spot is outside the window onto the map. A
@@ -408,8 +411,9 @@ a.sign:active { transform: translateY(1px); }
    tabs: three arrows in a row read as a breadcrumb, and the third
    wrapped alone on a phone. From 1000px they stand on the photo, lower
    left, one over the other like the boards of the Summit sign, and have
-   a sign's point. A board is white; the chosen one is ink. */
-.look__signs { display: flex; gap: 6px; max-width: 1296px; margin: 12px auto 0; padding-inline: var(--gutter); }
+   a sign's point. A board is white; the chosen one is ink. The row is
+   a .wrap, so under the view it keeps to the sheet's margins. */
+.look__signs { display: flex; gap: 6px; margin-top: 12px; }
 .look__sign { --h: 48px; --tip: 0px; --sign-bg: var(--white); position: relative; isolation: isolate; flex: 1 1 auto; max-width: 220px; height: var(--h); padding: 2px 10px 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); filter: var(--drop-name); font-family: var(--font); font-size: 0.9375rem; font-weight: 600; line-height: 1; cursor: pointer; }
 .look__sign::before { right: 0; }
 .look__sign span { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -422,12 +426,12 @@ a.sign:active { transform: translateY(1px); }
 @media (min-width: 1000px) {
   /* The boards and the hint keep to the sheet's edges though the photo
      runs to the window's. */
-  .look__signs { position: absolute; left: max(var(--gutter), calc((100% - 1296px) / 2 + var(--gutter))); bottom: 22px; flex-direction: column; align-items: flex-start; gap: 8px; max-width: none; margin: 0; padding: 0; }
+  .look__signs { position: absolute; left: max(var(--gutter), calc((100% - var(--sheet)) / 2 + var(--gutter))); bottom: 22px; flex-direction: column; align-items: flex-start; gap: 8px; max-width: none; margin: 0; padding: 0; }
   .look__sign { --h: 44px; --tip: calc(var(--h) * 0.4865); flex: none; max-width: none; padding: 3px calc(var(--tip) + 10px) 0 16px; border-radius: var(--radius) 0 0 var(--radius); filter: var(--drop-sign); font-size: 1rem; }
   .look__sign::before { right: calc(var(--tip) - 1px); }
   .look__sign span { justify-content: flex-start; }
   .look__sign:focus-visible { outline-color: var(--white); box-shadow: 0 0 0 3px var(--ink); }
-  .look__hint { left: auto; right: max(var(--gutter), calc((100% - 1296px) / 2 + var(--gutter))); bottom: 22px; transform: none; }
+  .look__hint { left: auto; right: max(var(--gutter), calc((100% - var(--sheet)) / 2 + var(--gutter))); bottom: 22px; transform: none; }
 }
 
 /* Know the run: the words on one side, two captures of the phone app on

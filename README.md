@@ -55,7 +55,6 @@ python3 -m unittest discover -s tools/look -p "test_*.py"
 | `tools/beta-form/` | The Google Apps Script that emails a request to support@getcornice.com, and how to publish it |
 | `assets/img/look/` | Two pictures per 360 spot: `<spot>-360.jpg` (the whole photo) and `<spot>.jpg` (a still at the starting direction) |
 | `tools/look/` | `blur_faces.py` blurs bystanders' faces in the 360 photos and their stills, and `test_blur_faces.py` checks that they are blurred |
-| `assets/img/hero/`, `tools/hero/` | The painted hero of the earlier designs and its generator. Not on the page since Snowline; kept until the owner says to delete them |
 | `favicon.png`, `apple-touch-icon.png` | Browser and home-screen icons |
 | `tests/site.test.mjs` | The checks above |
 
@@ -109,15 +108,15 @@ Then add a `look__sign` button in `index.html`. Look over the whole frame first:
 
 **Faces.** Bystanders' faces are blurred in all three photos and their stills (2026-12-24), so no stranger's face is clear when a visitor turns the view. `tools/look/blur_faces.py` lists each head by hand as an oval on the whole photo and blurs the same heads in the still; its opening comment says how to add a spot. It leaves alone a spot that is blurred already, and `python3 tools/look/blur_faces.py --check` says whether every listed head is blurred in the 360s and the stills as they stand. There is no face detector on purpose: a detector misses faces behind goggles and hoods. Photos pushed before that date are still in this public repository's history unblurred.
 
-## The old hero art
+## Removed with the old look
 
-`tools/hero/` holds the generator for the painted hero of the earlier designs (`assets/img/hero/`): `fetch_dem.py` (USGS 3DEP `wide.tif`), `ways.mjs`, `trip.mjs`, `render.py`, `painted.py` and `test_painted.py`, with its own README. The page no longer uses it. It reads the app's data and routing code from a `mammoth-3d` checkout: set `MAMMOTH_3D`, or leave it to default to `../mammoth-3d` beside this repository. `wide.tif` and `ways.json` are gitignored.
+The painted hero of the earlier designs (`assets/img/hero/`), its generator (`tools/hero/`) and eleven pictures only the old look used were removed on 2026-12-24, on the owner's word. They are in the repository's history: commit 31dd0bb is the last that holds them.
 
 ## Before launch
 
 The Snowline page is on the local branch `redesign` and is not pushed. Before it goes live: the owner reviews it, and Brian Head's last line ("On the web now, in the phone apps with the next beta build") is still true. When the next phone build ships, that line becomes "On the web and in the phone apps".
 
-Not on the page any more, and kept until the owner says to delete them: `assets/img/hero/`, `tools/hero/`, and in `assets/img/` the files `app-desk-brianhead.jpg`, `app-desk-map.jpg`, `app-phone-directions.jpg`, `app-phone-plan.jpg`, `directions.jpg`, `plan.jpg`, `restrooms.jpg`, `runcard.jpg`, `together.jpg`, `trailmap.jpg` and `winter.jpg`. The picture for shared links is still the app icon.
+The picture for shared links is still the app icon.
 
 ## Deploy
 
